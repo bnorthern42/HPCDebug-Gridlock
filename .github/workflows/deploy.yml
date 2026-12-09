@@ -20,8 +20,17 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       GRIDLOCK_SOURCE_ROOT: .gridlock-source
+      CCACHE_COMPRESS: '1'
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ runner.os }}-ccache
+          max-size: 500M
 
       - name: Acquire isolated upstream GridLock object store
         run: >-

@@ -63,16 +63,21 @@
   transition: transform 160ms var(--ease-out);
 }
 
-.dropdown {
+.dropdownBridge {
   position: absolute;
-  top: calc(100% + 8px);
+  top: 100%;
   left: -12px;
+  padding-top: 8px;
+  z-index: 80;
+}
+
+.dropdown {
   width: 520px;
   padding: 10px;
   border-radius: 10px;
+  border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-popover);
-  z-index: 80;
 }
 
 .dropdownGrid {

@@ -4,6 +4,8 @@ import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 
 import styles from './HeaderNav.module.css';
 
+const CLOSE_DELAY_MS = 200;
+
 const DOCS_DROPDOWN_ITEMS = [
   {
     title: 'User Documentation',
@@ -38,90 +40,237 @@ const DOCS_DROPDOWN_ITEMS = [
 ];
 
 export default function HeaderNav({currentPath, repositoryUrl}) {
-  const [dropdownOpen, setDropdownOpen] = React.useState(false);
+  const [openMenuId, setOpenMenuId] = React.useState(null);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const dropdownRef = React.useRef(null);
+  const navRef = React.useRef(null);
+  const mobileRef = React.useRef(null);
+  const docsTriggerRef = React.useRef(null);
+  const docsMenuRef = React.useRef(null);
+  const closeTimerRef = React.useRef(null);
+  const pointerOpenedAtRef = React.useRef(0);
 
+  const docsOpen = openMenuId === 'docs';
   const onDocs = currentPath.startsWith('/docs');
   const onDownload = currentPath.startsWith('/download');
   const onIssues = currentPath.startsWith('/issues');
   const onBlog = currentPath.startsWith('/blog');
   const onRoadmap = currentPath.startsWith('/roadmap');
 
+  const cancelCloseTimer = React.useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const openMenu = React.useCallback((menuId, viaPointer = false) => {
+    cancelCloseTimer();
+    setOpenMenuId((current) => {
+      if (viaPointer && current !== menuId) {
+        pointerOpenedAtRef.current = performance.now();
+      }
+      return menuId;
+    });
+  }, [cancelCloseTimer]);
+
+  const closeAllMenus = React.useCallback(() => {
+    cancelCloseTimer();
+    pointerOpenedAtRef.current = 0;
+    setOpenMenuId(null);
+  }, [cancelCloseTimer]);
+
+  const scheduleClose = React.useCallback((menuId) => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      pointerOpenedAtRef.current = 0;
+      setOpenMenuId((current) => (current === menuId ? null : current));
+    }, CLOSE_DELAY_MS);
+  }, [cancelCloseTimer]);
+
+  const toggleMenu = React.useCallback((menuId) => {
+    cancelCloseTimer();
+    setOpenMenuId((current) => {
+      if (current === menuId) {
+        if (performance.now() - pointerOpenedAtRef.current < 300) {
+          pointerOpenedAtRef.current = 0;
+          return menuId;
+        }
+        return null;
+      }
+      return menuId;
+    });
+  }, [cancelCloseTimer]);
+
+  React.useEffect(() => () => cancelCloseTimer(), [cancelCloseTimer]);
+
   React.useEffect(() => {
-    function handleOutsideClick(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setDropdownOpen(false);
+    function handleOutsidePointer(event) {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        closeAllMenus();
+      }
+      if (mobileRef.current && !mobileRef.current.contains(event.target)) {
+        setMobileOpen(false);
       }
     }
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        setDropdownOpen(false);
+        if (openMenuId !== null) {
+          closeAllMenus();
+          docsTriggerRef.current?.focus();
+        }
         setMobileOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('pointerdown', handleOutsidePointer);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('pointerdown', handleOutsidePointer);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [closeAllMenus, openMenuId]);
+
+  function focusMenuItem(index) {
+    window.requestAnimationFrame(() => {
+      const links = docsMenuRef.current?.querySelectorAll('a[href]');
+      if (!links || links.length === 0) {
+        return;
+      }
+      const bounded = ((index % links.length) + links.length) % links.length;
+      links[bounded].focus();
+    });
+  }
+
+  function handleTriggerKeyDown(event) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openMenu('docs');
+      focusMenuItem(0);
+    } else if (event.key === 'ArrowUp' && docsOpen) {
+      event.preventDefault();
+      focusMenuItem(DOCS_DROPDOWN_ITEMS.length - 1);
+    }
+  }
+
+  function handleMenuKeyDown(event) {
+    const links = Array.from(
+        docsMenuRef.current?.querySelectorAll('a[href]') || []);
+    if (links.length === 0) {
+      return;
+    }
+    const currentIndex = links.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      links[(currentIndex + 1) % links.length].focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      links[(currentIndex - 1 + links.length) % links.length].focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      links[0].focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      links[links.length - 1].focus();
+    }
+  }
+
+  function handleDropdownBlur(event) {
+    if (event.relatedTarget &&
+        !event.currentTarget.contains(event.relatedTarget)) {
+      closeAllMenus();
+    }
+  }
 
   return (
     <MotionConfig reducedMotion="user">
-      <nav className={styles.nav} aria-label="Main navigation">
+      <nav className={styles.nav} aria-label="Main navigation" ref={navRef}>
         <div
           className={styles.dropdownWrap}
-          ref={dropdownRef}
-          onMouseEnter={() => setDropdownOpen(true)}
-          onMouseLeave={() => setDropdownOpen(false)}
+          data-open={docsOpen ? 'true' : 'false'}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'touch') {
+              openMenu('docs', true);
+            }
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType !== 'touch') {
+              scheduleClose('docs');
+            }
+          }}
+          onBlur={handleDropdownBlur}
         >
           <div className={styles.splitLink}>
             <a
               className={styles.navLink}
               href="/docs/"
               aria-current={onDocs ? 'page' : undefined}
+              onKeyDown={handleTriggerKeyDown}
             >
               Docs
             </a>
             <button
+              ref={docsTriggerRef}
               type="button"
               className={styles.chevronButton}
               aria-label="Toggle documentation menu"
-              aria-expanded={dropdownOpen}
-              onClick={() => setDropdownOpen((open) => !open)}
+              aria-expanded={docsOpen}
+              aria-haspopup="true"
+              aria-controls="header-docs-menu"
+              onClick={() => toggleMenu('docs')}
+              onKeyDown={handleTriggerKeyDown}
             >
               <Icons.ChevronDown
                 size={13}
                 aria-hidden="true"
-                className={dropdownOpen ? styles.chevronRotated : styles.chevron}
+                className={docsOpen ? styles.chevronRotated : styles.chevron}
               />
             </button>
           </div>
           <AnimatePresence>
-            {dropdownOpen && (
+            {docsOpen && (
               <motion.div
-                className={styles.dropdown}
+                id="header-docs-menu"
+                ref={docsMenuRef}
+                className={styles.dropdownBridge}
                 initial={{opacity: 0, y: -6, scale: 0.98}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -4, scale: 0.98}}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  pointerEvents: 'auto',
+                }}
+                exit={{
+                  opacity: 0,
+                  y: -4,
+                  scale: 0.98,
+                  pointerEvents: 'none',
+                }}
                 transition={{duration: 0.16, ease: [0.22, 1, 0.36, 1]}}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== 'touch') {
+                    cancelCloseTimer();
+                  }
+                }}
+                onKeyDown={handleMenuKeyDown}
               >
-                <div className={styles.dropdownGrid}>
-                  {DOCS_DROPDOWN_ITEMS.map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      className={styles.dropdownItem}
-                      onClick={() => setDropdownOpen(false)}
-                    >
-                      <span className={styles.dropdownTitle}>{item.title}</span>
-                      <span className={styles.dropdownDesc}>
-                        {item.description}
-                      </span>
-                    </a>
-                  ))}
+                <div className={styles.dropdown}>
+                  <div className={styles.dropdownGrid}>
+                    {DOCS_DROPDOWN_ITEMS.map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        className={styles.dropdownItem}
+                        onClick={closeAllMenus}
+                      >
+                        <span className={styles.dropdownTitle}>
+                          {item.title}
+                        </span>
+                        <span className={styles.dropdownDesc}>
+                          {item.description}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -132,6 +281,11 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
           className={styles.navLink}
           href="/download/"
           aria-current={onDownload ? 'page' : undefined}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== 'touch' && openMenuId !== null) {
+              scheduleClose(openMenuId);
+            }
+          }}
         >
           Downloads
         </a>
@@ -162,7 +316,7 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
         </a>
       </nav>
 
-      <div className={styles.mobileControl}>
+      <div className={styles.mobileControl} ref={mobileRef}>
         <button
           type="button"
           className={styles.mobileTrigger}
