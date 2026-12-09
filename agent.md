@@ -23,7 +23,7 @@
 | API coverage | Entire first-party C++ codebase |
 | Documentation versioning | All actual releases |
 | Upstream repository | `../Gridlock` (case-sensitive) |
-| Initial upstream development branch | `v0.15.0-stability-run` |
+| Documentation source of truth | Latest verified stable published GitHub Release (`bnorthern42/GridLock`) |
 | Maximum hosting budget | USD $5 per month |
 
 ## Permanent filesystem isolation

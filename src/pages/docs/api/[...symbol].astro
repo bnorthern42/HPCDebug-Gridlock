@@ -2,11 +2,12 @@
 import {
   loadApiManifest,
   loadApiPageHtml,
-} from '../../../../content/api.js';
-import ApiLayout from '../../../../layouts/ApiLayout.astro';
+} from '../../../content/api.js';
+import {versionIndex} from '../../../content/documentation.js';
+import ApiLayout from '../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
-  const manifest = loadApiManifest('nightly');
+  const manifest = loadApiManifest('latest');
   if (!manifest || manifest.status !== 'generated') {
     return [];
   }
@@ -23,18 +24,21 @@ export function getStaticPaths() {
 }
 
 const {entry, namespaces, commitSha} = Astro.props;
-const html = loadApiPageHtml('nightly', entry.file);
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const html = loadApiPageHtml('latest', entry.file);
 ---
 <ApiLayout
   title={entry.title}
   symbolRoute={entry.route}
-  versionId="nightly"
-  versionLabel="Nightly (dev)"
+  versionId="latest"
+  versionLabel={versionLabel}
   namespaces={namespaces}
   commitSha={commitSha}
 >
   <article class="docs-article api-article" data-pagefind-body>
-    <span hidden data-pagefind-filter="version:nightly"></span>
+    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
     <span hidden data-pagefind-filter="kind:api"></span>
     <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
     <h1><code>{entry.title}</code></h1>

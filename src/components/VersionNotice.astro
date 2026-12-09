@@ -3,7 +3,7 @@ import {Info} from 'lucide-react';
 
 const {versionId, versionInfo = {}} = Astro.props;
 const {
-  channel = 'development',
+  channel = 'stable',
   releaseVerification = 'unverified',
   publication = 'not-published',
   available = true,
@@ -14,9 +14,7 @@ const {
 let message = '';
 let tone = 'info';
 
-if (versionId === 'nightly') {
-  message = 'You are viewing nightly development documentation from the active development branch. Content may reflect unreleased changes.';
-} else if (versionId === 'latest') {
+if (versionId === 'latest') {
   message = `You are viewing the latest verified stable documentation (${tag}).`;
 } else if (!available) {
   tone = 'warning';
@@ -29,6 +27,8 @@ if (versionId === 'nightly') {
   message = `Prerelease snapshot (${tag}). Release verification: ${releaseVerification}; publication status: ${publication}.`;
 } else if (releaseVerification !== 'verified' || publication !== 'published') {
   message = `Historical tag snapshot (${tag}). Release verification: ${releaseVerification}; publication status: ${publication}.`;
+} else {
+  message = `Historical release documentation (${tag}). Switch to Latest in the version selector for current guides.`;
 }
 ---
 {message && (

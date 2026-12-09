@@ -41,8 +41,12 @@ export function DocsNavContent({
     });
   }
 
-  const indexHref = `/docs/${encodeURIComponent(versionId)}/`;
-  const apiHref = `/docs/${encodeURIComponent(versionId)}/api/`;
+  const indexHref = versionId === 'latest' ?
+    '/docs/' :
+    `/docs/${encodeURIComponent(versionId)}/`;
+  const apiHref = versionId === 'latest' ?
+    '/docs/api/' :
+    `/docs/${encodeURIComponent(versionId)}/api/`;
 
   return (
     <MotionConfig reducedMotion="user">

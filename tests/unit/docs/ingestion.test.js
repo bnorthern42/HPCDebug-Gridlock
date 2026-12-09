@@ -36,8 +36,8 @@ test('rewrites links and references with queries and GitHub heading fragments',
       });
       const [start, guide] = bundle.documents;
       expect(start.html).toContain(
-          'href="/docs/nightly/nested/using-gridlock/?source=docs#some-options"');
-      expect(guide.html).toContain('href="/docs/nightly/start/#start"');
+          'href="/docs/nested/using-gridlock/?source=docs#some-options"');
+      expect(guide.html).toContain('href="/docs/start/#start"');
       expect(guide.headings.map(({id}) => id))
           .toEqual(['guide', 'some-options', 'some-options-1']);
       expect(report.extensionlessLinks).toBe(2);

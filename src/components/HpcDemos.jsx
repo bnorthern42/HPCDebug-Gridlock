@@ -472,7 +472,7 @@ const WORKBENCH_TABS = [
     title: 'Synchronized source, x86_64 assembly, and memory',
     description:
       'Step C, C++, and Fortran targets with live register state, variable inspection, and side-by-side disassembly in a single native Qt workspace.',
-    href: '/docs/latest/user-manual-ui-and-debugging/',
+    href: '/docs/user-manual-ui-and-debugging/',
     linkLabel: 'User manual',
     image: '/images/gridlock-workspace.webp',
     alt: 'GridLock main workspace showing source code, x86_64 disassembly, variable tree, and hex memory dump.',
@@ -484,7 +484,7 @@ const WORKBENCH_TABS = [
     title: 'Inspect every MPI rank without switching windows',
     description:
       'Monitor running, stopped, and blocked ranks from a unified Server Rack panel, attach to live mpirun or SLURM jobs, and diagnose circular waits.',
-    href: '/docs/latest/server-rack-view/',
+    href: '/docs/server-rack-view/',
     linkLabel: 'Server Rack guide',
     image: '/images/gridlock-ranks.webp',
     alt: 'GridLock Server Rack and multi-rank MPI debugging view.',
@@ -496,7 +496,7 @@ const WORKBENCH_TABS = [
     title: 'Visualize multi-dimensional numerical buffers directly',
     description:
       'Render raw C, C++, and Fortran numerical arrays as interactive heatmaps, inspect struct cache-line layouts, and spot NaN anomalies immediately.',
-    href: '/docs/latest/memory-reverse-engineering-and-profiling/',
+    href: '/docs/memory-reverse-engineering-and-profiling/',
     linkLabel: 'Memory & array guide',
     image: '/images/gridlock-arrays.webp',
     alt: 'GridLock scientific array visualization and memory inspection view.',
@@ -508,7 +508,7 @@ const WORKBENCH_TABS = [
     title: 'Extend the debugger in C99, C++23, or LuaJIT',
     description:
       'Write custom visualizers, analysis panels, and workflow automations against GridLock’s versioned C99 ABI, C++23 wrapper headers, or live LuaJIT playground.',
-    href: '/docs/latest/plugin-api-hub/',
+    href: '/docs/plugin-api-hub/',
     linkLabel: 'Plugin API hub',
     kind: 'diagram',
   },

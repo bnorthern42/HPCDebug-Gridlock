@@ -1,6 +1,6 @@
 # HPCDebug.com
 
-HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site includes a homepage, documentation index, and an imported nightly documentation edition. The build regenerates and validates the nightly bundle before prerendering. API generation remains separate.
+HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. All current documentation (`/docs/`) and MrDocs C++ API references (`/docs/api/`) are driven directly from the latest verified stable published GitHub Release, with historical release archives preserved at `/docs/<version>/`.
 
 ## Setup
 
@@ -28,7 +28,7 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
 | `pnpm releases:sync` | Sync public GitHub Releases metadata and match verified tags |
 | `pnpm docs:generate` | Generate sanitized documentation HTML and content-addressed images |
-| `pnpm docs:generate:all` | Incrementally generate documentation for nightly and all eligible releases |
+| `pnpm docs:generate:all` | Incrementally generate documentation for the latest stable release and all eligible historical releases |
 | `pnpm docs:validate` | Validate the generated routes and asset digests against the pinned manifest |
 | `pnpm api:generate` | Export an isolated snapshot, configure Meson, and run MrDocs API extraction |
 | `pnpm api:validate` | Validate generated API manifests and HTML route files |
@@ -92,7 +92,7 @@ The upstream MIT license is included under `public/images/`.
 
 ## Read-only source and security limits
 
-Keep the case-sensitive upstream checkout at `../Gridlock` strictly read-only, including its Git state, submodules and artifacts. CI can pass an alternate `sourceRoot` to the configuration factory. The initial branch is `v0.15.0-stability-run`. The reader operates on the working tree for tooling and inspection. Publishable documentation must come from verified committed revisions in the future ingestion pipeline.
+Keep the case-sensitive upstream checkout at `../Gridlock` strictly read-only, including its Git state, submodules and artifacts. CI passes an isolated object store via `GRIDLOCK_SOURCE_ROOT`. All publishable documentation and C++ API references are resolved from verified stable GitHub Release tags and their immutable commit SHAs.
 
 The path checks reject parent traversal and symbolic links below canonical roots. Managed writes also reject non-regular and multiply linked destination files. Validation and replacement use separate system calls, so another process with write access can race intermediate path checks. Path checks alone cannot identify every bind mount alias. Keep managed directories access-controlled and use an OS-enforced read-only upstream mount wherever available. Atomic rename provides replacement visibility on the same filesystem. It does not provide crash durability or multi-file transactions. A failed write can leave newly created parent directories. See the [permanent project policy](agent.md).
 
@@ -116,16 +116,16 @@ The Git reader preserves supported spaces, line breaks and Unicode in tree names
 
 ## Version manifest
 
-`pnpm versions:discover` writes `.work/generated/versions.json` through the managed writer and records sanitized diagnostics and timing in `.work/reports/version-discovery.json`. Both files are ignored by Git. Schema 1 records project identity, a separate nightly entry, ordered version candidates and `latest`. Entries record exact commit, ref provenance, channel, documentation facts, API status and publication status. Candidates additionally record the original tag, normalized SemVer, route ID and release verification status.
+`pnpm versions:discover` writes `.work/generated/versions.json` through the managed writer and records sanitized diagnostics and timing in `.work/reports/version-discovery.json`. Both files are ignored by Git. Schema 2 records project identity, ordered version candidates, and `latest` (no nightly channel). Entries record exact commit, ref provenance, channel, documentation facts, API status, publication status, original tag, normalized SemVer, route ID, and release verification status.
 
 - **Ordering and routes** — Strict SemVer accepts a single optional lowercase `v`. Versions retain build metadata. Routes use lowercase `v` followed by SemVer without build metadata. Equal precedence uses original tag spelling as a deterministic tie-breaker. Duplicate route ownership, including build-only differences, fails discovery and keeps the previous manifest. Invalid version-like names, including uppercase `V`, appear in the diagnostics.
 - **Documentation availability** — Counts regular `.md`, `.markdown`, `.mdown` and `.mdx` files under case-exact `docs/`, case-insensitively by extension. Availability means at least one Markdown blob has a positive byte size. Root README and the existence of the `docs/` tree are independent facts. These are inventory measurements, and publication readiness is recorded separately.
-- **Nightly and releases** — Nightly pins the configured development branch and fails when that ref is missing. Local tags start unverified and unpublished, with API reference status `not-generated`. Latest requires a verified stable release with published, available documentation. It is null when none qualify. GitHub Release verification and publication decisions belong to future tickets.
+- **Stable releases only** — Local tags start unverified and unpublished, with API reference status `not-generated`. Running `pnpm releases:sync` verifies tags against published GitHub Releases and selects `latest` as the highest stable verified release with available documentation. Drafts and prereleases are excluded from `latest`.
 - **Determinism** — The generator snapshots tag object identities, inventories each commit once per run, sorts by SemVer, and serializes with canonical key order, two-space indentation and a final newline. Execution time is stored in the operational report. The manifest is capped at 16 MiB.
 
 ## Nightly documentation
 
-`/docs/` is the documentation entry point. `/docs/nightly/` lists every regular Markdown document under the committed `docs/` tree and at the repository root. Nightly pages link to their exact upstream revision and file. On a fresh checkout, the importer creates the version manifest if needed. Run `pnpm versions:discover` before regenerating to intentionally update the nightly pin. CI can set `GRIDLOCK_SOURCE_ROOT` to a standalone read-only build input checkout.
+`/docs/` serves the canonical latest stable documentation and `/docs/api/` serves the corresponding MrDocs C++ API reference. Historical releases are served at `/docs/<version>/` and `/docs/<version>/api/`. Legacy `/docs/latest/*` and `/docs/nightly/*` paths redirect statically to `/docs/*` without duplicating search index entries. CI sets `GRIDLOCK_SOURCE_ROOT` to an isolated read-only clone.
 
 The importer parses GitHub Flavored Markdown, sanitizes embedded HTML, preserves GitHub-style heading anchors, rewrites committed relative links, and copies referenced raster images by SHA-256. Non-image source references point to the same commit on GitHub. Mermaid fences remain readable diagram source. Upstream MDX and JavaScript are never executed.
 

@@ -1,5 +1,3 @@
-import {DEVELOPMENT_BRANCH} from './git-repository.js';
-
 const COMMIT = 'a'.repeat(40);
 
 export function versionRecord(tag = 'v1.0.0') {
@@ -25,18 +23,9 @@ export function versionRecord(tag = 'v1.0.0') {
 }
 
 export function manifestFixture(versions = [versionRecord()]) {
-  const {documentation, apiReference, publication} = versionRecord();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     project: 'GridLock',
-    nightly: {
-      sourceRef: `refs/heads/${DEVELOPMENT_BRANCH}`,
-      commitSha: COMMIT,
-      channel: 'development',
-      documentation,
-      apiReference,
-      publication,
-    },
     latest: null,
     versions,
   };

@@ -1,86 +1,54 @@
 ---
-import {BookOpen, Download, Network} from 'lucide-react';
+import {ExternalLink} from 'lucide-react';
 
-import FeatureCard from '../../components/FeatureCard.astro';
-import VersionSelector from '../../components/VersionSelector.jsx';
+import UnavailableNotice from '../../components/UnavailableNotice.jsx';
 import {
-  buildVersionOptions,
+  documentGroups,
   documentation,
   versionIndex,
 } from '../../content/documentation.js';
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import '../../styles/docs.css';
+import {repositoryUrl} from '../../content/gridlock.js';
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
 
-const guides = [
-  {icon: BookOpen, title: 'Run your first session',
-    source: 'docs/Quickstart-and-Workflows.md',
-    description: 'Launch a local MPI program or attach to a running process.'},
-  {icon: Download, title: 'Install GridLock',
-    source: 'docs/Installation-and-Building.md',
-    description: 'Find packages, dependencies, and source build instructions.'},
-  {icon: Network, title: 'Investigate an MPI run',
-    source: 'docs/MPI-Diagnostics-and-HPC-Analysis.md',
-    description: 'Inspect message queues, rank state, and collective mismatches.'},
-];
-const links = guides.flatMap(({source, ...guide}) => {
-  const document = documentation.documents.find(({sourcePath}) =>
-    sourcePath === source);
-  return document ? [{...guide, href: document.href}] : [];
-});
-const versions = buildVersionOptions(null);
-const latestVersion = versionIndex.latest ?
-  versionIndex.versions.find((v) => v.id === versionIndex.latest) : null;
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const commitSha = documentation.commitSha;
+const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
 ---
-<SiteLayout title="GridLock Documentation — HPCDebug"
-  description="Read GridLock installation, workflows, and parallel-debugging documentation.">
-  <section class="shell section docs-page" aria-labelledby="docs-heading">
-    <p class="eyebrow"><span></span> DOCUMENTATION</p>
-    <h1 id="docs-heading">GridLock documentation</h1>
-    <p class="intro">
-      Browse version-pinned documentation for GridLock or explore the active
-      nightly development snapshot.
+<DocumentationLayout
+  title={`${versionLabel} documentation`}
+  groups={documentGroups}
+  versionId="latest"
+  versionLabel={versionLabel}
+  versionInfo={latestRelease ?? {}}
+>
+  <UnavailableNotice client:load versionLabel={versionLabel} />
+  <div class="docs-provenance">
+    <span>
+      {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
+    </span>
+    <a href={treeUrl}>
+      View source tree <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  </div>
+  <article class="docs-article docs-directory">
+    <h1>GridLock Documentation</h1>
+    <p>
+      Documentation for the latest verified stable release{' '}
+      <code>{latestRelease?.tag ?? 'Latest'}</code> (commit{' '}
+      <code>{commitSha.slice(0, 12)}</code>). Use the version selector in the
+      sidebar to browse historical release archives, or explore the{' '}
+      <a href="/docs/api/">C++ API Reference</a>.
     </p>
-    <div class="actions">
-      <a class="button primary" href="/docs/nightly/">
-        Browse all {documentation.documents.length} nightly documents
-      </a>
-      {latestVersion ? (
-        <a class="button" href="/docs/latest/">
-          Latest stable ({latestVersion.tag})
-        </a>
-      ) : (
-        <a class="button" href="/docs/latest/">
-          Stable alias status
-        </a>
-      )}
-    </div>
-    <div style="max-width: 320px; margin-top: 24px;">
-      <VersionSelector client:load currentVersion="nightly" versions={versions} />
-    </div>
-    <div class="card-grid">
-      {links.map((guide) => (<FeatureCard {...guide} level="h2" />))}
-    </div>
-    <section style="margin-top: 48px;" aria-labelledby="versions-heading">
-      <h2 id="versions-heading">Version archive</h2>
-      <p class="intro" style="margin-top: 8px;">
-        {versionIndex.latest ?
-          `Latest stable alias points to ${versionIndex.latest}.` :
-          'No release is currently marked verified and published for the /docs/latest/ alias. Historical tag snapshots remain browsable below.'}
-      </p>
-      <div class="docs-versions-grid">
-        <a class="docs-version-card" href="/docs/nightly/">
-          <strong>Nightly (dev)</strong>
-          <span>{versionIndex.nightly.markdownFileCount} docs · {versionIndex.nightly.commitSha.slice(0, 12)}</span>
-        </a>
-        {versionIndex.versions.slice(0, 11).map((v) => (
-          <a class="docs-version-card" href={`/docs/${encodeURIComponent(v.id)}/`}>
-            <strong>{v.tag}</strong>
-            <span>
-              {v.available ? `${v.markdownFileCount} docs` : 'No docs/'} · {v.channel}
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
-  </section>
-</SiteLayout>
+    {documentGroups.map(({title, documents}) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {documents.map((doc) => (
+            <li><a href={doc.href}>{doc.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</DocumentationLayout>

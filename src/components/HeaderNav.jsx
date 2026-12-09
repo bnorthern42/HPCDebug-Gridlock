@@ -8,27 +8,27 @@ const DOCS_DROPDOWN_ITEMS = [
   {
     title: 'Quickstart & Workflows',
     description: 'Launch local MPI jobs, attach to processes, and step ranks.',
-    href: '/docs/latest/quickstart-and-workflows/',
+    href: '/docs/quickstart-and-workflows/',
   },
   {
     title: 'MPI Diagnostics & Deadlocks',
     description: 'Inspect Server Rack, message queues, and rank divergence.',
-    href: '/docs/latest/mpi-diagnostics-and-hpc-analysis/',
+    href: '/docs/mpi-diagnostics-and-hpc-analysis/',
   },
   {
     title: 'OpenMP (OMPD) Inspector',
     description: 'Inspect thread teams, barriers, and parallel regions.',
-    href: '/docs/latest/openmp-ompd-inspector/',
+    href: '/docs/openmp-ompd-inspector/',
   },
   {
     title: 'C++ API Reference',
     description: 'Generated first-party symbol and namespace documentation.',
-    href: '/docs/nightly/api/',
+    href: '/docs/api/',
   },
   {
     title: 'Plugin Architecture',
     description: 'Extend GridLock via C99 ABI, C++23, or Lua / LuaJIT.',
-    href: '/docs/latest/plugin-architecture-and-lifecycle/',
+    href: '/docs/plugin-architecture-and-lifecycle/',
   },
   {
     title: 'Changelog & Releases',
@@ -188,7 +188,7 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
                   Docs
                 </a>
                 <a
-                  href="/docs/nightly/api/"
+                  href="/docs/api/"
                   onClick={() => setMobileOpen(false)}
                 >
                   C++ API Reference

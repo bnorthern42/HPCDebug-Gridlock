@@ -16,20 +16,46 @@ import {
 } from '../lib/docs/generated.js';
 import {ingestDocumentation} from '../lib/docs/ingest.js';
 import {
+  matchReleasesWithManifest,
+  validateReleasesCache,
+} from '../lib/releases/release-cache.js';
+import {serializeManifest} from '../lib/versions/version-manifest.js';
+import {
   generateVersionManifest,
   validateVersionFile,
 } from './discover-versions.js';
 
 function manifestFor(config) {
-  const filename = createPathBoundary(config).resolveOutput(
+  const boundary = createPathBoundary(config);
+  const filename = boundary.resolveOutput(
       path.join(config.generatedRoot, 'versions.json'));
-  return fs.existsSync(filename) ?
-    validateVersionFile(config) : generateVersionManifest(config).manifest;
+  let manifest;
+  if (fs.existsSync(filename)) {
+    try {
+      manifest = validateVersionFile(config);
+    } catch {
+      manifest = generateVersionManifest(config).manifest;
+    }
+  } else {
+    manifest = generateVersionManifest(config).manifest;
+  }
+
+  if (manifest.latest === null) {
+    const releasesFile = boundary.resolveOutput(
+        path.join(config.generatedRoot, 'releases.json'));
+    if (fs.existsSync(releasesFile)) {
+      const cache = validateReleasesCache(
+          JSON.parse(fs.readFileSync(releasesFile, 'utf8')));
+      manifest = matchReleasesWithManifest(manifest, cache.releases);
+      createOutputWriter(config).writeText(filename, serializeManifest(manifest));
+    }
+  }
+  return manifest;
 }
 
 const GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-docs-generator-v1')
+    .update('gridlock-docs-generator-v2-stable-only')
     .digest('hex')
     .slice(0, 16);
 
@@ -66,6 +92,17 @@ function tryLoadCachedBundle(config, filePath, expectedCommitSha) {
 export function generateDocumentation(config, options = {}) {
   const force = Boolean(options.force);
   const manifest = manifestFor(config);
+  if (manifest.latest === null) {
+    throw new Error(
+        'No verified latest stable release found. Run pnpm releases:sync first.');
+  }
+  const latestEntry = manifest.versions.find(
+      (entry) => entry.routeId === manifest.latest);
+  if (!latestEntry || !latestEntry.documentation.available) {
+    throw new Error(
+        `Latest stable release ${manifest.latest} has no available documentation.`);
+  }
+
   const reader = createRepositoryReader(config);
   const writer = createOutputWriter(config);
 
@@ -93,16 +130,18 @@ export function generateDocumentation(config, options = {}) {
     }
   }
 
+  // Canonical latest stable documentation at /docs/
   let bundle;
   let report;
-  const cachedNightly = !force ?
-    tryLoadCachedBundle(config, bundlePath(config), manifest.nightly.commitSha) :
+  const cachedLatest = !force ?
+    tryLoadCachedBundle(config, bundlePath(config), latestEntry.commitSha) :
     null;
-  if (cachedNightly) {
-    bundle = cachedNightly;
+  if (cachedLatest) {
+    bundle = cachedLatest;
     cacheHits++;
     recordFiles([], bundle.assets);
     report = {
+      releaseTag: latestEntry.tag,
       commitSha: bundle.commitSha,
       documents: bundle.documents.length,
       docsDirectoryDocuments: bundle.documents.filter(
@@ -116,17 +155,22 @@ export function generateDocumentation(config, options = {}) {
     };
   } else {
     cacheMisses++;
-    const revision = reader.resolveCommit(manifest.nightly.commitSha);
+    const revision = reader.resolveCommit(latestEntry.commitSha);
     const ingested = ingestDocumentation(reader, revision,
-        {basePath: '/docs/nightly/'});
-    bundle = {...ingested.bundle, generatorConfigHash: GENERATOR_CONFIG_HASH};
-    report = ingested.report;
+        {basePath: '/docs/'});
+    bundle = {
+      ...ingested.bundle,
+      releaseTag: latestEntry.tag,
+      generatorConfigHash: GENERATOR_CONFIG_HASH,
+    };
+    report = {releaseTag: latestEntry.tag, ...ingested.report};
     recordFiles(ingested.files, bundle.assets);
-    const nightlyJson = JSON.stringify(bundle) + '\n';
-    totalBytes += Buffer.byteLength(nightlyJson);
-    writer.writeText(bundlePath(config), nightlyJson);
+    const latestJson = JSON.stringify(bundle) + '\n';
+    totalBytes += Buffer.byteLength(latestJson);
+    writer.writeText(bundlePath(config), latestJson);
   }
 
+  // Historical release bundles at /docs/<version>/
   const versionSummaries = [];
   for (const entry of manifest.versions) {
     let routes = [];
@@ -172,49 +216,22 @@ export function generateDocumentation(config, options = {}) {
     });
   }
 
-  if (manifest.latest !== null) {
-    const latestEntry = manifest.versions.find(
-        (entry) => entry.routeId === manifest.latest);
-    if (latestEntry && latestEntry.documentation.available) {
-      const lPath = versionBundlePath(config, 'latest');
-      const cached = !force ?
-        tryLoadCachedBundle(config, lPath, latestEntry.commitSha) : null;
-      if (cached) {
-        cacheHits++;
-        recordFiles([], cached.assets);
-      } else {
-        cacheMisses++;
-        const latestRevision = reader.resolveCommit(latestEntry.commitSha);
-        const latestResult = ingestDocumentation(reader, latestRevision,
-            {basePath: '/docs/latest/'});
-        const lBundle = {
-          ...latestResult.bundle,
-          generatorConfigHash: GENERATOR_CONFIG_HASH,
-        };
-        recordFiles(latestResult.files, lBundle.assets);
-        const latestJson = JSON.stringify(lBundle) + '\n';
-        totalBytes += Buffer.byteLength(latestJson);
-        writer.writeText(lPath, latestJson);
-      }
-    }
-  }
-
   const indexData = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     latest: manifest.latest,
-    nightly: {
-      id: 'nightly',
-      tag: 'nightly',
-      version: 'nightly',
-      channel: manifest.nightly.channel,
-      commitSha: manifest.nightly.commitSha,
-      sourceRef: manifest.nightly.sourceRef,
-      available: manifest.nightly.documentation.available,
-      markdownFileCount: manifest.nightly.documentation.markdownFileCount,
-      rootReadmeAvailable: manifest.nightly.documentation.rootReadmeAvailable,
-      releaseVerification: 'development',
-      publication: manifest.nightly.publication.status,
-      apiReference: manifest.nightly.apiReference.status,
+    latestRelease: {
+      id: latestEntry.routeId,
+      tag: latestEntry.tag,
+      version: latestEntry.version,
+      channel: latestEntry.channel,
+      commitSha: latestEntry.commitSha,
+      sourceRef: latestEntry.sourceRef,
+      available: latestEntry.documentation.available,
+      markdownFileCount: latestEntry.documentation.markdownFileCount,
+      rootReadmeAvailable: latestEntry.documentation.rootReadmeAvailable,
+      releaseVerification: latestEntry.releaseVerification.status,
+      publication: latestEntry.publication.status,
+      apiReference: latestEntry.apiReference.status,
       routes: summarizeRoutes(bundle.documents),
     },
     versions: versionSummaries.reverse(),
@@ -250,19 +267,21 @@ function main(args) {
   const force = args.includes('--force');
   const config = docsConfig();
   if (command === 'generate' || command === 'generate-all') {
-    const report = generateDocumentation(config, {all: command === 'generate-all', force});
-    console.log(`Imported ${report.documents} nightly documents and ` +
-        `${report.versionsGenerated} historical versions ` +
+    const report = generateDocumentation(config, {force});
+    console.log(
+        `Imported ${report.documents} latest stable (${report.releaseTag}) ` +
+        `documents and ${report.versionsGenerated} historical versions ` +
         `(cache hits: ${report.cacheHits}, misses: ${report.cacheMisses}).`);
     console.log(`Assets: ${report.totalUniqueAssets} unique from ` +
         `${report.totalAssetReferences} references ` +
         `(saved ${report.deduplicationSavedBytes} bytes).`);
   } else if (command === 'validate') {
-    const {bundle, size} = validateGenerated(config, validateVersionFile(config));
-    console.log(`Validated ${bundle.documents.length} routes and ` +
-        `${bundle.assets.length} assets (${size} bytes).`);
+    const manifest = manifestFor(config);
+    const {bundle, size} = validateGenerated(config, manifest);
+    console.log(`Validated ${bundle.documents.length} latest stable documents ` +
+        `(${manifest.latest}) and ${bundle.assets.length} assets (${size} bytes).`);
   } else {
-    throw new Error('Use documentation.js generate, generate-all, or validate.');
+    throw new Error('Use documentation.js generate or validate.');
   }
 }
 

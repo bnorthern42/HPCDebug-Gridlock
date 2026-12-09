@@ -6,7 +6,7 @@ import {contentHash} from './assets.js';
 import {allowedExternal, externalTarget, resolveLocal} from './links.js';
 import {parseMarkdown, renderMarkdown, visitElements} from './markdown.js';
 
-const NIGHTLY = '/docs/nightly/';
+const DEFAULT_BASE_PATH = '/docs/';
 const ASSET_ROOT = '/docs/assets/';
 
 export function documentRoute(sourcePath) {
@@ -70,7 +70,7 @@ function fragmentFor(fragment, document) {
 
 /** Builds a deterministic HTML bundle and its content-addressed assets. */
 export function ingestDocumentation(reader, revision, options = {}) {
-  const rawBase = options.basePath ?? NIGHTLY;
+  const rawBase = options.basePath ?? DEFAULT_BASE_PATH;
   const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   const tree = reader.listTree(revision);
   const entries = new Map(tree.map((entry) => [entry.path, entry]));

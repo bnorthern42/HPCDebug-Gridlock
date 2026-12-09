@@ -11,14 +11,14 @@ import ThemeToggle from './ThemeToggle.jsx';
 const path = Astro.url.pathname;
 const match = path.match(/^\/docs\/([^/]+)\//);
 const pathVersion = match ? decodeURIComponent(match[1]) : 'all';
-const defaultVersion = pathVersion === 'assets' || pathVersion === 'latest' ?
-  'all' : pathVersion;
-const searchVersions = [
-  {id: 'nightly', label: 'Nightly (dev)'},
-  ...versionIndex.versions
-      .filter((v) => v.available)
-      .map((v) => ({id: v.id, label: v.tag})),
-];
+const versionIds = new Set(versionIndex.versions.map((v) => v.id));
+const defaultVersion = versionIds.has(pathVersion) ? pathVersion : 'all';
+const searchVersions = versionIndex.versions
+    .filter((v) => v.available)
+    .map((v) => ({
+      id: v.id,
+      label: v.id === versionIndex.latest ? `${v.tag} (Latest)` : v.tag,
+    }));
 ---
 <header class="site-header">
   <div class="shell header-row">

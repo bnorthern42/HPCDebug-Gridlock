@@ -9,16 +9,13 @@ import {
 import {
   buildVersionManifest,
 } from '../../../tooling/lib/versions/version-manifest.js';
-import {DEVELOPMENT_BRANCH, gitFixture} from '../../helpers/git-repository.js';
+import {gitFixture} from '../../helpers/git-repository.js';
 
 test('discovers independently pinned local versions and documentation', () => {
-  const {overrides, nightly, historical, early, emptyDocs} = gitFixture();
+  const {overrides, historical, early, emptyDocs} = gitFixture();
   const reader = createRepositoryReader(overrides);
-  const {manifest, report} = buildVersionManifest(reader, DEVELOPMENT_BRANCH);
-  expect(manifest.nightly).toMatchObject({
-    commitSha: nightly, channel: 'development',
-    documentation: {markdownFileCount: 6, nonemptyMarkdownFileCount: 5},
-  });
+  const {manifest, report} = buildVersionManifest(reader);
+  expect(manifest).not.toHaveProperty('nightly');
   expect(manifest.latest).toBeNull();
   expect(manifest.versions.map(({tag}) => tag)).toEqual([
     'v0.9.0', 'v0.14.9', 'v0.14.10-rc.2', 'v0.14.10',
@@ -64,14 +61,6 @@ test('counts empty Markdown as a file without claiming available content',
             markdownFileCount: 1, nonemptyMarkdownFileCount: 0});
     });
 
-test('refuses to silently fall back when the development branch is missing',
-    () => {
-      const {overrides} = gitFixture();
-      const reader = createRepositoryReader(overrides);
-      expect(() => buildVersionManifest(reader, 'missing-dev'))
-          .toThrow(expect.objectContaining({code: 'REVISION_NOT_FOUND'}));
-    });
-
 test('reuses documentation inventory for identical commits', () => {
   const {overrides} = gitFixture();
   const reader = createRepositoryReader(overrides);
@@ -82,7 +71,7 @@ test('reuses documentation inventory for identical commits', () => {
       commits.push(revision.commitSha);
       return reader.listTree(revision, options);
     },
-  }, DEVELOPMENT_BRANCH);
+  });
   expect(commits).toHaveLength(3);
   expect(new Set(commits).size).toBe(3);
 });

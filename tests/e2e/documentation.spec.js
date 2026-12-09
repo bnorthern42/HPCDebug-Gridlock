@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test';
 
 test.describe('Documentation UI and navigation', () => {
   test('renders audit navigation groups, active highlighting, breadcrumbs, and pinned source', async ({page}) => {
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     await expect(sidebar).toBeVisible();
@@ -24,7 +24,7 @@ test.describe('Documentation UI and navigation', () => {
 
     const breadcrumb = page.getByRole('navigation', {name: 'Breadcrumb'});
     await expect(breadcrumb).toContainText('Docs');
-    await expect(breadcrumb).toContainText('Nightly (dev)');
+    await expect(breadcrumb).toContainText('Latest (v0.14.2)');
     await expect(breadcrumb).toContainText('Get Started');
     await expect(breadcrumb).toContainText('Quickstart and Workflows');
 
@@ -35,11 +35,11 @@ test.describe('Documentation UI and navigation', () => {
     );
 
     const notice = page.getByRole('note');
-    await expect(notice).toContainText('nightly development documentation');
+    await expect(notice).toContainText('latest verified stable documentation');
   });
 
   test('supports collapsible sidebar groups and previous/next pagination', async ({page}) => {
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     const pluginsButton = sidebar.getByRole('button', {name: 'Plugins'});
@@ -57,11 +57,11 @@ test.describe('Documentation UI and navigation', () => {
 
     const prevLink = page.getByRole('navigation', {name: 'Document pagination'})
         .locator('.docs-pager-prev');
-    await expect(prevLink).toHaveAttribute('href', '/docs/nightly/quickstart-and-workflows/');
+    await expect(prevLink).toHaveAttribute('href', '/docs/quickstart-and-workflows/');
   });
 
   test('tracks headings in sticky TOC and copies code blocks', async ({page}) => {
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const toc = page.getByRole('navigation', {name: 'On this page'});
     await expect(toc).toBeVisible();
@@ -82,7 +82,7 @@ test.describe('Documentation UI and navigation', () => {
 
   test('supports mobile navigation drawer', async ({page}) => {
     await page.setViewportSize({width: 375, height: 812});
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     await expect(sidebar).toBeHidden();
@@ -95,29 +95,31 @@ test.describe('Documentation UI and navigation', () => {
 
     const mobileNav = page.locator('.docs-mobile-nav');
     await mobileNav.getByRole('link', {name: 'Installation and Building'}).click();
-    await expect(page).toHaveURL(/\/docs\/nightly\/installation-and-building\/$/);
+    await expect(page).toHaveURL(/\/docs\/installation-and-building\/$/);
   });
 });
 
-test.describe('Version navigation and theme selection', () => {
-  test('retains current document when switching to a version that has it and keeps links pinned', async ({page}) => {
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+test.describe('Version navigation, redirects, and theme selection', () => {
+  test('retains current document when switching to a historical version and keeps links pinned', async ({page}) => {
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     const selector = sidebar.getByLabel('Documentation version');
     await expect(selector).toHaveAttribute('data-hydrated', 'true');
-    await selector.selectOption('v0.14.2');
-    await expect(page).toHaveURL(/\/docs\/v0\.14\.2\/quickstart-and-workflows\/$/);
+    await expect(selector.locator('option[value="nightly"]')).toHaveCount(0);
+
+    await selector.selectOption('v0.14.1');
+    await expect(page).toHaveURL(/\/docs\/v0\.14\.1\/quickstart-and-workflows\/$/);
 
     const provenance = page.locator('.docs-provenance');
-    await expect(provenance).toContainText('v0.14.2');
+    await expect(provenance).toContainText('v0.14.1');
 
     const internalDocLink = page.locator('.docs-article a[href^="/docs/"]').first();
-    await expect(internalDocLink).toHaveAttribute('href', /^\/docs\/v0\.14\.2\//);
+    await expect(internalDocLink).toHaveAttribute('href', /^\/docs\/v0\.14\.1\//);
   });
 
-  test('handles documents unavailable in another version and versions without docs', async ({page}) => {
-    await page.goto('/docs/nightly/quickstart-and-workflows/');
+  test('handles documents unavailable in another version, versions without docs, and legacy redirects', async ({page}) => {
+    await page.goto('/docs/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     const selector = sidebar.getByLabel('Documentation version');
@@ -136,7 +138,10 @@ test.describe('Version navigation and theme selection', () => {
     await expect(page.getByRole('note')).toContainText('Sparse historical documentation');
 
     await page.goto('/docs/latest/');
-    await expect(page.locator('.docs-article')).toContainText('Latest (v0.14.2)');
+    await expect(page).toHaveURL(/\/docs\/$/);
+
+    await page.goto('/docs/nightly/quickstart-and-workflows/');
+    await expect(page).toHaveURL(/\/docs\/quickstart-and-workflows\/$/);
   });
 
   test('persists theme selection across documentation navigation', async ({page}) => {
@@ -148,21 +153,21 @@ test.describe('Version navigation and theme selection', () => {
     await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('link', {name: /Browse all \d+ nightly documents/}).click();
-    await expect(page).toHaveURL(/\/docs\/nightly\/$/);
+    await page.locator('.docs-directory a').first().click();
+    await expect(page).toHaveURL(/\/docs\/.+\/$/);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 });
 
 test.describe('MrDocs API reference integration', () => {
-  test('renders nightly C++ API index, symbol page, Qt reference link, and version status', async ({page}) => {
-    await page.goto('/docs/nightly/api/');
+  test('renders latest stable C++ API index, symbol page, Qt reference link, and version status', async ({page}) => {
+    await page.goto('/docs/api/');
     const hasApi = await page.locator('.api-stats').count() > 0;
     if (hasApi) {
       await expect(page.locator('.api-article')).toContainText('gridlock');
       await expect(page.locator('.api-stats')).toContainText('Regular symbols');
 
-      await page.goto('/docs/nightly/api/gridlock/core/ClangdLspClient/');
+      await page.goto('/docs/api/gridlock/core/ClangdLspClient/');
       const article = page.locator('.api-article');
       await expect(article).toContainText('ClangdLspClient');
       await expect(article.locator('a[href^="https://github.com/bnorthern42/GridLock/blob/"]').first())
@@ -173,7 +178,10 @@ test.describe('MrDocs API reference integration', () => {
       await expect(page.locator('.docs-article')).toContainText('C++ API Reference unavailable');
     }
 
-    await page.goto('/docs/v0.14.2/api/');
+    await page.goto('/docs/nightly/api/');
+    await expect(page).toHaveURL(/\/docs\/api\/$/);
+
+    await page.goto('/docs/v0.14.1/api/');
     await expect(page.locator('.docs-article')).toContainText('not-generated');
   });
 });

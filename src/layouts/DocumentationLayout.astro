@@ -12,18 +12,20 @@ import {
   documentGroups,
   findAdjacentDocuments,
   findDocumentGroup,
+  versionIndex,
 } from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
 
+const latestTag = versionIndex.latestRelease?.tag ?? 'Latest';
 const {
   title,
   current,
   headings = [],
   groups = documentGroups,
-  versionId = 'nightly',
-  versionLabel = 'Nightly (dev)',
-  versionInfo = {},
+  versionId = 'latest',
+  versionLabel = `Latest (${latestTag})`,
+  versionInfo = versionIndex.latestRelease ?? {},
   prev: explicitPrev,
   next: explicitNext,
 } = Astro.props;
@@ -34,7 +36,9 @@ const groupTitle = findDocumentGroup(groups, current);
 const adjacent = findAdjacentDocuments(groups, current);
 const prev = explicitPrev !== undefined ? explicitPrev : adjacent.prev;
 const next = explicitNext !== undefined ? explicitNext : adjacent.next;
-const versionHref = `/docs/${encodeURIComponent(versionId)}/`;
+const versionHref = versionId === 'latest' ?
+  '/docs/' :
+  `/docs/${encodeURIComponent(versionId)}/`;
 ---
 <SiteLayout title={`${title} — GridLock Docs`}
   description={`${title}, from the pinned GridLock ${versionLabel} documentation.`}>

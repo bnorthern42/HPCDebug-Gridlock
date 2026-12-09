@@ -29,7 +29,9 @@ export function routeFromMrDocsFile(relPath) {
 }
 
 export function rewriteMrDocsHtml(html, relPath, existingFiles, versionId) {
-  const baseHref = `/docs/${encodeURIComponent(versionId)}/api/`;
+  const baseHref = versionId === 'latest' ?
+    '/docs/api/' :
+    `/docs/${encodeURIComponent(versionId)}/api/`;
   const currentDir = path.posix.dirname(relPath);
 
   const withLinks = html.replace(/href="([^"]+)"/g, (match, rawTarget) => {

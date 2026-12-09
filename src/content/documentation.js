@@ -177,7 +177,7 @@ export function findDocumentGroup(groups, currentRoute) {
 
 /** Loads a generated version bundle from disk at build time. */
 export function loadVersionBundle(versionId) {
-  if (versionId === 'nightly') {
+  if (versionId === 'latest' || versionId === versionIndex.latest) {
     return documentation;
   }
   const file = path.join(VERSIONS_DIR, `${versionId}.json`);
@@ -185,7 +185,9 @@ export function loadVersionBundle(versionId) {
 }
 
 function versionHref(versionId, routes, currentRoute) {
-  const base = `/docs/${encodeURIComponent(versionId)}/`;
+  const base = versionId === 'latest' ?
+    '/docs/' :
+    `/docs/${encodeURIComponent(versionId)}/`;
   if (!currentRoute) {
     return base;
   }
@@ -199,40 +201,26 @@ function versionHref(versionId, routes, currentRoute) {
 /** Builds version selector options, retaining currentRoute when present. */
 export function buildVersionOptions(currentRoute = null) {
   const options = [];
-  const nightlyRoutes = versionIndex.nightly.routes ?? [];
-  const nightlyHas = !currentRoute ||
-    nightlyRoutes.some(({route}) => route === currentRoute);
-  options.push({
-    id: 'nightly',
-    label: 'Nightly (dev)',
-    channel: 'development',
-    available: versionIndex.nightly.available,
-    hasDocument: nightlyHas,
-    href: versionHref('nightly', nightlyRoutes, currentRoute),
-  });
+  const latestRelease = versionIndex.latestRelease;
 
-  if (versionIndex.latest) {
-    const latestEntry = versionIndex.versions.find(
-        (v) => v.id === versionIndex.latest);
-    if (latestEntry) {
-      const latestRoutes = latestEntry.routes.map((r) => ({
-        ...r,
-        href: `/docs/latest/${r.route.split('/').map(encodeURIComponent).join('/')}/`,
-      }));
-      const latestHas = !currentRoute ||
-        latestRoutes.some(({route}) => route === currentRoute);
-      options.push({
-        id: 'latest',
-        label: `Latest (${latestEntry.tag})`,
-        channel: 'stable',
-        available: true,
-        hasDocument: latestHas,
-        href: versionHref('latest', latestRoutes, currentRoute),
-      });
-    }
+  if (latestRelease) {
+    const latestRoutes = latestRelease.routes ?? [];
+    const latestHas = !currentRoute ||
+      latestRoutes.some(({route}) => route === currentRoute);
+    options.push({
+      id: 'latest',
+      label: `Latest (${latestRelease.tag})`,
+      channel: 'stable',
+      available: true,
+      hasDocument: latestHas,
+      href: versionHref('latest', latestRoutes, currentRoute),
+    });
   }
 
   for (const entry of versionIndex.versions) {
+    if (entry.id === versionIndex.latest) {
+      continue;
+    }
     const hasDoc = !currentRoute ||
       entry.routes.some(({route}) => route === currentRoute);
     options.push({

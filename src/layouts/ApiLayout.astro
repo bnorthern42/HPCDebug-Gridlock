@@ -7,41 +7,41 @@ import {versionIndex} from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
 
+const latestTag = versionIndex.latestRelease?.tag ?? 'Latest';
 const {
   title,
   symbolRoute = '',
-  versionId = 'nightly',
-  versionLabel = 'Nightly (dev)',
+  versionId = 'latest',
+  versionLabel = `Latest (${latestTag})`,
   namespaces = [],
   commitSha = null,
 } = Astro.props;
 
 const apiVersions = [
-  {
-    id: 'nightly',
-    label: 'Nightly (dev)',
-    available: true,
-    hasDocument: true,
-    href: '/docs/nightly/api/',
-  },
-  ...(versionIndex.latest ? [{
+  ...(versionIndex.latestRelease ? [{
     id: 'latest',
-    label: `Latest (${versionIndex.latest})`,
+    label: `Latest (${versionIndex.latestRelease.tag})`,
     available: true,
     hasDocument: true,
-    href: '/docs/latest/api/',
+    href: '/docs/api/',
   }] : []),
-  ...versionIndex.versions.map((v) => ({
-    id: v.id,
-    label: v.tag,
-    available: true,
-    hasDocument: true,
-    href: `/docs/${encodeURIComponent(v.id)}/api/`,
-  })),
+  ...versionIndex.versions
+      .filter((v) => v.id !== versionIndex.latest)
+      .map((v) => ({
+        id: v.id,
+        label: v.tag,
+        available: true,
+        hasDocument: true,
+        href: `/docs/${encodeURIComponent(v.id)}/api/`,
+      })),
 ];
 
-const docsHref = `/docs/${encodeURIComponent(versionId)}/`;
-const apiIndexHref = `/docs/${encodeURIComponent(versionId)}/api/`;
+const docsHref = versionId === 'latest' ?
+  '/docs/' :
+  `/docs/${encodeURIComponent(versionId)}/`;
+const apiIndexHref = versionId === 'latest' ?
+  '/docs/api/' :
+  `/docs/${encodeURIComponent(versionId)}/api/`;
 ---
 <SiteLayout title={`${title} — GridLock C++ API`}
   description={`${title}, from GridLock ${versionLabel} C++ API reference.`}>

@@ -25,8 +25,8 @@ test('validates public provenance and serializes deterministically', () => {
 
 test.each([
   (manifest) => { manifest.schemaVersion = 9; },
-  (manifest) => { delete manifest.nightly.commitSha; },
-  (manifest) => { manifest.nightly.sourceRef = 'HEAD'; },
+  (manifest) => { delete manifest.versions[0].commitSha; },
+  (manifest) => { manifest.nightly = {}; },
   (manifest) => { manifest.versions[0].routeId = '../private'; },
   (manifest) => { manifest.versions[0].routeId = 'v1.0.0%2fextra'; },
   (manifest) => { manifest.versions[0].version = '0.0.0'; },
@@ -36,7 +36,7 @@ test.each([
   (manifest) => { manifest.versions[0].publication.status = 'invented'; },
   (manifest) => { manifest.versions[0].apiReference.status = 'invented'; },
   (manifest) => { manifest.versions[0].releaseVerification.status = 'invented'; },
-  (manifest) => { manifest.nightly.sourcePath = '/home/private/upstream'; },
+  (manifest) => { manifest.versions[0].sourcePath = '/home/private/upstream'; },
   (manifest) => { manifest.remote = 'ssh://credential@invalid.example'; },
   (manifest) => { manifest.latest = 'nightly'; },
 ])('rejects invalid, inconsistent or non-schema manifest data', (mutate) => {

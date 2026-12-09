@@ -7,7 +7,7 @@ import {versionIndex} from '../../../../content/documentation.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
-  const paths = versionIndex.versions.map((entry) => ({
+  return versionIndex.versions.map((entry) => ({
     params: {version: entry.id},
     props: {
       versionId: entry.id,
@@ -15,19 +15,6 @@ export function getStaticPaths() {
       commitSha: entry.commitSha,
     },
   }));
-
-  const latestEntry = versionIndex.latest ?
-    versionIndex.versions.find((v) => v.id === versionIndex.latest) : null;
-  paths.push({
-    params: {version: 'latest'},
-    props: {
-      versionId: 'latest',
-      versionLabel: latestEntry ? `Latest (${latestEntry.tag})` : 'Latest',
-      commitSha: latestEntry?.commitSha ?? null,
-    },
-  });
-
-  return paths;
 }
 
 const {versionId, versionLabel, commitSha} = Astro.props;
@@ -35,7 +22,7 @@ const manifest = loadApiManifest(versionId);
 const isGenerated = manifest?.status === 'generated';
 const indexHtml = isGenerated ? loadApiPageHtml(versionId, 'index.html') : '';
 const stats = manifest?.stats ?? {};
-const indexable = isGenerated && versionId !== 'latest';
+const indexable = isGenerated && versionId !== versionIndex.latest;
 ---
 <ApiLayout
   title={`${versionLabel} C++ API Reference`}
@@ -64,12 +51,18 @@ const indexable = isGenerated && versionId !== 'latest';
           <strong>{stats.pagesWritten ?? 0}</strong>
         </div>
       </div>
-      <article class="docs-article api-article" data-pagefind-body={indexable ? '' : undefined}>
+      <article
+        class="docs-article api-article"
+        data-pagefind-body={indexable ? '' : undefined}
+      >
         {indexable && (
           <>
             <span hidden data-pagefind-filter={`version:${versionId}`}></span>
             <span hidden data-pagefind-filter="kind:api"></span>
-            <span hidden data-pagefind-meta={`title:${versionLabel} C++ API Reference`}></span>
+            <span
+              hidden
+              data-pagefind-meta={`title:${versionLabel} C++ API Reference`}
+            ></span>
           </>
         )}
         <h1>{versionLabel} C++ API Reference</h1>
@@ -85,8 +78,11 @@ const indexable = isGenerated && versionId !== 'latest';
       </p>
       {manifest?.error && <p>Recorded error: <code>{manifest.error}</code></p>}
       <p>
-        Browse the <a href="/docs/nightly/api/">Nightly C++ API Reference</a> or
-        return to <a href={`/docs/${encodeURIComponent(versionId)}/`}>{versionLabel} documentation</a>.
+        Browse the <a href="/docs/api/">latest stable C++ API Reference</a> or
+        return to{' '}
+        <a href={`/docs/${encodeURIComponent(versionId)}/`}>
+          {versionLabel} documentation
+        </a>.
       </p>
     </article>
   )}

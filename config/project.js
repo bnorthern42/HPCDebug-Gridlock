@@ -24,7 +24,6 @@ export const PROJECT_DEFAULTS = Object.freeze({
   name: 'HPCDebug.com',
   product: 'GridLock',
   productionDomain: 'https://hpcdebug.com',
-  initialBranch: 'v0.15.0-stability-run',
   sourceRoot: '../Gridlock',
   workRoot: '.work',
 });
