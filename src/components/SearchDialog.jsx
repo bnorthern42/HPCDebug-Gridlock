@@ -1,5 +1,6 @@
 import * as React from 'react';
 import * as Icons from 'lucide-react';
+import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 
 import styles from './SearchDialog.module.css';
 
@@ -154,22 +155,32 @@ export default function SearchDialog({
         <kbd className={styles.shortcut}>Ctrl+K</kbd>
       </button>
 
-      {open && (
-        <div
-          className={styles.backdrop}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setOpen(false);
-            }
-          }}
-        >
-          <div
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search documentation and C++ API"
-            onKeyDown={handleDialogKeyDown}
-          >
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className={styles.backdrop}
+              initial={{opacity: 0}}
+              animate={{opacity: 1}}
+              exit={{opacity: 0}}
+              transition={{duration: 0.15}}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  setOpen(false);
+                }
+              }}
+            >
+              <motion.div
+                className={styles.dialog}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Search documentation and C++ API"
+                initial={{opacity: 0, y: -10, scale: 0.985}}
+                animate={{opacity: 1, y: 0, scale: 1}}
+                exit={{opacity: 0, y: -6, scale: 0.985}}
+                transition={{duration: 0.16, ease: [0.22, 1, 0.36, 1]}}
+                onKeyDown={handleDialogKeyDown}
+              >
             <div className={styles.searchBar}>
               <Icons.Search size={18} className={styles.searchIcon} aria-hidden="true" />
               <input
@@ -278,10 +289,12 @@ export default function SearchDialog({
                   </ul>
                 </>
               )}
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+        </AnimatePresence>
+      </MotionConfig>
     </>
   );
 }
