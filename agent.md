@@ -9,22 +9,25 @@
 | Website repository | `bnorthern42/HPCDebug-Gridlock` |
 | Production domain | https://hpcdebug.com |
 | Hosting and deployment | GitHub Pages, fully static |
-| Framework and frontend | AstroJS with fully custom Astro components and layouts |
-| Language | TypeScript with strict typing |
+| Framework and frontend | AstroJS with fully custom components and layouts, deferred |
+| Language and module system | JavaScript with native ECMAScript modules (ESM) |
+| Runtime | Node.js LTS |
+| Linting and optional type documentation | ESLint and JSDoc |
 | Package manager | pnpm |
 | Documentation | Markdown and MDX |
 | C++ documentation generator | MrDocs |
 | Search | Pagefind |
-| Testing | Vitest and Playwright |
+| Testing | Vitest for unit and integration tests, Playwright for browser tests when introduced |
 | Documentation ownership | Hybrid |
 | API coverage | Entire first-party C++ codebase |
 | Documentation versioning | All actual releases |
+| Upstream repository | `../Gridlock` (case-sensitive) |
 | Initial upstream development branch | `v0.15.0-stability-run` |
 | Maximum hosting budget | USD $5 per month |
 
 ## Permanent filesystem isolation
 
-The current website repository is the only writable project workspace. The external repository designated `../GridLock` is strictly read-only, including the sibling spelled `../Gridlock` on this case-sensitive checkout. The boundary covers every associated file, directory, symbolic link, Git worktree, submodule, configuration file and generated artifact. Never modify any other project outside this website repository.
+The current website repository is the only writable project workspace. The external repository at `../Gridlock` is strictly read-only. The boundary covers every associated file, directory, symbolic link, Git worktree, submodule, configuration file and generated artifact. Never modify any other project outside this website repository.
 
 - Never create, modify, delete, rename, move, format or change permissions on upstream files or directories. This includes source, documentation, generated output and Git configuration.
 - Never install dependencies upstream, run builds or tests that write upstream, or generate upstream compilation databases.
@@ -50,6 +53,10 @@ All future feature additions, fixes and behavioral changes require this sequence
 Once a test verifies an approved specification, never modify, weaken, delete, disable, skip or bypass it to make an implementation pass. Protected elements include assertions, expected values, fixtures, snapshot expectations, test configuration, coverage thresholds, discovery rules and failure exit codes. Change production code to satisfy established tests. If an established test appears incorrect or conflicts with a new requirement, report the conflict and obtain explicit developer authorization before modifying it.
 
 The initial architecture and discovery ticket is an audit-only exception. Do not create artificial tests for that audit.
+
+## JavaScript style
+
+Follow the [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html) for all project-authored JavaScript, including scripts, configuration, tests and future JavaScript tickets. Use native ESM and JSDoc where it clarifies contracts. Keep tooling free of TypeScript and transpilation infrastructure. Use managed filesystem interfaces for future ingestion tooling.
 
 ## Documentation integrity
 

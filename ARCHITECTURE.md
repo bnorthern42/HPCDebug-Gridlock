@@ -6,15 +6,22 @@ HPCDebug.com is the official independent website and documentation portal for Gr
 
 | Layer | Decision |
 | --- | --- |
-| Application | AstroJS with custom Astro layouts and components |
-| Language and package manager | Strict TypeScript and pnpm |
+| Application | AstroJS with custom Astro layouts and components, deferred |
+| Tooling | JavaScript, native ESM, Node.js LTS and pnpm |
+| Code quality | ESLint, Google JavaScript style, optional JSDoc |
 | Content and API | Markdown/MDX and MrDocs-generated first-party C++ reference |
 | Search | Pagefind |
-| Testing | Vitest and Playwright following strict Red–Green TDD |
+| Testing | Vitest for unit and integration tests, deferred Playwright for browser tests, strict Red–Green TDD |
 | Documentation ownership | Hybrid |
 | Version scope | All actual releases, with the initial development source at `v0.15.0-stability-run` |
 
-The website repository is the only writable workspace. The external GridLock checkout is read-only, including its Git and associated content. Stage any future source snapshots, extraction inputs, caches and intermediate outputs inside the site repository. Resolve filesystem paths before writes and use read-only sandboxing or mounts where available. The [execution policy](agent.md) applies to all future work.
+The website repository is the only writable workspace. The external GridLock checkout at `../Gridlock` is read-only, including its Git and associated content. Stage any future source snapshots, extraction inputs, caches and intermediate outputs inside the site repository. Resolve filesystem paths before writes and use read-only sandboxing or mounts where available. The [execution policy](agent.md) applies to all future work.
+
+## JavaScript tooling foundation
+
+`config/project.js` resolves paths relative to the canonical website root and separates the source checkout from named output directories under `.work/`. Filesystem tooling validates components, exposes read-only source operations and replaces managed files atomically with exclusive same-directory temporary files. The interfaces and operational limits are documented in the [README](README.md).
+
+Filesystem validation supplements the managed execution sandbox. Path checks and filesystem calls remain subject to time-of-check/time-of-use races. Operate in an access-controlled workspace and keep upstream on an operating-system-enforced read-only mount wherever available. Source-reader results represent working-tree contents. Publication requires committed revision inputs and provenance.
 
 ## Implementation proposals requiring developer approval
 
