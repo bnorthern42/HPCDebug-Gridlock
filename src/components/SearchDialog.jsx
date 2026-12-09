@@ -28,6 +28,7 @@ export default function SearchDialog({
   const triggerRef = React.useRef(null);
   const inputRef = React.useRef(null);
   const listRef = React.useRef(null);
+  const wasOpenRef = React.useRef(false);
 
   React.useEffect(() => {
     setHydrated(true);
@@ -46,11 +47,13 @@ export default function SearchDialog({
 
   React.useEffect(() => {
     if (open) {
+      wasOpenRef.current = true;
       window.requestAnimationFrame(() => inputRef.current?.focus());
-    } else if (hydrated) {
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
       triggerRef.current?.focus();
     }
-  }, [open, hydrated]);
+  }, [open]);
 
   async function ensurePagefind() {
     if (pagefindRef.current) {

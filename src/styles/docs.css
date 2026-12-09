@@ -1,16 +1,16 @@
 .docs-layout {
-  width: min(1360px, 100% - 2 * var(--gutter));
+  width: min(var(--docs-max), 100% - 2 * var(--gutter));
   display: grid;
-  grid-template-columns: minmax(210px, 260px) minmax(0, 1fr) minmax(150px, 210px);
-  gap: clamp(18px, 3vw, 48px);
+  grid-template-columns: clamp(220px, 16vw, 300px) minmax(0, 1fr) clamp(185px, 14vw, 260px);
+  gap: clamp(20px, 2.5vw, 48px);
   align-items: start;
-  padding-block: 32px 64px;
+  padding-block: 28px 64px;
 }
 
 .docs-sidebar, .docs-toc {
   position: sticky;
-  top: 20px;
-  max-height: calc(100vh - 40px);
+  top: 76px;
+  max-height: calc(100vh - 92px);
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -20,7 +20,11 @@
   padding-right: 14px;
 }
 
-.docs-content { min-width: 0; }
+.docs-content {
+  min-width: 0;
+  width: min(920px, 100%);
+  margin-inline: auto;
+}
 .docs-mobile-nav { display: none; }
 .docs-mobile-toc { display: none; }
 
@@ -88,19 +92,26 @@
 .docs-note { margin-top: 12px; font-size: .9rem; }
 
 .docs-article {
-  margin-top: 25px;
+  margin-top: 24px;
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
-.docs-article h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -.05em; }
-.docs-article h2 { font-size: clamp(1.55rem, 3vw, 1.95rem); }
-.docs-article h3 { font-size: 1.25rem; }
+.docs-article h1 { font-size: clamp(1.85rem, 3vw, 2.6rem); letter-spacing: -.03em; }
+.docs-article h2 { font-size: clamp(1.4rem, 2.1vw, 1.8rem); }
+.docs-article h3 { font-size: 1.18rem; }
 .docs-article h1, .docs-article h2, .docs-article h3, .docs-article h4 {
   margin-block: 1.4em .55em;
-  scroll-margin-top: 24px;
+  scroll-margin-top: 80px;
+  max-width: 72ch;
 }
 .docs-article > h1:first-child { margin-top: 0; }
+.docs-article > p,
+.docs-article > ul,
+.docs-article > ol,
+.docs-article > blockquote {
+  max-width: 72ch;
+}
 .docs-article p, .docs-article ul, .docs-article ol,
 .docs-article blockquote, .docs-article pre, .docs-article table {
   margin-block: 0 1em;
@@ -280,7 +291,7 @@
   .docs-mobile-toc .docs-outline { padding: 0 12px 10px; }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .docs-layout { display: block; padding-block: 20px 44px; }
   .docs-sidebar { display: none; }
   .docs-mobile-nav { display: block; }

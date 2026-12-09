@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 5px 10px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--small-radius);
   background: var(--surface);
   color: var(--muted);
-  font: 600 .86rem/1 inherit;
+  font: 600 .84rem/1 inherit;
   cursor: pointer;
 }
 
