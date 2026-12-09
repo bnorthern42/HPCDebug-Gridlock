@@ -6,7 +6,7 @@ import styles from './ThemeToggle.module.css';
 const STORAGE_KEY = 'hpcdebug-theme';
 
 export default function ThemeToggle() {
-  const [light, setLight] = React.useState(true);
+  const [light, setLight] = React.useState(false);
 
   React.useEffect(() => {
     setLight(document.documentElement.dataset.theme === 'light');
