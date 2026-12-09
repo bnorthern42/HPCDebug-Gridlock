@@ -1,15 +1,17 @@
 ---
-import {ArrowUpRight, CircuitBoard} from 'lucide-react';
+import {ArrowUpRight} from 'lucide-react';
+
+import {releasesUrl, repositoryUrl} from '../content/gridlock.js';
+import Brand from './Brand.astro';
 ---
 <footer class="site-footer">
   <div class="shell footer-row">
-    <a class="brand" href="/" aria-label="HPCDebug home">
-      <span class="brand-icon"><CircuitBoard size={20} aria-hidden="true" /></span>
-      <span>HPC<span class="brand-accent">Debug</span></span>
-    </a>
-    <p>The independent home for GridLock.</p>
-    <a href="https://github.com/bnorthern42/GridLock">
-      Source on GitHub <ArrowUpRight size={14} aria-hidden="true" />
-    </a>
+    <Brand />
+    <p>HPCDebug.com · The independent home for GridLock</p>
+    <nav aria-label="Footer navigation">
+      <a href="/docs/">Docs</a>
+      <a href={releasesUrl}>Downloads</a>
+      <a href={repositoryUrl}>GitHub <ArrowUpRight size={13} aria-hidden="true" /></a>
+    </nav>
   </div>
 </footer>

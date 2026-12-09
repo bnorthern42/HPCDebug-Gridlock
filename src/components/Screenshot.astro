@@ -1,0 +1,8 @@
+---
+const {src, alt, width, height, caption, eager = false} = Astro.props;
+---
+<figure class="screenshot">
+  <img src={src} alt={alt} width={width} height={height}
+    loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'auto' : 'async'} />
+  <figcaption>{caption}</figcaption>
+</figure>

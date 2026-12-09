@@ -1,68 +1,134 @@
 ---
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Binary, Network, SquareTerminal,
+  ArrowRight, ArrowUpRight, Binary, Braces, Cpu, Download, Layers,
+  Plug, SquareTerminal,
 } from 'lucide-react';
 
+import ActionLink from '../components/ActionLink.astro';
+import FeatureCard from '../components/FeatureCard.astro';
+import Screenshot from '../components/Screenshot.astro';
+import {guideUrl, releasesUrl} from '../content/gridlock.js';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/landing.css';
 
-const capabilities = [
+const features = [
   {
-    icon: Network,
-    title: 'Parallel debugging',
-    description: 'Inspect MPI ranks, investigate collective mismatches, and see where OpenMP threads are waiting.',
+    icon: Layers, title: 'OpenMP inspection', page: 'OpenMP-OMPD-Inspector',
+    description: 'Inspect logical parallel regions, tasks, and barrier waits with the OpenMP inspector.',
   },
   {
-    icon: Binary,
-    title: 'Binary inspection',
-    description: 'Step through disassembly, examine registers and SIMD lanes, and compare memory across ranks.',
+    icon: Braces, title: 'C, C++, and Fortran', page: 'Tutorial-Fortran-OpenMP',
+    description: 'Debug native code and follow a hybrid MPI and OpenMP Fortran example, including Fortran array slices.',
   },
   {
-    icon: SquareTerminal,
-    title: 'Integrated workspace',
-    description: 'Move between source, breakpoints, build diagnostics, and the debugger in one native workspace.',
+    icon: SquareTerminal, title: 'Editor and build tools', page: 'Build-and-Find-in-Files',
+    description: 'Navigate compiler diagnostics back to source, use build profiles, and search or replace across a workspace.',
+  },
+  {
+    icon: Binary, title: 'Binary analysis', page: 'Registers-and-SIMD-Inspection',
+    description: 'Inspect registers and SIMD lanes, jump to typed memory, and follow execution into disassembly.',
+  },
+  {
+    icon: Cpu, title: 'Memory profiling', page: 'Memory-Reverse-Engineering-and-Profiling',
+    description: 'Explore mapped libraries and heap activity, inspect struct layouts, and compare memory bytes across ranks.',
+  },
+  {
+    icon: Plug, title: 'Lua extensions', page: 'Lua-API',
+    description: 'Use the optional Lua or LuaJIT host to automate debugger actions, add keymaps, and build custom panels.',
   },
 ];
 ---
-<SiteLayout title="GridLock — HPCDebug"
-  description="Explore GridLock, a native IDE and debugger for MPI, OpenMP, and low-level inspection.">
-  <section class="hero">
+<SiteLayout title="GridLock — Debug parallel programs"
+  description="GridLock is an open-source Linux IDE and debugger for C, C++, and Fortran applications that use MPI and OpenMP.">
+  <section class="hero" aria-labelledby="hero-heading">
     <div class="shell hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> GRIDLOCK / HPC DEBUGGER</p>
-        <h1>Debug parallel<br class="desktop-break" /> code with <em>GridLock.</em></h1>
-        <p class="intro">A native IDE and debugger for MPI and OpenMP. Follow execution across ranks, inspect memory and registers, and work from source to disassembly.</p>
+      <div>
+        <p class="eyebrow"><span></span> OPEN-SOURCE HPC DEBUGGER</p>
+        <h1 id="hero-heading">Debug parallel<br class="hero-break" /> programs.</h1>
+        <p class="intro">GridLock is a native Linux IDE and debugger for C, C++, and Fortran. Follow execution across MPI ranks, inspect OpenMP threads, and move from source to memory and disassembly in one workspace.</p>
         <div class="actions">
-          <a class="button primary" href="/docs/">
-            Get started <ArrowRight size={18} aria-hidden="true" />
-          </a>
-          <a class="button secondary" href="https://github.com/bnorthern42/GridLock/releases">
-            Browse releases <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <ActionLink href={releasesUrl} variant="primary">
+            <Download size={18} aria-hidden="true" /> Download GridLock
+          </ActionLink>
+          <ActionLink href="/docs/">
+            Read the docs <ArrowRight size={18} aria-hidden="true" />
+          </ActionLink>
         </div>
-        <a class="explore" href="#capabilities">
-          <ArrowDown size={16} aria-hidden="true" /> Explore capabilities
-        </a>
       </div>
-      <figure class="workspace">
-        <div class="workspace-bar">
-          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>GridLock workspace</span>
-        </div>
-        <img src="/images/gridlock-workspace.webp" width="1250" height="750"
-          alt="GridLock workspace showing an MPI example alongside disassembly, variables, and a hex memory view." />
-      </figure>
+      <div class="hero-visual">
+        <Screenshot src="/images/gridlock-workspace.webp" width={1250} height={750} eager
+          caption="GridLock workspace · MPI example"
+          alt="GridLock showing an MPI example alongside disassembly, variables, and a hex memory view." />
+      </div>
     </div>
   </section>
-  <section class="shell capabilities" id="capabilities" aria-labelledby="capabilities-heading">
-    <h2 id="capabilities-heading">Explore GridLock</h2>
-    <div class="card-grid">
-      {capabilities.map(({icon: Icon, title, description}) => (
-        <article class="card">
-          <div class="card-icon"><Icon size={23} aria-hidden="true" /></div>
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </article>
-      ))}
+
+  <div class="stack-band">
+    <dl class="shell stack-list">
+      <div><dt>Languages</dt><dd>C, C++, Fortran</dd></div>
+      <div><dt>Parallel runtimes</dt><dd>MPI and OpenMP</dd></div>
+      <div><dt>Platform</dt><dd>Linux</dd></div>
+    </dl>
+  </div>
+
+  <section class="shell section" id="capabilities" aria-labelledby="capabilities-heading">
+    <div class="section-heading">
+      <h2 id="capabilities-heading">Parallel execution and data</h2>
+      <p>Inspect what each rank is doing and compare the data it sees.</p>
+    </div>
+    <div class="showcase-grid">
+      <article class="showcase">
+        <Screenshot src="/images/gridlock-ranks.webp" width={1050} height={630}
+          caption="Server Rack View"
+          alt="GridLock Server Rack View showing a grid of MPI ranks and their execution state." />
+        <div class="showcase-copy">
+          <h3>Multi-rank MPI debugging</h3>
+          <p>Inspect per-rank execution states, compare call stacks, and investigate collective mismatches or stalled message queues.</p>
+          <a class="text-link" href={guideUrl('MPI-Diagnostics-and-HPC-Analysis')}>
+            MPI diagnostics guide <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+      <article class="showcase">
+        <Screenshot src="/images/gridlock-arrays.webp" width={960} height={620}
+          caption="Scientific Array Plotter"
+          alt="GridLock’s Array Plotter displaying an eight-by-eight heatmap with a color scale." />
+        <div class="showcase-copy">
+          <h3>Scientific visualization</h3>
+          <p>Plot arrays from a stopped program as line plots or heatmaps, or overlay data from multiple ranks to compare results.</p>
+          <a class="text-link" href={guideUrl('Memory-Reverse-Engineering-and-Profiling')}>
+            Array plotting guide <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="toolbox" aria-labelledby="toolbox-heading">
+    <div class="shell section">
+      <div class="section-heading">
+        <h2 id="toolbox-heading">The GridLock toolbox</h2>
+      </div>
+      <div class="card-grid">
+        {features.map(({page, ...feature}) => (
+          <FeatureCard {...feature} href={guideUrl(page)} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="shell getting-started" aria-labelledby="start-heading">
+    <div>
+      <h2 id="start-heading">Start a debug session</h2>
+      <p>Find a Linux package or follow the quickstart with an MPI example.</p>
+    </div>
+    <div class="actions">
+      <ActionLink href={releasesUrl} variant="primary">
+        <Download size={18} aria-hidden="true" /> Browse downloads
+      </ActionLink>
+      <ActionLink href="/docs/">
+        Open documentation <ArrowRight size={18} aria-hidden="true" />
+      </ActionLink>
     </div>
   </section>
 </SiteLayout>

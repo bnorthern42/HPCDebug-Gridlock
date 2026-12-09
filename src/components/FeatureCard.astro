@@ -1,0 +1,11 @@
+---
+import {ArrowUpRight} from 'lucide-react';
+
+const {icon: Icon, title, description, href, level = 'h3'} = Astro.props;
+const Heading = level;
+---
+<a class="card" href={href}>
+  <span class="card-icon"><Icon size={21} aria-hidden="true" /></span>
+  <Heading class="card-title">{title}<ArrowUpRight size={16} aria-hidden="true" /></Heading>
+  <p>{description}</p>
+</a>

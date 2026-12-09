@@ -1,23 +1,25 @@
 ---
-import {ArrowUpRight, CircuitBoard} from 'lucide-react';
+import {ArrowUpRight, Download} from 'lucide-react';
 
+import {releasesUrl, repositoryUrl} from '../content/gridlock.js';
+import Brand from './Brand.astro';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const onDocs = Astro.url.pathname.startsWith('/docs');
 ---
 <header class="site-header">
   <div class="shell header-row">
-    <a class="brand" href="/" aria-label="HPCDebug home">
-      <span class="brand-icon"><CircuitBoard size={21} aria-hidden="true" /></span>
-      <span>HPC<span class="brand-accent">Debug</span></span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="/" aria-current={!onDocs ? 'page' : undefined}>Overview</a>
+    <Brand />
+    <nav class="header-nav" aria-label="Main navigation">
+      <a href="/#capabilities">Features</a>
       <a href="/docs/" aria-current={onDocs ? 'page' : undefined}>Docs</a>
-      <a class="source-link" href="https://github.com/bnorthern42/GridLock">
-        GitHub <ArrowUpRight size={14} aria-hidden="true" />
-      </a>
+      <a href={repositoryUrl}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
     </nav>
-    <ThemeToggle client:load />
+    <div class="header-actions">
+      <ThemeToggle client:load />
+      <a class="button compact" href={releasesUrl}>
+        <Download size={16} aria-hidden="true" /> Download
+      </a>
+    </div>
   </div>
 </header>

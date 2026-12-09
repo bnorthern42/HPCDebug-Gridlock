@@ -29,7 +29,13 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 
 The GitHub Pages workflow builds and publishes the static artifact from `master` or a manual dispatch. Configure the repository’s Pages source to GitHub Actions and set the custom domain to `hpcdebug.com` with the corresponding DNS records.
 
-The homepage screenshot comes from `docs/screenshots/workspace_overview.png` in GridLock commit `75a4569e8fe387a7ff7e5007ae706e9c8600f0fe`. The site includes a WebP derivative and the upstream MIT license under `public/images/`.
+Homepage feature copy and guide links are based on GridLock’s `v0.14.2` tree at `85430b7bdf852b4254cb39ecbae4efcd1a8bb275`. The three WebP screenshots derive from these paths in that tree.
+
+- `docs/screenshots/workspace_overview.png`
+- `docs/screenshots/server_rack_view_overview.png`
+- `docs/screenshots/v087_array_plotter_1d_2d.png`
+
+The upstream MIT license is included under `public/images/`.
 
 ## Repository layout
 
