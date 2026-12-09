@@ -2,6 +2,7 @@
 import {
   loadApiManifest,
   loadApiPageHtml,
+  splitQualifiedSymbol,
 } from '../../../content/api.js';
 import {versionIndex} from '../../../content/documentation.js';
 import ApiLayout from '../../../layouts/ApiLayout.astro';
@@ -28,6 +29,7 @@ const latestRelease = versionIndex.latestRelease;
 const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
 const versionFilter = latestRelease?.id ?? 'latest';
 const html = loadApiPageHtml('latest', entry.file);
+const symbolParts = splitQualifiedSymbol(entry.title);
 ---
 <ApiLayout
   title={entry.title}
@@ -41,7 +43,14 @@ const html = loadApiPageHtml('latest', entry.file);
     <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
     <span hidden data-pagefind-filter="kind:cpp"></span>
     <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
-    <h1><code>{entry.title}</code></h1>
+    <h1 class="cpp-symbol-heading">
+      {symbolParts.namespaces.map((ns) => (
+        <>
+          <span class="cpp-ns-part">{ns}</span><span class="cpp-ns-sep">::</span><wbr />
+        </>
+      ))}
+      <span class="cpp-symbol-leaf">{symbolParts.leaf}</span>
+    </h1>
     <Fragment set:html={html} />
   </article>
 </ApiLayout>

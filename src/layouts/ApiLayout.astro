@@ -7,6 +7,7 @@ import VersionSelector from '../components/VersionSelector.jsx';
 import {versionIndex} from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
+import '../styles/cpp-reference.css';
 
 const latestTag = versionIndex.latestRelease?.tag ?? 'Latest';
 const {
@@ -113,6 +114,5 @@ const cppIndexHref = versionId === 'latest' ?
       <slot />
       <CodeCopyEnhancer client:idle />
     </div>
-    <aside class="docs-toc" aria-label="Reference context"></aside>
   </div>
 </SiteLayout>

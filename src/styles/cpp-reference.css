@@ -1,0 +1,308 @@
+/* Dedicated layout and typography for MrDocs-generated C++ Source Reference.
+ * Scoped to .api-layout and .api-article so standard Markdown docs are unaffected. */
+
+.api-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
+  gap: clamp(20px, 2.8vw, 44px);
+  align-items: start;
+}
+
+.api-layout .docs-content {
+  width: 100%;
+  max-width: min(1320px, 100%);
+  margin-inline: auto;
+  min-width: 0;
+  padding: 0 0 48px;
+}
+
+.api-layout .docs-breadcrumb,
+.api-layout .docs-provenance {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.api-layout .docs-breadcrumb code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+
+/* Reset inherited .docs-article prose centering so every heading, description,
+ * synopsis, code block, and table shares one consistent left origin. */
+.api-article {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.api-article > *,
+.api-article .symbol > *,
+.api-article .header > *,
+.api-article .synopsis > *,
+.api-article .non-member-functions > *,
+.api-article h1,
+.api-article h2,
+.api-article h3,
+.api-article h4,
+.api-article p,
+.api-article pre,
+.api-article ul,
+.api-article ol,
+.api-article dl {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* Keep descriptive prose comfortable to read while staying left-aligned. */
+.api-article .brief p,
+.api-article .description p,
+.api-article .synopsis > p {
+  max-width: 78ch;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.api-article .brief {
+  margin: 0 0 18px;
+}
+
+.api-article .brief p {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink);
+  opacity: 0.9;
+}
+
+/* Qualified C++ symbol page heading */
+.api-article .cpp-symbol-heading {
+  font-family: var(--mono);
+  font-size: clamp(1.25rem, 2.1vw, 1.95rem);
+  font-weight: 650;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 4px 0 14px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.api-article .cpp-ns-part {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.api-article .cpp-ns-sep {
+  color: var(--subtle);
+  font-weight: 400;
+  padding-inline: 1px;
+}
+
+.api-article .cpp-symbol-leaf {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Section headings inside reference pages */
+.api-article h2 {
+  margin: 28px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.api-article h3 {
+  margin: 20px 0 8px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Synopsis and code declaration blocks */
+.api-article .synopsis {
+  margin: 0 0 22px;
+}
+
+.api-article .synopsis h2 {
+  margin-top: 14px;
+}
+
+.api-article pre {
+  position: relative;
+  width: 100%;
+  margin: 10px 0 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.api-article pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre;
+  color: var(--ink);
+}
+
+/* Inline code in prose (subtle) */
+.api-article p code,
+.api-article li code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-family: var(--mono);
+  font-size: 0.84em;
+}
+
+/* Reference tables: full-width container with contained horizontal scroll */
+.api-article .cpp-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 10px 0 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.api-article table {
+  display: table;
+  table-layout: auto;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  background: transparent;
+  font-size: 0.88rem;
+}
+
+.api-article thead th {
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  background: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.api-article tbody td {
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.api-article tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.api-article tbody tr:hover td {
+  background: var(--surface-elevated);
+}
+
+/* Content-aware column sizing for 2+ column symbol tables */
+.api-article th:first-child:not(:only-child),
+.api-article td:first-child:not(:only-child) {
+  width: 1%;
+  min-width: 240px;
+  max-width: 440px;
+  white-space: nowrap;
+  padding-right: 24px;
+}
+
+.api-article td:last-child:not(:only-child) {
+  width: auto;
+  white-space: normal;
+}
+
+/* Single-column symbol tables (Member Functions, Data Members, etc.):
+ * full-width rows with clean identifier presentation */
+.api-article th:only-child,
+.api-article td:only-child {
+  width: 100%;
+  white-space: normal;
+}
+
+/* Remove visual noise from inline <code> inside symbol tables */
+.api-article table code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.api-article table a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.api-article table a code {
+  color: inherit;
+}
+
+.api-article table a:hover,
+.api-article table a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Compact metadata & MrDocs secondary annotations */
+.api-article .small {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--subtle);
+}
+
+@media (min-width: 1920px) {
+  .api-layout .docs-content {
+    max-width: min(1480px, 100%);
+  }
+
+  .api-article th:first-child:not(:only-child),
+  .api-article td:first-child:not(:only-child) {
+    min-width: 280px;
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 960px) {
+  .api-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .api-article th:first-child:not(:only-child),
+  .api-article td:first-child:not(:only-child) {
+    min-width: 160px;
+    max-width: 280px;
+    white-space: normal;
+  }
+}

@@ -2,6 +2,7 @@
 import {
   loadApiManifest,
   loadApiPageHtml,
+  splitQualifiedSymbol,
 } from '../../../../content/api.js';
 import {versionIndex} from '../../../../content/documentation.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
@@ -36,6 +37,7 @@ export function getStaticPaths() {
 
 const {entry, versionId, versionLabel, namespaces, commitSha} = Astro.props;
 const html = loadApiPageHtml(versionId, entry.file);
+const symbolParts = splitQualifiedSymbol(entry.title);
 const indexable = versionId !== versionIndex.latest;
 ---
 <ApiLayout
@@ -57,7 +59,14 @@ const indexable = versionId !== versionIndex.latest;
         <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
       </>
     )}
-    <h1><code>{entry.title}</code></h1>
+    <h1 class="cpp-symbol-heading">
+      {symbolParts.namespaces.map((ns) => (
+        <>
+          <span class="cpp-ns-part">{ns}</span><span class="cpp-ns-sep">::</span><wbr />
+        </>
+      ))}
+      <span class="cpp-symbol-leaf">{symbolParts.leaf}</span>
+    </h1>
     <Fragment set:html={html} />
   </article>
 </ApiLayout>
