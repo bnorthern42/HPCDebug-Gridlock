@@ -4,7 +4,7 @@ test.describe('Production metadata, accessibility, and assets', () => {
   test('serves SEO metadata, canonical URLs, Open Graph tags, favicon, robots.txt, sitemap, and 404', async ({page, request}) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/icon.png');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://hpcdebug.com/');
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /GridLock/);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://hpcdebug.com/');

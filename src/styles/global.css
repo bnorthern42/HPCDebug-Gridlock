@@ -141,20 +141,12 @@ h3 { font-size: clamp(1.12rem, 1.7vw, 1.4rem); letter-spacing: -.032em; }
   letter-spacing: -.055em;
   white-space: nowrap;
 }
-.brand-mark {
+.brand-icon {
   width: 30px;
   height: 30px;
-  display: grid;
-  grid-template-columns: repeat(2, 6px);
-  grid-template-rows: repeat(2, 6px);
-  place-content: center;
-  gap: 2px;
-  background: var(--accent);
-  color: var(--on-accent);
   border-radius: 6px;
+  object-fit: contain;
 }
-.brand-mark i { background: currentColor; }
-.brand-mark i:nth-child(2) { background: transparent; border: 1px solid currentColor; }
 .header-actions, .header-nav, .footer-row, .footer-row nav {
   display: flex;
   align-items: center;
