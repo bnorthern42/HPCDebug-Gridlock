@@ -23,6 +23,14 @@ The website repository is the only writable workspace. The external GridLock che
 
 Filesystem validation supplements the managed execution sandbox. Path checks and filesystem calls remain subject to time-of-check/time-of-use races. Operate in an access-controlled workspace and keep upstream on an operating-system-enforced read-only mount wherever available. Source-reader results represent working-tree contents. Publication requires committed revision inputs and provenance.
 
+## Immutable source and version discovery
+
+The Git reader binds to the authorized checkout in project configuration. A fixed, bounded Git command set resolves local branch and tag refs to immutable commits and enumerates or reads committed objects without using the worktree. The reader handles binary blobs and strict UTF-8, reports unsupported paths, and preserves symlinks and gitlinks as non-publishable tree metadata. Read-only mount protection remains the filesystem boundary.
+
+The version CLI generates an ignored schema-1 manifest at `.work/generated/versions.json`, with diagnostics in `.work/reports/version-discovery.json`. Nightly is pinned to the configured development branch. Historical candidates use exact local tag identities and per-commit Markdown availability. The manifest separates local discovery, GitHub Release verification, publication and API generation. It leaves latest unresolved until a verified stable edition with available documentation is published. Route IDs use SemVer without build metadata, and normalization collisions block replacement. Commands, supported Git versions, resource caps and schema details are in the [README](README.md).
+
+Future ingestion should resolve committed inputs through this reader and use the manifest's pinned identities and publication state for routing. Checkout-based snapshots, GitHub Release verification, link normalization, MrDocs and Astro integration remain separate work.
+
 ## Implementation proposals requiring developer approval
 
 **Ownership and ingestion.** Import selected upstream guides, reference material and assets from committed objects with source path, revision and licensing metadata. Own landing pages, navigation, editorial context and version-selection UI in the site repository. Keep generated API material tied to its inputs and regenerate it for corrections. The Wiki-based upstream MkDocs pipeline has independent inputs and remains outside the site's source authority.

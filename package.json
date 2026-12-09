@@ -12,12 +12,17 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "lint": "eslint . --max-warnings 0",
-    "check": "pnpm lint && pnpm test"
+    "check": "pnpm lint && pnpm test",
+    "versions:discover": "node tooling/commands/discover-versions.js",
+    "versions:validate": "node tooling/commands/discover-versions.js --validate"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.16.0",
     "globals": "17.15.0",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "semver": "7.8.6"
   }
 }

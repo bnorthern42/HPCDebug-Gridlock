@@ -1,10 +1,10 @@
 # HPCDebug.com
 
-HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation. The static Astro site, browser testing, documentation ingestion, release manifest, and API generation are deferred.
+HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site, browser testing, documentation ingestion, release manifest, and API generation are deferred.
 
 ## Setup
 
-Use Node.js 24 LTS (pinned to **24.22.3** in `.node-version`, supported range `>=24.11.0 <25`) and **pnpm 10.33.0**. The only direct dependencies are Vitest 5.1.2, ESLint 10.16.0, @eslint/js 10.0.1, and globals 17.15.0. Use the [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html) for project JavaScript.
+Use Node.js 24 LTS (pinned to **24.22.3** in `.node-version`, supported range `>=24.11.0 <25`) and **pnpm 10.33.0**. Direct development dependencies are Vitest 5.1.2, ESLint 10.16.0, @eslint/js 10.0.1, and globals 17.15.0. Version discovery uses semver 7.8.6. Use the [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html) for project JavaScript.
 
 From the canonical website repository root, keep the store, cache, state and temporary files local. Ensure `.work` and `.cache` are ordinary directories in this checkout before setup.
 
@@ -21,12 +21,15 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm test:integration` | Filesystem integration tests with synthetic sources |
 | `pnpm lint` | Project JavaScript, with warnings treated as failures |
 | `pnpm check` | Lint and the full non-interactive test suite |
+| `pnpm versions:discover` | Discover local tags and write the validated version manifest |
+| `pnpm versions:validate` | Validate the generated manifest without launching Git |
 
 ## Repository layout
 
 - `audit/` contains the historical upstream audit.
 - `config/project.js` defines project identity, canonical roots and managed directories.
 - `tooling/lib/filesystem/` contains path inspection, boundary validation, source reads, output writes and structured errors.
+- `tooling/lib/git/`, `tooling/lib/versions/` and `tooling/commands/` provide committed reads, version manifests and the discovery CLI.
 - `tests/` contains the Vitest suites, reusable synthetic fixtures and Red–Green evidence.
 - `.work/` holds ignored test workspaces, generated files, assets, reports and temporary files.
 
@@ -46,3 +49,30 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 Keep the case-sensitive upstream checkout at `../Gridlock` strictly read-only, including its Git state, submodules and artifacts. CI can pass an alternate `sourceRoot` to the configuration factory. The initial branch is `v0.15.0-stability-run`. The reader operates on the working tree for tooling and inspection. Publishable documentation must come from verified committed revisions in the future ingestion pipeline.
 
 The path checks reject parent traversal and symbolic links below canonical roots. Managed writes also reject non-regular and multiply linked destination files. Validation and replacement use separate system calls, so another process with write access can race intermediate path checks. Path checks alone cannot identify every bind mount alias. Keep managed directories access-controlled and use an OS-enforced read-only upstream mount wherever available. Atomic rename provides replacement visibility on the same filesystem. It does not provide crash durability or multi-file transactions. A failed write can leave newly created parent directories. See the [permanent project policy](agent.md).
+
+## Committed Git source
+
+Use a Git executable on a trusted `PATH` with `GIT_NO_LAZY_FETCH` support, such as Git 2.47 or later. Verification used Git 2.56.1. The input must be a standalone checkout with ordinary local metadata and object storage. Linked worktrees, alternate object stores, symlinked metadata and local config includes are rejected. The executable runs directly with separate arguments and a minimal environment. The runner disables system and global config, prompts, optional locks, replacement objects, fsmonitor, lazy fetches and transport protocols.
+
+The fixed command allowlist is `rev-parse` for object format and exact refs or commit peeling, `for-each-ref` for tag identity, `ls-tree` for trees and sizes, and `cat-file` for object types and committed bytes. One separate `git config --file … --no-includes --null --name-only --list` preflight checks only local configuration key names. There is no public command or argument passthrough. Defaults cap each child at 10 seconds and 16 MiB per captured stream, and each returned blob at 8 MiB. Reader options can lower limits.
+
+| Interface | Contract |
+| --- | --- |
+| `createRepositoryReader(config, limits)` | Binds reads to one authorized upstream repository. Returns revision and tag resolution, tree enumeration, and text/binary reads. |
+| `resolveBranch(name)`, `resolveTag(name)`, `resolveCommit(id)`, `resolveRevision(input)` | Issue immutable identities for local branches, tags peeled to commits, or full lowercase SHA-1/SHA-256 commit IDs. The general resolver accepts fully qualified `refs/heads/…`, `refs/tags/…` or a full commit ID. Commit timestamps are descriptive Git metadata. |
+| `listTags()`, `resolveListedTag(record)` | Preserve enumerated tag object IDs so a later move of the tag ref does not change the commit selected from that enumeration. |
+| `listTree(revision, {prefix})` | Reads NUL-delimited committed tree entries, sorted by repository-relative POSIX path. Returns type, mode, object ID, size where available, and classification. Optional scope is literal. Symlinks and gitlinks are represented as entries without recursion. |
+| `readFile(revision, repositoryPath)`, `readTextFile(revision, repositoryPath)` | Read a verified regular blob as exact bytes or strict UTF-8. Paths and revisions are validated. Reads use committed object IDs throughout. |
+| `buildVersionManifest(reader, branch)`, `validateManifest(manifest)`, `serializeManifest(manifest)` | Build schema 1, validate allowed fields and invariants, and emit canonical JSON. |
+| `selectLatest(versions)`, `selectVersion(manifest, route)` | Select the highest eligible stable route or look up a route with explicit unavailable and missing diagnostics. |
+
+The Git reader preserves supported spaces, line breaks and Unicode in tree names. Invalid UTF-8, host drive syntax, backslashes and unsafe components fail explicitly. A valid repository-relative Git name may still require an additional portability check before future filesystem materialization. Object and metadata checks complement the read-only mount and still have time-of-check/time-of-use limits. The configured checkout and Git executable are trusted inputs. Subprocess caps bound captured output and wait time, while Git itself may perform pack decompression and object metadata lookups.
+
+## Version manifest
+
+`pnpm versions:discover` writes `.work/generated/versions.json` through the managed writer and records sanitized diagnostics and timing in `.work/reports/version-discovery.json`. Both files are ignored by Git. Schema 1 records project identity, a separate nightly entry, ordered version candidates and `latest`. Entries record exact commit, ref provenance, channel, documentation facts, API status and publication status. Candidates additionally record the original tag, normalized SemVer, route ID and release verification status.
+
+- **Ordering and routes** — Strict SemVer accepts a single optional lowercase `v`. Versions retain build metadata. Routes use lowercase `v` followed by SemVer without build metadata. Equal precedence uses original tag spelling as a deterministic tie-breaker. Duplicate route ownership, including build-only differences, fails discovery and keeps the previous manifest. Invalid version-like names, including uppercase `V`, appear in the diagnostics.
+- **Documentation availability** — Counts regular `.md`, `.markdown`, `.mdown` and `.mdx` files under case-exact `docs/`, case-insensitively by extension. Availability means at least one Markdown blob has a positive byte size. Root README and the existence of the `docs/` tree are independent facts. These are inventory measurements, and publication readiness is recorded separately.
+- **Nightly and releases** — Nightly pins the configured development branch and fails when that ref is missing. Local tags start unverified and unpublished, with API reference status `not-generated`. Latest requires a verified stable release with published, available documentation. It is null when none qualify. GitHub Release verification and publication decisions belong to future tickets.
+- **Determinism** — The generator snapshots tag object identities, inventories each commit once per run, sorts by SemVer, and serializes with canonical key order, two-space indentation and a final newline. Execution time is stored in the operational report. The manifest is capped at 16 MiB.
