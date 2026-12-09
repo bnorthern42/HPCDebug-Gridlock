@@ -90,6 +90,31 @@ export const CANONICAL_ORDER = new Map(
     [...EXPLICIT_CLASSIFICATION.keys()].map((sourcePath, index) =>
       [sourcePath, index]));
 
+/**
+ * Explicit mapping of upstream compatibility/redirect-only stubs to their
+ * canonical documentation source paths. Only applied per version when both
+ * files exist in that release and the source file is a stub.
+ */
+export const COMPATIBILITY_REDIRECT_MAP = new Map([
+  ['ROADMAP.md', 'docs/ROADMAP.md'],
+  ['docs/Plugin-Lua-API.md', 'docs/Lua-API.md'],
+  ['docs/plugins/lua-api.md', 'docs/Lua-API.md'],
+  ['docs/plugins/README.md', 'docs/Plugin-API-Hub.md'],
+  ['docs/plugins/c99-api.md', 'docs/Plugin-C99-ABI.md'],
+  ['docs/plugins/cpp23-api.md', 'docs/Plugin-CPP23-API.md'],
+]);
+
+/** Concise sidebar/navigation labels that preserve full article headings. */
+export const SIDEBAR_LABELS = new Map([
+  ['docs/Lua-API.md', 'Lua API Reference'],
+  ['ROADMAP.md', 'Project Roadmap (Root)'],
+]);
+
+/** Returns the concise navigation label for a document. */
+export function sidebarLabel(sourcePath, fallbackTitle) {
+  return SIDEBAR_LABELS.get(sourcePath) || fallbackTitle;
+}
+
 /** Classifies any upstream Markdown path into user or developer section. */
 export function classifyDocument(sourcePath) {
   if (EXPLICIT_CLASSIFICATION.has(sourcePath)) {

@@ -7,6 +7,7 @@ import {
   CANONICAL_ORDER,
   classifyDocument,
   DEVELOPER_CATEGORIES,
+  sidebarLabel,
   USER_CATEGORIES,
 } from '../../tooling/lib/docs/sections.js';
 
@@ -36,7 +37,8 @@ export function groupDocumentsBySection(documents, section) {
     buckets.get(classified.category).push({
       route: doc.route,
       href: doc.href,
-      title: doc.title,
+      title: doc.navTitle || sidebarLabel(doc.sourcePath, doc.title),
+      fullTitle: doc.title,
       sourcePath: doc.sourcePath,
       section: classified.section,
       category: classified.category,

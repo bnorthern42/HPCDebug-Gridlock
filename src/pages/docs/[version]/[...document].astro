@@ -1,6 +1,7 @@
 ---
 import {ExternalLink} from 'lucide-react';
 
+import StaticRedirect from '../../../components/StaticRedirect.astro';
 import {
   groupDocumentsBySection,
   loadVersionBundle,
@@ -19,11 +20,14 @@ export function getStaticPaths() {
     const bundle = loadVersionBundle(entry.id);
     const userGroups = groupDocumentsBySection(bundle.documents, 'user');
     const devGroups = groupDocumentsBySection(bundle.documents, 'developer');
+    const emitted = new Set();
     for (const document of bundle.documents) {
       const section = document.section ?? 'user';
+      emitted.add(document.route);
       paths.push({
         params: {version: entry.id, document: document.route},
         props: {
+          isRedirect: false,
           document,
           section,
           groups: section === 'developer' ? devGroups : userGroups,
@@ -34,12 +38,24 @@ export function getStaticPaths() {
         },
       });
     }
+    for (const redir of bundle.redirects ?? []) {
+      if (redir.route && !emitted.has(redir.route)) {
+        emitted.add(redir.route);
+        paths.push({
+          params: {version: entry.id, document: redir.route},
+          props: {isRedirect: true, to: redir.to, title: redir.title},
+        });
+      }
+    }
   }
 
   return paths;
 }
 
 const {
+  isRedirect,
+  to,
+  title,
   document,
   section,
   groups,
@@ -48,41 +64,46 @@ const {
   versionLabel,
   versionInfo,
 } = Astro.props;
-const sourcePath = document.sourcePath.split('/')
-    .map(encodeURIComponent).join('/');
-const source = `${repositoryUrl}/blob/${commitSha}/${sourcePath}`;
+const sourcePath = document ?
+  document.sourcePath.split('/').map(encodeURIComponent).join('/') : '';
+const source = document ?
+  `${repositoryUrl}/blob/${commitSha}/${sourcePath}` : '';
 const indexable = versionId !== versionIndex.latest;
 ---
-<DocumentationLayout
-  title={document.title}
-  current={document.route}
-  section={section}
-  headings={document.headings}
-  groups={groups}
-  versionId={versionId}
-  versionLabel={versionLabel}
-  versionInfo={versionInfo}
->
-  <div class="docs-provenance">
-    <span>
-      {versionLabel} · <code>{commitSha.slice(0, 12)}</code>
-    </span>
-    <a href={source}>
-      View source <ExternalLink size={14} aria-hidden="true" />
-    </a>
-  </div>
-  <article
-    class="docs-article"
-    data-pagefind-body={indexable ? '' : undefined}
+{isRedirect ? (
+  <StaticRedirect to={to} title={`Redirecting to ${title}`} />
+) : (
+  <DocumentationLayout
+    title={document.title}
+    current={document.route}
+    section={section}
+    headings={document.headings}
+    groups={groups}
+    versionId={versionId}
+    versionLabel={versionLabel}
+    versionInfo={versionInfo}
   >
-    {indexable && (
-      <>
-        <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-        <span hidden data-pagefind-filter={`kind:${section}`}></span>
-        <span hidden data-pagefind-meta={`title:${document.title}`}></span>
-      </>
-    )}
-    {document.showTitle && <h1>{document.title}</h1>}
-    <Fragment set:html={document.html} />
-  </article>
-</DocumentationLayout>
+    <div class="docs-provenance">
+      <span>
+        {versionLabel} · <code>{commitSha.slice(0, 12)}</code>
+      </span>
+      <a href={source}>
+        View source <ExternalLink size={14} aria-hidden="true" />
+      </a>
+    </div>
+    <article
+      class="docs-article"
+      data-pagefind-body={indexable ? '' : undefined}
+    >
+      {indexable && (
+        <>
+          <span hidden data-pagefind-filter={`version:${versionId}`}></span>
+          <span hidden data-pagefind-filter={`kind:${section}`}></span>
+          <span hidden data-pagefind-meta={`title:${document.title}`}></span>
+        </>
+      )}
+      {document.showTitle && <h1>{document.title}</h1>}
+      <Fragment set:html={document.html} />
+    </article>
+  </DocumentationLayout>
+)}

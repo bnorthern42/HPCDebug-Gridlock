@@ -55,7 +55,7 @@ function manifestFor(config) {
 
 const GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-docs-generator-v4-rich-media')
+    .update('gridlock-docs-generator-v5-canonical-dedup')
     .digest('hex')
     .slice(0, 16);
 

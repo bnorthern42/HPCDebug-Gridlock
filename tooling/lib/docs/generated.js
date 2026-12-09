@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,9 +41,15 @@ function validateBundle(bundle, expectedCommitSha, expectedCount, basePath) {
       !Array.isArray(bundle.documents) || !Array.isArray(bundle.assets)) {
     throw new Error(`Generated documentation for ${basePath} does not match manifest.`);
   }
+  const redirects = Array.isArray(bundle.redirects) ? bundle.redirects : [];
   const routes = new Set();
-  const actualCount = bundle.documents.filter((document) =>
-    document.sourcePath.startsWith('docs/')).length;
+  const navLabelsBySection = new Map();
+  const bodyHashes = new Map();
+  const actualCount =
+    bundle.documents.filter((document) =>
+      document.sourcePath.startsWith('docs/')).length +
+    redirects.filter((redirect) =>
+      redirect.sourcePath.startsWith('docs/')).length;
   if (actualCount !== expectedCount) {
     throw new Error(`Generated documentation count for ${basePath} disagrees with manifest.`);
   }
@@ -56,6 +63,65 @@ function validateBundle(bundle, expectedCommitSha, expectedCount, basePath) {
       throw new Error(`Generated documentation for ${basePath} contains an invalid route.`);
     }
     routes.add(route);
+
+    // Check for duplicate navigation labels within the same section.
+    const section = item.section || 'user';
+    const label = (item.navTitle || item.title || '').trim();
+    if (!navLabelsBySection.has(section)) {
+      navLabelsBySection.set(section, new Map());
+    }
+    const sectionLabels = navLabelsBySection.get(section);
+    if (sectionLabels.has(label)) {
+      throw new Error(
+          `Duplicate navigation label "${label}" in ${basePath}${section}/ ` +
+          `(${sectionLabels.get(label)} and ${item.sourcePath}).`);
+    }
+    sectionLabels.set(label, item.sourcePath);
+
+    // Check for duplicate indexed content bodies.
+    const bodyHash = crypto.createHash('sha256')
+        .update(item.html.trim()).digest('hex');
+    if (bodyHashes.has(bodyHash)) {
+      throw new Error(
+          `Duplicate indexed content in ${basePath}: ` +
+          `${bodyHashes.get(bodyHash)} and ${item.sourcePath}.`);
+    }
+    bodyHashes.set(bodyHash, item.sourcePath);
+
+    // Flag unmapped redirect-only stubs remaining in canonical documents.
+    const plain = item.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (plain.length < 450 &&
+        /see the canonical|canonical.*lives at/i.test(plain)) {
+      throw new Error(
+          `Unmapped redirect-only stub in ${basePath}: ${item.sourcePath}.`);
+    }
+  }
+
+  // Validate compatibility redirects: no broken targets or circular loops.
+  const redirectMap = new Map();
+  for (const redir of redirects) {
+    if (!redir.route || !redir.targetRoute || !redir.to) {
+      throw new Error(`Malformed redirect entry in ${basePath}.`);
+    }
+    if (redir.route === redir.targetRoute) {
+      throw new Error(`Circular self-redirect in ${basePath}: ${redir.route}.`);
+    }
+    if (!routes.has(redir.targetRoute)) {
+      throw new Error(
+          `Broken redirect in ${basePath}: ${redir.route} -> ${redir.targetRoute}.`);
+    }
+    redirectMap.set(redir.route, redir.targetRoute);
+  }
+  for (const start of redirectMap.keys()) {
+    const visited = new Set([start]);
+    let cur = redirectMap.get(start);
+    while (redirectMap.has(cur)) {
+      if (visited.has(cur)) {
+        throw new Error(`Circular redirect chain in ${basePath}: ${start}.`);
+      }
+      visited.add(cur);
+      cur = redirectMap.get(cur);
+    }
   }
 }
 

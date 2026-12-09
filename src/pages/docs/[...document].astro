@@ -13,17 +13,39 @@ import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
 
 export function getStaticPaths() {
   const paths = [];
-  const canonicalRoutes = new Set(documentation.documents.map((d) => d.route));
+  const emitted = new Set();
 
   for (const document of documentation.documents) {
+    emitted.add(document.route);
     paths.push({
       params: {document: document.route},
       props: {isRedirect: false, document},
     });
-    if (document.legacyRoute && !canonicalRoutes.has(document.legacyRoute)) {
+  }
+
+  for (const document of documentation.documents) {
+    if (document.legacyRoute && !emitted.has(document.legacyRoute)) {
+      emitted.add(document.legacyRoute);
       paths.push({
         params: {document: document.legacyRoute},
         props: {isRedirect: true, to: document.href, title: document.title},
+      });
+    }
+  }
+
+  for (const redir of documentation.redirects ?? []) {
+    if (redir.route && !emitted.has(redir.route)) {
+      emitted.add(redir.route);
+      paths.push({
+        params: {document: redir.route},
+        props: {isRedirect: true, to: redir.to, title: redir.title},
+      });
+    }
+    if (redir.legacyRoute && !emitted.has(redir.legacyRoute)) {
+      emitted.add(redir.legacyRoute);
+      paths.push({
+        params: {document: redir.legacyRoute},
+        props: {isRedirect: true, to: redir.to, title: redir.title},
       });
     }
   }

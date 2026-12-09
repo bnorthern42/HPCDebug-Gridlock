@@ -60,14 +60,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-snapshots-
 
-      - name: Sync GitHub Releases, Issues, and Discussions
+      - name: Sync GitHub Releases and Issues
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm github:sync
+        run: pnpm releases:sync && pnpm issues:sync
 
-      - name: Generate documentation archive
-        run: pnpm docs:generate:all
+      - name: Synchronize GitHub Discussions
+        env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
+        run: pnpm discussions:sync
+
+      - name: Generate and validate documentation archive
+        run: pnpm docs:generate:all && pnpm docs:validate
 
       - name: Resolve latest stable GridLock release commit
         id: release

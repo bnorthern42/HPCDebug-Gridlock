@@ -5,7 +5,11 @@ import {MARKDOWN_EXTENSION} from '../git/tree-reader.js';
 import {contentHash} from './assets.js';
 import {allowedExternal, externalTarget, resolveLocal} from './links.js';
 import {parseMarkdown, renderMarkdown, visitElements} from './markdown.js';
-import {classifyDocument} from './sections.js';
+import {
+  classifyDocument,
+  COMPATIBILITY_REDIRECT_MAP,
+  sidebarLabel,
+} from './sections.js';
 
 const DEFAULT_BASE_PATH = '/docs/';
 const ASSET_ROOT = '/docs/assets/';
@@ -133,7 +137,30 @@ export function ingestDocumentation(reader, revision, options = {}) {
           }
         }));
     documents.set(entry.path, {...parsed, route, sourcePath: entry.path,
-      sourceBlob: entry.objectId, href: documentHref(route, basePath)});
+      sourceBlob: entry.objectId, href: documentHref(route, basePath),
+      rawTextLength: markdown.replace(/\s+/g, ' ').trim().length,
+      rawMarkdown: markdown});
+  }
+
+  // Identify compatibility redirect stubs per release revision. Only mark a
+  // file as a redirect when its canonical target exists in this revision and
+  // the source file is actually a short redirect notice (never discard full
+  // historical content).
+  const stubTargets = new Map();
+  for (const [sourcePath, targetPath] of COMPATIBILITY_REDIRECT_MAP.entries()) {
+    const stubDoc = documents.get(sourcePath);
+    const targetDoc = documents.get(targetPath);
+    if (!stubDoc || !targetDoc || sourcePath === targetPath) {
+      continue;
+    }
+    const isExactDuplicate =
+      stubDoc.rawMarkdown.trim() === targetDoc.rawMarkdown.trim();
+    const isStub = stubDoc.rawTextLength < 900 &&
+      /canonical|lives at|see the canonical|moved to|superseded/i.test(
+          stubDoc.rawMarkdown);
+    if (isStub || isExactDuplicate) {
+      stubTargets.set(sourcePath, targetDoc);
+    }
   }
 
   function rewrite(target, document, kind) {
@@ -158,7 +185,8 @@ export function ingestDocumentation(reader, revision, options = {}) {
       return asset ? `${ASSET_ROOT}${asset.name}${query}${fragment}` :
         problem('unsupported-asset');
     }
-    const destination = documents.get(entry.path);
+    const rawDest = documents.get(entry.path);
+    const destination = stubTargets.get(entry.path) ?? rawDest;
     if (destination) {
       if (extended) {
         extensionless.add(`${sourcePath}\0${target}`);
@@ -177,7 +205,23 @@ export function ingestDocumentation(reader, revision, options = {}) {
   }
 
   const rendered = [];
+  const redirects = [];
   for (const document of documents.values()) {
+    const {route, href, headings, title, showTitle, sourcePath, sourceBlob} =
+      document;
+    const legacyRoute = legacyDocumentRoute(sourcePath);
+    if (stubTargets.has(sourcePath)) {
+      const targetDoc = stubTargets.get(sourcePath);
+      redirects.push({
+        route,
+        legacyRoute,
+        sourcePath,
+        to: targetDoc.href,
+        targetRoute: targetDoc.route,
+        title: targetDoc.title,
+      });
+      continue;
+    }
     const start = unresolved.length;
     visitElements(document.tree, (node) => {
       const kind = node.tagName === 'img' ? 'image' : 'link';
@@ -204,13 +248,19 @@ export function ingestDocumentation(reader, revision, options = {}) {
         }
       }
     });
-    const {route, href, headings, title, showTitle, sourcePath, sourceBlob} =
-      document;
     const {section, category} = classifyDocument(sourcePath);
-    const legacyRoute = legacyDocumentRoute(sourcePath);
     rendered.push({
-      route, legacyRoute, section, category, href, headings, title, showTitle,
-      sourcePath, sourceBlob,
+      route,
+      legacyRoute,
+      section,
+      category,
+      href,
+      headings,
+      title,
+      navTitle: sidebarLabel(sourcePath, title),
+      showTitle,
+      sourcePath,
+      sourceBlob,
       unresolvedCount: unresolved.length - start,
       html: renderMarkdown(document.tree),
     });
@@ -221,9 +271,10 @@ export function ingestDocumentation(reader, revision, options = {}) {
   const metadata = files.map(({bytes, sourcePaths, ...file}) =>
     ({...file, size: bytes.length, sourcePaths: sourcePaths.sort()}));
   const bundle = {schemaVersion: 1, commitSha: revision.commitSha,
-    documents: rendered, assets: metadata};
+    documents: rendered, redirects, assets: metadata};
   const report = {commitSha: revision.commitSha,
     documents: rendered.length,
+    redirects: redirects.length,
     docsDirectoryDocuments: rendered.filter(({sourcePath}) =>
       sourcePath.startsWith('docs/')).length,
     extensionlessLinks: extensionless.size,
