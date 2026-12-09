@@ -4,10 +4,10 @@ import {defineConfig, globalIgnores} from 'eslint/config';
 
 export default defineConfig([
   globalIgnores([
-    '.pnpm-store/', '.work/', '.cache/', 'dist/', 'coverage/',
+    '.astro/', '.pnpm-store/', '.work/', '.cache/', 'dist/', 'coverage/',
   ]),
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,mjs,jsx}'],
     extends: [js.configs.recommended],
     languageOptions: {
       sourceType: 'module',
@@ -18,6 +18,13 @@ export default defineConfig([
       'eqeqeq': 'error',
       'no-var': 'error',
       'prefer-const': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.jsx'],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: {ecmaFeatures: {jsx: true}},
     },
   },
 ]);

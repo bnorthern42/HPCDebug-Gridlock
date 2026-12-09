@@ -14,7 +14,10 @@
     "lint": "eslint . --max-warnings 0",
     "check": "pnpm lint && pnpm test",
     "versions:discover": "node tooling/commands/discover-versions.js",
-    "versions:validate": "node tooling/commands/discover-versions.js --validate"
+    "versions:validate": "node tooling/commands/discover-versions.js --validate",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -23,6 +26,11 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "astro": "7.4.14",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "semver": "7.8.6"
   }
 }

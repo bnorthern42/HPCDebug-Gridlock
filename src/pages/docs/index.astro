@@ -1,0 +1,32 @@
+---
+import {ArrowUpRight, BookOpen, Download, Network} from 'lucide-react';
+
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const guides = 'https://github.com/bnorthern42/GridLock/blob/85430b7bdf852b4254cb39ecbae4efcd1a8bb275/docs';
+const links = [
+  {icon: Download, title: 'Install GridLock', page: 'Installation-and-Building',
+    description: 'Find packages, dependencies, and source build instructions.'},
+  {icon: BookOpen, title: 'Run your first session', page: 'Quickstart-and-Workflows',
+    description: 'Launch a local MPI program or attach to a running process.'},
+  {icon: Network, title: 'Investigate an MPI run', page: 'MPI-Diagnostics-and-HPC-Analysis',
+    description: 'Inspect message queues, rank state, and collective mismatches.'},
+];
+---
+<SiteLayout title="GridLock Documentation — HPCDebug"
+  description="Start with installation, your first debug session, or MPI diagnostics.">
+  <section class="shell docs-page" aria-labelledby="docs-heading">
+    <p class="eyebrow"><span></span> GRIDLOCK / DOCUMENTATION</p>
+    <h1 id="docs-heading">Get started with <em>GridLock.</em></h1>
+    <p class="intro">Explore GridLock’s upstream guides for the v0.14.2 tag.</p>
+    <div class="card-grid">
+      {links.map(({icon: Icon, title, page, description}) => (
+        <a class="card guide-card" href={`${guides}/${page}.md`}>
+          <div class="card-icon"><Icon size={23} aria-hidden="true" /></div>
+          <h2>{title} <ArrowUpRight size={17} aria-hidden="true" /></h2>
+          <p>{description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

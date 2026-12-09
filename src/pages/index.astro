@@ -1,0 +1,68 @@
+---
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, Binary, Network, SquareTerminal,
+} from 'lucide-react';
+
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const capabilities = [
+  {
+    icon: Network,
+    title: 'Parallel debugging',
+    description: 'Inspect MPI ranks, investigate collective mismatches, and see where OpenMP threads are waiting.',
+  },
+  {
+    icon: Binary,
+    title: 'Binary inspection',
+    description: 'Step through disassembly, examine registers and SIMD lanes, and compare memory across ranks.',
+  },
+  {
+    icon: SquareTerminal,
+    title: 'Integrated workspace',
+    description: 'Move between source, breakpoints, build diagnostics, and the debugger in one native workspace.',
+  },
+];
+---
+<SiteLayout title="GridLock — HPCDebug"
+  description="Explore GridLock, a native IDE and debugger for MPI, OpenMP, and low-level inspection.">
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> GRIDLOCK / HPC DEBUGGER</p>
+        <h1>Debug parallel<br class="desktop-break" /> code with <em>GridLock.</em></h1>
+        <p class="intro">A native IDE and debugger for MPI and OpenMP. Follow execution across ranks, inspect memory and registers, and work from source to disassembly.</p>
+        <div class="actions">
+          <a class="button primary" href="/docs/">
+            Get started <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <a class="button secondary" href="https://github.com/bnorthern42/GridLock/releases">
+            Browse releases <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <a class="explore" href="#capabilities">
+          <ArrowDown size={16} aria-hidden="true" /> Explore capabilities
+        </a>
+      </div>
+      <figure class="workspace">
+        <div class="workspace-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>GridLock workspace</span>
+        </div>
+        <img src="/images/gridlock-workspace.webp" width="1250" height="750"
+          alt="GridLock workspace showing an MPI example alongside disassembly, variables, and a hex memory view." />
+      </figure>
+    </div>
+  </section>
+  <section class="shell capabilities" id="capabilities" aria-labelledby="capabilities-heading">
+    <h2 id="capabilities-heading">Explore GridLock</h2>
+    <div class="card-grid">
+      {capabilities.map(({icon: Icon, title, description}) => (
+        <article class="card">
+          <div class="card-icon"><Icon size={23} aria-hidden="true" /></div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

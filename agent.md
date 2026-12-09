@@ -9,9 +9,10 @@
 | Website repository | `bnorthern42/HPCDebug-Gridlock` |
 | Production domain | https://hpcdebug.com |
 | Hosting and deployment | GitHub Pages, fully static |
-| Framework and frontend | AstroJS with fully custom components and layouts, deferred |
-| Language and module system | JavaScript with native ECMAScript modules (ESM) |
-| Runtime | Node.js LTS |
+| Framework and frontend | AstroJS for static generation and routing, ReactJS for interactive islands, fully custom UI |
+| Language and module system | JavaScript ESM and JSX |
+| Development runtime | Node.js LTS |
+| Styles | Native CSS and CSS Modules |
 | Linting and optional type documentation | ESLint and JSDoc |
 | Package manager | pnpm |
 | Documentation | Markdown and MDX |
@@ -37,26 +38,15 @@ The current website repository is the only writable project workspace. The exter
 - Enforce upstream read-only access with an execution sandbox or read-only mount where available. Never change upstream permissions to establish isolation.
 - If work requires an upstream write, stop that portion and report the blocker. No future ticket may implicitly override this policy.
 
-## Permanent Red–Green TDD
+## Testing policy
 
-All future feature additions, fixes and behavioral changes require this sequence.
-
-1. Define expected behavior.
-2. Write failing tests before production logic.
-3. Run the tests.
-4. Verify that failure demonstrates the intended missing or incorrect behavior. Infrastructure failures do not establish Red.
-5. Implement the minimum production changes that satisfy the tests.
-6. Run the tests again.
-7. Verify that all new and existing tests pass.
-8. Refactor production code while keeping tests green.
-
-Once a test verifies an approved specification, never modify, weaken, delete, disable, skip or bypass it to make an implementation pass. Protected elements include assertions, expected values, fixtures, snapshot expectations, test configuration, coverage thresholds, discovery rules and failure exit codes. Change production code to satisfy established tests. If an established test appears incorrect or conflicts with a new requirement, report the conflict and obtain explicit developer authorization before modifying it.
-
-The initial architecture and discovery ticket is an audit-only exception. Do not create artificial tests for that audit.
+- Preserve established tests and assertions. Never weaken, disable, skip or bypass them to conceal implementation defects. If an established test conflicts with a new requirement, report the conflict and obtain explicit developer authorization before changing it.
+- Add regression tests for bugs and consequential logic, integration tests for important boundaries, and browser tests for critical user workflows.
+- Static pages, CSS, visual changes and trivial components do not require an artificial failing test. Verify the behavior and run the established suites.
 
 ## JavaScript style
 
-Follow the [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html) for all project-authored JavaScript, including scripts, configuration, tests and future JavaScript tickets. Use native ESM and JSDoc where it clarifies contracts. Keep tooling free of TypeScript and transpilation infrastructure. Use managed filesystem interfaces for future ingestion tooling.
+Follow the [Google JavaScript Style Guide](https://google.github.io/styleguide/jsguide.html) for all project-authored JavaScript, including scripts, configuration, tests and future JavaScript tickets. Use JavaScript ESM and JSX, with JSDoc where it clarifies contracts. Use native CSS and CSS Modules. The site is fully static on GitHub Pages and uses neither Starlight, TypeScript, Next.js, React Router nor a production runtime server. Use managed filesystem interfaces for future ingestion tooling.
 
 ## Documentation integrity
 

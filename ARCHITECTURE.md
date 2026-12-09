@@ -6,16 +6,21 @@ HPCDebug.com is the official independent website and documentation portal for Gr
 
 | Layer | Decision |
 | --- | --- |
-| Application | AstroJS with custom Astro layouts and components, deferred |
-| Tooling | JavaScript, native ESM, Node.js LTS and pnpm |
+| Application | AstroJS static generation and routing, ReactJS interactive islands, custom UI without Starlight |
+| Tooling | JavaScript ESM and JSX, Node.js LTS and pnpm |
+| Styles | Native CSS and CSS Modules |
 | Code quality | ESLint, Google JavaScript style, optional JSDoc |
 | Content and API | Markdown/MDX and MrDocs-generated first-party C++ reference |
 | Search | Pagefind |
-| Testing | Vitest for unit and integration tests, deferred Playwright for browser tests, strict Red–Green TDD |
+| Testing | Vitest for consequential logic and integration boundaries, browser tests for critical workflows |
 | Documentation ownership | Hybrid |
 | Version scope | All actual releases, with the initial development source at `v0.15.0-stability-run` |
 
 The website repository is the only writable workspace. The external GridLock checkout at `../Gridlock` is read-only, including its Git and associated content. Stage any future source snapshots, extraction inputs, caches and intermediate outputs inside the site repository. Resolve filesystem paths before writes and use read-only sandboxing or mounts where available. The [execution policy](agent.md) applies to all future work.
+
+## Static website
+
+Astro owns routing and emits HTML and assets for GitHub Pages at `https://hpcdebug.com`. React hydrates the theme control as an island. Native CSS defines global tokens and layouts, and CSS Modules scope styles for React components. The project uses JavaScript ESM and JSX without TypeScript, Next.js, React Router or a production runtime server. The landing page and documentation entry point are site-owned. The entry point links to existing upstream guides while committed-revision ingestion remains future work.
 
 ## JavaScript tooling foundation
 
@@ -29,7 +34,7 @@ The Git reader binds to the authorized checkout in project configuration. A fixe
 
 The version CLI generates an ignored schema-1 manifest at `.work/generated/versions.json`, with diagnostics in `.work/reports/version-discovery.json`. Nightly is pinned to the configured development branch. Historical candidates use exact local tag identities and per-commit Markdown availability. The manifest separates local discovery, GitHub Release verification, publication and API generation. It leaves latest unresolved until a verified stable edition with available documentation is published. Route IDs use SemVer without build metadata, and normalization collisions block replacement. Commands, supported Git versions, resource caps and schema details are in the [README](README.md).
 
-Future ingestion should resolve committed inputs through this reader and use the manifest's pinned identities and publication state for routing. Checkout-based snapshots, GitHub Release verification, link normalization, MrDocs and Astro integration remain separate work.
+Future ingestion should resolve committed inputs through this reader and use the manifest's pinned identities and publication state for routing. Checkout-based snapshots, GitHub Release verification, link normalization, MrDocs extraction and documentation ingestion remain separate work.
 
 ## Implementation proposals requiring developer approval
 
@@ -43,10 +48,10 @@ Future ingestion should resolve committed inputs through this reader and use the
 
 **Search.** Run Pagefind after static output assembly. Index canonical editorial and approved API pages with version and content-type metadata. Default searches to the current version, offer explicit cross-version search and keep redirect pages outside the index. Label release and nightly results. Track Pagefind index size as the archive grows.
 
-**Testing.** Use Vitest for manifest validation, release selection, normalization and provenance. Use Playwright to exercise navigation, version switching, deep links, anchors, assets, callouts, diagrams, keyboard use and version-filtered search in generated pages. Add a static broken-link and asset check. Keep tests immutable after specification approval under the execution policy.
+**Testing.** Use Vitest for manifest validation, release selection, normalization and provenance. Use Playwright to exercise navigation, version switching, deep links, anchors, assets, callouts, diagrams, keyboard use and version-filtered search in generated pages. Add a static broken-link and asset check. Preserve established assertions under the testing policy. Add regression coverage for fixes and consequential logic. Static or visual changes do not require artificial Red tests.
 
 ## Risks and first milestone
 
 Risks include Wiki routes and case collisions, historical content gaps, unstable anchors, outdated dependencies or screenshots, unverified release status, cross-version search confusion, and incomplete C++ coverage from Qt generation and optional/platform-specific code. Verify ownership and attribution for any bundled assets before publishing them.
 
-The next proposed milestone is a TDD-backed ingestion proof of concept for a small pinned corpus. Approve the release manifest and select one independently verified stable release alongside the nightly SHA. Exercise a source link, screenshot, extensionless link with a fragment, callout and Mermaid diagram. Run a separately isolated MrDocs feasibility spike against representative Qt-free, Qt-heavy and SDK inputs once authorized. Use the results to settle route, rendering, provenance and coverage contracts before broad import or deployment.
+The next proposed milestone is an ingestion proof of concept with regression and integration coverage for a small pinned corpus. Approve the release manifest and select one independently verified stable release alongside the nightly SHA. Exercise a source link, screenshot, extensionless link with a fragment, callout and Mermaid diagram. Run a separately isolated MrDocs feasibility spike against representative Qt-free, Qt-heavy and SDK inputs once authorized. Use the results to settle route, rendering, provenance and coverage contracts before broad import or deployment.

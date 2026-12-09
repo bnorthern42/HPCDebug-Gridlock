@@ -1,6 +1,6 @@
 # HPCDebug.com
 
-HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site, browser testing, documentation ingestion, release manifest, and API generation are deferred.
+HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site includes a homepage and documentation index. Documentation ingestion and API generation remain separate from the website build.
 
 ## Setup
 
@@ -15,6 +15,9 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 
 | Command | Checks |
 | --- | --- |
+| `pnpm dev` | Start the local Astro development server |
+| `pnpm build` | Generate the static site in `dist/` |
+| `pnpm preview` | Serve the generated site locally |
 | `pnpm test` | All Vitest projects, once |
 | `pnpm test:watch` | Vitest watch mode |
 | `pnpm test:unit` | Unit tests only |
@@ -24,8 +27,13 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm versions:discover` | Discover local tags and write the validated version manifest |
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
 
+The GitHub Pages workflow builds and publishes the static artifact from `master` or a manual dispatch. Configure the repository’s Pages source to GitHub Actions and set the custom domain to `hpcdebug.com` with the corresponding DNS records.
+
+The homepage screenshot comes from `docs/screenshots/workspace_overview.png` in GridLock commit `75a4569e8fe387a7ff7e5007ae706e9c8600f0fe`. The site includes a WebP derivative and the upstream MIT license under `public/images/`.
+
 ## Repository layout
 
+- `src/` contains Astro pages, typography and layout styles, and the React theme control.
 - `audit/` contains the historical upstream audit.
 - `config/project.js` defines project identity, canonical roots and managed directories.
 - `tooling/lib/filesystem/` contains path inspection, boundary validation, source reads, output writes and structured errors.
