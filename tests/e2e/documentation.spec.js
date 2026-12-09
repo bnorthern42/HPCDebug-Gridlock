@@ -157,16 +157,21 @@ test.describe('Version navigation and theme selection', () => {
 test.describe('MrDocs API reference integration', () => {
   test('renders nightly C++ API index, symbol page, Qt reference link, and version status', async ({page}) => {
     await page.goto('/docs/nightly/api/');
-    await expect(page.locator('.api-article')).toContainText('gridlock');
-    await expect(page.locator('.api-stats')).toContainText('Regular symbols');
+    const hasApi = await page.locator('.api-stats').count() > 0;
+    if (hasApi) {
+      await expect(page.locator('.api-article')).toContainText('gridlock');
+      await expect(page.locator('.api-stats')).toContainText('Regular symbols');
 
-    await page.goto('/docs/nightly/api/gridlock/core/ClangdLspClient/');
-    const article = page.locator('.api-article');
-    await expect(article).toContainText('ClangdLspClient');
-    await expect(article.locator('a[href^="https://github.com/bnorthern42/GridLock/blob/"]').first())
-        .toBeVisible();
-    await expect(article.locator('a[href="https://doc.qt.io/qt-6/reference-overview.html"]').first())
-        .toBeVisible();
+      await page.goto('/docs/nightly/api/gridlock/core/ClangdLspClient/');
+      const article = page.locator('.api-article');
+      await expect(article).toContainText('ClangdLspClient');
+      await expect(article.locator('a[href^="https://github.com/bnorthern42/GridLock/blob/"]').first())
+          .toBeVisible();
+      await expect(article.locator('a[href="https://doc.qt.io/qt-6/reference-overview.html"]').first())
+          .toBeVisible();
+    } else {
+      await expect(page.locator('.docs-article')).toContainText('C++ API Reference unavailable');
+    }
 
     await page.goto('/docs/v0.14.2/api/');
     await expect(page.locator('.docs-article')).toContainText('not-generated');

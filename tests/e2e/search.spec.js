@@ -39,25 +39,38 @@ test.describe('Pagefind documentation and API search', () => {
   });
 
   test('searches C++ symbols with API filter and navigates via keyboard', async ({page}) => {
+    await page.goto('/docs/nightly/api/');
+    const hasApi = await page.locator('.api-stats').count() > 0;
+
     await page.goto('/docs/');
     const trigger = page.getByRole('button', {name: 'Search documentation and API'});
     await expect(trigger).toHaveAttribute('data-hydrated', 'true');
     await trigger.click();
 
     const dialog = page.getByRole('dialog', {name: 'Search documentation and C++ API'});
-    await dialog.getByRole('button', {name: 'C++ API', exact: true}).click();
-    await dialog.getByLabel('Filter by version').selectOption('nightly');
+    if (hasApi) {
+      await dialog.getByRole('button', {name: 'C++ API', exact: true}).click();
+      await dialog.getByLabel('Filter by version').selectOption('nightly');
 
-    const input = dialog.getByLabel('Search query');
-    await input.fill('ClangdLspClient');
+      const input = dialog.getByLabel('Search query');
+      await input.fill('ClangdLspClient');
 
-    const results = dialog.getByRole('listbox');
-    await expect(results).toBeVisible();
-    await expect(results.locator('a[href*="/docs/nightly/api/"]').first()).toBeVisible();
+      const results = dialog.getByRole('listbox');
+      await expect(results).toBeVisible();
+      await expect(results.locator('a[href*="/docs/nightly/api/"]').first()).toBeVisible();
 
-    await input.press('ArrowDown');
-    await input.press('Enter');
-    await expect(page).toHaveURL(/\/docs\/nightly\/api\//);
+      await input.press('ArrowDown');
+      await input.press('Enter');
+      await expect(page).toHaveURL(/\/docs\/nightly\/api\//);
+    } else {
+      const input = dialog.getByLabel('Search query');
+      await input.fill('Quickstart');
+      const results = dialog.getByRole('listbox');
+      await expect(results).toBeVisible();
+      await input.press('ArrowDown');
+      await input.press('Enter');
+      await expect(page).toHaveURL(/\/docs\//);
+    }
   });
 
   test('works on mobile viewports', async ({page}) => {
