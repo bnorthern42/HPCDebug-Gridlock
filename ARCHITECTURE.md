@@ -1,0 +1,37 @@
+# HPCDebug.com preliminary architecture
+
+## Established decisions
+
+HPCDebug.com is the official independent website and documentation portal for GridLock. It will provide onboarding, task-oriented guides, actual release history and a C++ reference across the entire first-party codebase. The website lives in `bnorthern42/HPCDebug-Gridlock` and will deploy as a fully static GitHub Pages site at `https://hpcdebug.com`. Maximum hosting spend is USD $5 per month.
+
+| Layer | Decision |
+| --- | --- |
+| Application | AstroJS with custom Astro layouts and components |
+| Language and package manager | Strict TypeScript and pnpm |
+| Content and API | Markdown/MDX and MrDocs-generated first-party C++ reference |
+| Search | Pagefind |
+| Testing | Vitest and Playwright following strict Red–Green TDD |
+| Documentation ownership | Hybrid |
+| Version scope | All actual releases, with the initial development source at `v0.15.0-stability-run` |
+
+The website repository is the only writable workspace. The external GridLock checkout is read-only, including its Git and associated content. Stage any future source snapshots, extraction inputs, caches and intermediate outputs inside the site repository. Resolve filesystem paths before writes and use read-only sandboxing or mounts where available. The [execution policy](agent.md) applies to all future work.
+
+## Implementation proposals requiring developer approval
+
+**Ownership and ingestion.** Import selected upstream guides, reference material and assets from committed objects with source path, revision and licensing metadata. Own landing pages, navigation, editorial context and version-selection UI in the site repository. Keep generated API material tied to its inputs and regenerate it for corrections. The Wiki-based upstream MkDocs pipeline has independent inputs and remains outside the site's source authority.
+
+**Information architecture.** Use Get Started, User Guide, Parallel Debugging, Analysis, Plugins, Reference and Project. Use release-specific menus drawn from available pages. Keep a release picker accessible from every documentation page. Consolidate the user path through overlapping pages by choosing canonical routes and retaining compatibility aliases. Keep contributor audits connected to their source version. The [documentation audit](audit/DOCUMENTATION_AUDIT.md) maps the source corpus to this proposal.
+
+**Static deployment and versioning.** Generate and publish a static Pages artifact with the custom domain configured when deployment is authorized. Serve `/docs/` as the entry, `/docs/latest/` as a stable alias and `/docs/nightly/` as the pinned development alias. Place release docs at `/docs/<release-version>/` and corresponding API docs under `api/`. Use an approved release manifest to separate local tags, published releases and coverage status. Provide static alias pages and preserve a deterministic route map. Measure artifact size and indexing/runtime costs as releases accumulate. See the [versioning audit](audit/VERSIONING_AUDIT.md).
+
+**API extraction.** Build the MrDocs pipeline from isolated committed snapshots and real compilation commands. Track optional configuration, generated Qt inputs, compiler versions and first-party coverage explicitly. Publish only validated profiles and keep diagnostics available to maintainers. See the [feasibility audit](audit/MRDOCS_FEASIBILITY.md).
+
+**Search.** Run Pagefind after static output assembly. Index canonical editorial and approved API pages with version and content-type metadata. Default searches to the current version, offer explicit cross-version search and keep redirect pages outside the index. Label release and nightly results. Track Pagefind index size as the archive grows.
+
+**Testing.** Use Vitest for manifest validation, release selection, normalization and provenance. Use Playwright to exercise navigation, version switching, deep links, anchors, assets, callouts, diagrams, keyboard use and version-filtered search in generated pages. Add a static broken-link and asset check. Keep tests immutable after specification approval under the execution policy.
+
+## Risks and first milestone
+
+Risks include Wiki routes and case collisions, historical content gaps, unstable anchors, outdated dependencies or screenshots, unverified release status, cross-version search confusion, and incomplete C++ coverage from Qt generation and optional/platform-specific code. Verify ownership and attribution for any bundled assets before publishing them.
+
+The next proposed milestone is a TDD-backed ingestion proof of concept for a small pinned corpus. Approve the release manifest and select one independently verified stable release alongside the nightly SHA. Exercise a source link, screenshot, extensionless link with a fragment, callout and Mermaid diagram. Run a separately isolated MrDocs feasibility spike against representative Qt-free, Qt-heavy and SDK inputs once authorized. Use the results to settle route, rendering, provenance and coverage contracts before broad import or deployment.
