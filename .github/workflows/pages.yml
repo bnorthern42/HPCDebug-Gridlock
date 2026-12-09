@@ -17,14 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Prepare GridLock build input
-        uses: actions/checkout@v6
-        with:
-          repository: bnorthern42/GridLock
-          ref: v0.15.0-stability-run
-          path: .gridlock-source
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Prepare GridLock object store
+        run: >-
+          git clone --no-checkout --branch v0.15.0-stability-run
+          https://github.com/bnorthern42/GridLock.git .gridlock-source
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
