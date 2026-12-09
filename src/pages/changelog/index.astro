@@ -3,16 +3,14 @@ import {ExternalLink} from 'lucide-react';
 
 import {
   documentation,
-  loadVersionBundle,
   versionIndex,
 } from '../../content/documentation.js';
 import {repositoryUrl} from '../../content/gridlock.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/docs.css';
 
-const bundle = versionIndex.latest ?
-  loadVersionBundle(versionIndex.latest) : documentation;
-const versionLabel = versionIndex.latest ?? 'nightly';
+const bundle = documentation;
+const versionLabel = versionIndex.latestRelease?.tag ?? 'Latest';
 const doc = bundle.documents.find((d) => d.sourcePath === 'CHANGELOG.md');
 const sourceUrl = doc ?
   `${repositoryUrl}/blob/${bundle.commitSha}/${doc.sourcePath}` :

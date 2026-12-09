@@ -4,9 +4,8 @@ import {validateManifest} from './manifest-validation.js';
 import {discoverVersionTags} from './version-discovery.js';
 import {selectLatest} from './version-selection.js';
 
-/** Builds the public manifest and local discovery statistics. */
-export function buildVersionManifest(reader, branch, project = 'GridLock') {
-  const pinnedNightly = reader.resolveBranch(branch);
+/** Builds the release-driven version manifest and discovery statistics. */
+export function buildVersionManifest(reader, project = 'GridLock') {
   const {candidates, report} = discoverVersionTags(reader);
   if (report.conflicts.length) {
     throw new GitError('VERSION_COLLISION',
@@ -29,19 +28,14 @@ export function buildVersionManifest(reader, branch, project = 'GridLock') {
     };
   }
 
-  const nightly = {
-    channel: 'development',
-    ...sourceRecord(pinnedNightly),
-  };
   const versions = candidates.map(({record, ...info}) => ({
     ...info,
     ...sourceRecord(reader.resolveListedTag(record)),
     releaseVerification: {status: 'unverified'},
   }));
   const manifest = validateManifest({
-    schemaVersion: 1,
+    schemaVersion: 2,
     project,
-    nightly,
     latest: selectLatest(versions),
     versions,
   });
@@ -53,8 +47,6 @@ export function buildVersionManifest(reader, branch, project = 'GridLock') {
     manifest,
     report: {
       ...report,
-      nightlyCommit: nightly.commitSha,
-      nightlyDocumentation: nightly.documentation,
       releaseCandidatesWithMarkdown: releaseWithMarkdown,
       releaseCandidatesWithoutMarkdown: versions.length - releaseWithMarkdown,
       revisionsWithMarkdown: distinctWithMarkdown,

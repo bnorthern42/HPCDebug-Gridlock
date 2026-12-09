@@ -33,7 +33,7 @@ export function generateVersionManifest(overrides, {outputPath} = {}) {
   let result;
   try {
     const reader = createRepositoryReader(config);
-    result = buildVersionManifest(reader, config.initialBranch, config.product);
+    result = buildVersionManifest(reader, config.product);
   } catch (error) {
     if (error.code === 'VERSION_COLLISION') {
       writer.writeText(reportPath, JSON.stringify({
@@ -110,7 +110,6 @@ function main(args) {
           `conflicts: ${report.conflicts.length}.`);
       console.log(`With docs Markdown: ${report.revisionsWithMarkdown}; ` +
           `without: ${report.revisionsWithoutMarkdown}.`);
-      console.log(`Nightly: ${report.nightlyCommit}.`);
       console.log(`Releases: ${report.releaseVerification}; ` +
           `latest: ${report.latest ?? 'unresolved'}. ` +
           `Manifest: ${report.output} (${report.durationMs} ms).`);

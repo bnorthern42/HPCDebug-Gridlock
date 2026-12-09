@@ -36,13 +36,13 @@ test('selects the highest verified published stable by SemVer precedence', () =>
   expect(selectLatest(versions)).toBe('v1.10.0');
 });
 
-test('distinguishes nightly, available published versions and missing aliases',
+test('distinguishes available published versions and rejects missing or nightly routes',
     () => {
       const stable = eligible('v1.0.0');
       const manifest = manifestFixture([stable, versionRecord('v2.0.0')]);
-      expect(selectVersion(manifest, 'nightly')).toBe(manifest.nightly);
       expect(selectVersion(manifest, 'v1.0.0')).toBe(stable);
       for (const [route, code] of [
+        ['nightly', 'VERSION_NOT_FOUND'],
         ['latest', 'VERSION_UNAVAILABLE'],
         ['v2.0.0', 'VERSION_UNAVAILABLE'],
         ['v2.0.1', 'VERSION_NOT_FOUND'],

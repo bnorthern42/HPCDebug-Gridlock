@@ -61,11 +61,21 @@ function validateBundle(bundle, expectedCommitSha, expectedCount, basePath) {
 
 export function validateGenerated(config, manifest) {
   const boundary = createPathBoundary(config);
+  if (manifest.latest === null) {
+    throw new Error(
+        'No verified latest stable release in manifest. Run pnpm releases:sync first.');
+  }
+  const latestEntry = manifest.versions.find(
+      (entry) => entry.routeId === manifest.latest);
+  if (!latestEntry) {
+    throw new Error('Manifest latest release does not match a known version.');
+  }
+
   const filename = boundary.resolveOutput(bundlePath(config));
   const bytes = fs.readFileSync(filename);
   const bundle = JSON.parse(bytes.toString('utf8'));
-  validateBundle(bundle, manifest.nightly.commitSha,
-      manifest.nightly.documentation.markdownFileCount, '/docs/nightly/');
+  validateBundle(bundle, latestEntry.commitSha,
+      latestEntry.documentation.markdownFileCount, '/docs/');
 
   let totalSize = bytes.length;
   const assets = new Map();
@@ -80,7 +90,9 @@ export function validateGenerated(config, manifest) {
   const indexFilename = boundary.resolveOutput(versionIndexPath(config));
   const indexBytes = fs.readFileSync(indexFilename);
   const index = JSON.parse(indexBytes.toString('utf8'));
-  if (index.schemaVersion !== 1 || index.latest !== manifest.latest ||
+  if (index.schemaVersion !== 2 || index.latest !== manifest.latest ||
+      !index.latestRelease ||
+      index.latestRelease.commitSha !== latestEntry.commitSha ||
       !Array.isArray(index.versions) || !Array.isArray(index.assets)) {
     throw new Error('Generated documentation version index is invalid.');
   }
@@ -97,20 +109,6 @@ export function validateGenerated(config, manifest) {
     validateBundle(vBundle, version.commitSha,
         version.documentation.markdownFileCount, `/docs/${version.routeId}/`);
     totalSize += vBytes.length;
-  }
-
-  if (manifest.latest !== null) {
-    const latestEntry = manifest.versions.find(
-        (entry) => entry.routeId === manifest.latest);
-    if (!latestEntry) {
-      throw new Error('Manifest latest alias does not match a known version.');
-    }
-    const lFilename = boundary.resolveOutput(versionBundlePath(config, 'latest'));
-    const lBytes = fs.readFileSync(lFilename);
-    const lBundle = JSON.parse(lBytes.toString('utf8'));
-    validateBundle(lBundle, latestEntry.commitSha,
-        latestEntry.documentation.markdownFileCount, '/docs/latest/');
-    totalSize += lBytes.length;
   }
 
   const seenAssets = new Set();

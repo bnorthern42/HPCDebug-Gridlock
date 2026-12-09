@@ -1,0 +1,14 @@
+---
+import StaticRedirect from '../../../components/StaticRedirect.astro';
+import {documentation} from '../../../content/documentation.js';
+
+export function getStaticPaths() {
+  return documentation.documents.map((doc) => ({
+    params: {document: doc.legacyRoute || doc.route},
+    props: {to: doc.href, title: doc.title},
+  }));
+}
+
+const {to, title} = Astro.props;
+---
+<StaticRedirect to={to} title={`Redirecting to ${title}`} />

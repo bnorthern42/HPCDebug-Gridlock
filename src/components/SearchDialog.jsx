@@ -1,13 +1,21 @@
 import * as React from 'react';
 import * as Icons from 'lucide-react';
+import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 
 import styles from './SearchDialog.module.css';
 
 const KIND_FILTERS = [
   {id: 'all', label: 'All'},
-  {id: 'docs', label: 'Docs'},
-  {id: 'api', label: 'C++ API'},
+  {id: 'user', label: 'User Guide'},
+  {id: 'developer', label: 'Developer Guide'},
+  {id: 'cpp', label: 'C++ Reference'},
 ];
+
+const KIND_LABELS = {
+  user: 'User Guide',
+  developer: 'Developer Guide',
+  cpp: 'C++ Reference',
+};
 
 export default function SearchDialog({
   versions = [],
@@ -154,22 +162,32 @@ export default function SearchDialog({
         <kbd className={styles.shortcut}>Ctrl+K</kbd>
       </button>
 
-      {open && (
-        <div
-          className={styles.backdrop}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setOpen(false);
-            }
-          }}
-        >
-          <div
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search documentation and C++ API"
-            onKeyDown={handleDialogKeyDown}
-          >
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className={styles.backdrop}
+              initial={{opacity: 0}}
+              animate={{opacity: 1}}
+              exit={{opacity: 0}}
+              transition={{duration: 0.15}}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  setOpen(false);
+                }
+              }}
+            >
+              <motion.div
+                className={styles.dialog}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Search documentation and C++ Source Reference"
+                initial={{opacity: 0, y: -10, scale: 0.985}}
+                animate={{opacity: 1, y: 0, scale: 1}}
+                exit={{opacity: 0, y: -6, scale: 0.985}}
+                transition={{duration: 0.16, ease: [0.22, 1, 0.36, 1]}}
+                onKeyDown={handleDialogKeyDown}
+              >
             <div className={styles.searchBar}>
               <Icons.Search size={18} className={styles.searchIcon} aria-hidden="true" />
               <input
@@ -178,7 +196,7 @@ export default function SearchDialog({
                 className={styles.input}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search docs, MPI workflows, or C++ symbols..."
+                placeholder="Search User Guide, Developer Guide, or C++ symbols..."
                 aria-label="Search query"
               />
               <button
@@ -262,7 +280,7 @@ export default function SearchDialog({
                                 {ver && <span className={styles.badge}>{ver}</span>}
                                 {kind && (
                                   <span className={styles.badge}>
-                                    {kind === 'api' ? 'C++ API' : 'Docs'}
+                                    {KIND_LABELS[kind] || kind}
                                   </span>
                                 )}
                               </span>
@@ -278,10 +296,12 @@ export default function SearchDialog({
                   </ul>
                 </>
               )}
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+        </AnimatePresence>
+      </MotionConfig>
     </>
   );
 }

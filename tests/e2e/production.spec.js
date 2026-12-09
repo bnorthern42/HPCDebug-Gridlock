@@ -24,7 +24,7 @@ test.describe('Production metadata, accessibility, and assets', () => {
   });
 
   test('verifies skip link, image alt attributes, and mobile layout without horizontal overflow', async ({page}) => {
-    for (const route of ['/', '/docs/', '/docs/nightly/quickstart-and-workflows/', '/download/', '/blog/']) {
+    for (const route of ['/', '/docs/', '/docs/user/quickstart-and-workflows/', '/docs/developer/', '/docs/cpp/', '/download/', '/blog/']) {
       await page.setViewportSize({width: 375, height: 812});
       await page.goto(route);
 

@@ -1,0 +1,54 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
+import {
+  documentation,
+  userDocumentGroups,
+  versionIndex,
+} from '../../../content/documentation.js';
+import {repositoryUrl} from '../../../content/gridlock.js';
+import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
+
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const commitSha = documentation.commitSha;
+const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
+---
+<DocumentationLayout
+  title="User Documentation"
+  section="user"
+  groups={userDocumentGroups}
+  versionId="latest"
+  versionLabel={versionLabel}
+  versionInfo={latestRelease ?? {}}
+>
+  <UnavailableNotice client:load versionLabel={versionLabel} />
+  <div class="docs-provenance">
+    <span>
+      User Guide · {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
+    </span>
+    <a href={treeUrl}>
+      View source tree <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  </div>
+  <article class="docs-article docs-directory">
+    <h1>User Documentation</h1>
+    <p>
+      End-user guides for installing, configuring, and debugging C, C++, and
+      Fortran applications with GridLock <code>{latestRelease?.tag ?? 'Latest'}</code>.
+      Looking for plugin authoring or contributor internals? See the{' '}
+      <a href="/docs/developer/">Developer Guide</a>.
+    </p>
+    {userDocumentGroups.map(({title, documents}) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {documents.map((doc) => (
+            <li><a href={doc.href}>{doc.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</DocumentationLayout>

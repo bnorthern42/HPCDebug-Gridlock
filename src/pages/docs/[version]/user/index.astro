@@ -1,0 +1,71 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import UnavailableNotice from '../../../../components/UnavailableNotice.jsx';
+import {
+  groupDocumentsBySection,
+  loadVersionBundle,
+  versionIndex,
+} from '../../../../content/documentation.js';
+import {repositoryUrl} from '../../../../content/gridlock.js';
+import DocumentationLayout from '../../../../layouts/DocumentationLayout.astro';
+
+export function getStaticPaths() {
+  return versionIndex.versions.map((entry) => ({
+    params: {version: entry.id},
+    props: {
+      versionId: entry.id,
+      versionLabel: entry.tag,
+      versionInfo: entry,
+    },
+  }));
+}
+
+const {versionId, versionLabel, versionInfo} = Astro.props;
+const hasDocs = Boolean(versionInfo.available);
+const bundle = hasDocs ? loadVersionBundle(versionId) : null;
+const groups = bundle ? groupDocumentsBySection(bundle.documents, 'user') : [];
+const commitSha = versionInfo.commitSha ?? null;
+const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
+---
+<DocumentationLayout
+  title={`${versionLabel} User Documentation`}
+  section="user"
+  groups={groups}
+  versionId={versionId}
+  versionLabel={versionLabel}
+  versionInfo={versionInfo}
+>
+  <UnavailableNotice client:load versionLabel={versionLabel} />
+  {commitSha && treeUrl && (
+    <div class="docs-provenance">
+      <span>
+        User Guide · {versionInfo.tag} · <code>{commitSha.slice(0, 12)}</code>
+      </span>
+      <a href={treeUrl}>
+        View source tree <ExternalLink size={14} aria-hidden="true" />
+      </a>
+    </div>
+  )}
+  <article class="docs-article docs-directory">
+    <h1>{versionLabel} User Documentation</h1>
+    {!hasDocs || groups.length === 0 ? (
+      <p>
+        Release <code>{versionInfo.tag}</code> has no user-facing documentation
+        committed under <code>docs/</code>. Browse the{' '}
+        <a href="/docs/user/">latest stable User Guide</a>.
+      </p>
+    ) : (
+      groups.map(({title, documents}) => (
+        <section>
+          <h2>{title}</h2>
+          <ul>
+            {documents.map((doc) => (
+              <li><a href={doc.href}>{doc.title}</a></li>
+            ))}
+          </ul>
+        </section>
+      ))
+    )}
+  </article>
+</DocumentationLayout>

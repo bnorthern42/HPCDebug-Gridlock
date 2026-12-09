@@ -1,0 +1,22 @@
+---
+const {to, title = 'Redirecting — HPCDebug'} = Astro.props;
+const canonical = new URL(to, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <p>
+      Redirecting to <a href={to}>{to}</a>.
+    </p>
+    <script is:inline define:vars={{to}}>
+      window.location.replace(to);
+    </script>
+  </body>
+</html>

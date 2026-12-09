@@ -1,0 +1,75 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import StaticRedirect from '../../components/StaticRedirect.astro';
+import {
+  developerDocumentGroups,
+  documentation,
+  userDocumentGroups,
+  versionIndex,
+} from '../../content/documentation.js';
+import {repositoryUrl} from '../../content/gridlock.js';
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+  const canonicalRoutes = new Set(documentation.documents.map((d) => d.route));
+
+  for (const document of documentation.documents) {
+    paths.push({
+      params: {document: document.route},
+      props: {isRedirect: false, document},
+    });
+    if (document.legacyRoute && !canonicalRoutes.has(document.legacyRoute)) {
+      paths.push({
+        params: {document: document.legacyRoute},
+        props: {isRedirect: true, to: document.href, title: document.title},
+      });
+    }
+  }
+  return paths;
+}
+
+const {isRedirect, to, title, document} = Astro.props;
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const section = document?.section ?? 'user';
+const groups = section === 'developer' ?
+  developerDocumentGroups :
+  userDocumentGroups;
+const sourcePath = document ?
+  document.sourcePath.split('/').map(encodeURIComponent).join('/') : '';
+const source = document ?
+  `${repositoryUrl}/blob/${documentation.commitSha}/${sourcePath}` : '';
+---
+{isRedirect ? (
+  <StaticRedirect to={to} title={`Redirecting to ${title}`} />
+) : (
+  <DocumentationLayout
+    title={document.title}
+    current={document.route}
+    section={section}
+    headings={document.headings}
+    groups={groups}
+    versionId="latest"
+    versionLabel={versionLabel}
+    versionInfo={latestRelease ?? {}}
+  >
+    <div class="docs-provenance">
+      <span>
+        {versionLabel} · <code>{documentation.commitSha.slice(0, 12)}</code>
+      </span>
+      <a href={source}>
+        View source <ExternalLink size={14} aria-hidden="true" />
+      </a>
+    </div>
+    <article class="docs-article" data-pagefind-body>
+      <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+      <span hidden data-pagefind-filter={`kind:${section}`}></span>
+      <span hidden data-pagefind-meta={`title:${document.title}`}></span>
+      {document.showTitle && <h1>{document.title}</h1>}
+      <Fragment set:html={document.html} />
+    </article>
+  </DocumentationLayout>
+)}

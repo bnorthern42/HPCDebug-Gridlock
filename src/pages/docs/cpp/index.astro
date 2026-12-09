@@ -1,0 +1,64 @@
+---
+import {
+  loadApiManifest,
+  loadApiPageHtml,
+} from '../../../content/api.js';
+import {versionIndex} from '../../../content/documentation.js';
+import ApiLayout from '../../../layouts/ApiLayout.astro';
+
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const manifest = loadApiManifest('latest');
+const isGenerated = manifest?.status === 'generated';
+const indexHtml = isGenerated ? loadApiPageHtml('latest', 'index.html') : '';
+const stats = manifest?.stats ?? {};
+const namespaces = (manifest?.namespaces ?? []).filter((ns) => ns.route !== '');
+---
+<ApiLayout
+  title="C++ Source Reference"
+  versionId="latest"
+  versionLabel={versionLabel}
+  namespaces={namespaces}
+  commitSha={manifest?.commitSha ?? latestRelease?.commitSha ?? null}
+>
+  {isGenerated ? (
+    <>
+      <div class="api-stats">
+        <div class="api-stat-card">
+          <span>Namespaces</span>
+          <strong>{stats.namespaces ?? 0}</strong>
+        </div>
+        <div class="api-stat-card">
+          <span>Classes &amp; Structs</span>
+          <strong>{stats.classes ?? 0}</strong>
+        </div>
+        <div class="api-stat-card">
+          <span>Total Symbols</span>
+          <strong>{stats.regularSymbols ?? 0}</strong>
+        </div>
+        <div class="api-stat-card">
+          <span>Reference Pages</span>
+          <strong>{stats.pagesWritten ?? 0}</strong>
+        </div>
+      </div>
+      <article class="docs-article api-article" data-pagefind-body>
+        <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+        <span hidden data-pagefind-filter="kind:cpp"></span>
+        <span hidden data-pagefind-meta="title:GridLock C++ Source Reference"></span>
+        <h1>GridLock C++ Source Reference</h1>
+        <Fragment set:html={indexHtml} />
+      </article>
+    </>
+  ) : (
+    <article class="docs-article">
+      <h1>C++ Source Reference unavailable</h1>
+      <p>
+        The MrDocs C++ source documentation for <strong>{versionLabel}</strong>{' '}
+        has not been generated or failed extraction.
+      </p>
+      {manifest?.error && <p>Recorded error: <code>{manifest.error}</code></p>}
+      <p><a href="/docs/developer/">Return to Developer Documentation</a>.</p>
+    </article>
+  )}
+</ApiLayout>

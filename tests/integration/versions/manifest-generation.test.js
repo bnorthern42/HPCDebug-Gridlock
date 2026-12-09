@@ -13,7 +13,7 @@ import {
   buildVersionManifest,
   serializeManifest,
 } from '../../../tooling/lib/versions/version-manifest.js';
-import {DEVELOPMENT_BRANCH, gitFixture} from '../../helpers/git-repository.js';
+import {gitFixture} from '../../helpers/git-repository.js';
 import {snapshot} from '../../helpers/workspace.js';
 
 test('writes stable manifest bytes through managed atomic replacement', () => {
@@ -27,7 +27,7 @@ test('writes stable manifest bytes through managed atomic replacement', () => {
   expect(fs.readFileSync(file)).toEqual(bytes);
   expect(rename.mock.calls.some(([tmp, target]) =>
     path.dirname(tmp) === output && target === file)).toBe(true);
-  expect(validateVersionFile(overrides).schemaVersion).toBe(1);
+  expect(validateVersionFile(overrides).schemaVersion).toBe(2);
   expect(snapshot(sourceRoot)).toEqual(before);
 });
 
@@ -35,11 +35,11 @@ test('serializes identical manifests regardless of tag enumeration order',
     () => {
       const {overrides} = gitFixture();
       const reader = createRepositoryReader(overrides);
-      const first = buildVersionManifest(reader, DEVELOPMENT_BRANCH);
+      const first = buildVersionManifest(reader);
       const second = buildVersionManifest({
         ...reader,
         listTags: () => [...reader.listTags()].reverse(),
-      }, DEVELOPMENT_BRANCH);
+      });
       expect(serializeManifest(first.manifest))
           .toBe(serializeManifest(second.manifest));
       expect(first.report).toEqual(second.report);

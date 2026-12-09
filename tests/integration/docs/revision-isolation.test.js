@@ -19,7 +19,7 @@ test('imports a pinned commit even after the development branch moves', () => {
     'README.md', 'docs/nested/empty.MD', 'docs/nested/guide.md',
     'docs/retired.md',
   ]);
-  const guide = bundle.documents.find(({route}) => route === 'nested/guide');
+  const guide = bundle.documents.find(({route}) => route === 'user/nested/guide');
   expect(guide.html).toContain('Historical guide');
   expect(guide.html).not.toMatch(/Committed nightly|Uncommitted worktree edit/);
   expect(snapshot(sourceRoot)).toEqual(before);

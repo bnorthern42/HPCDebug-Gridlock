@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -28,6 +29,12 @@ import {
   validateVersionFile,
 } from './discover-versions.js';
 
+const API_GENERATOR_CONFIG_HASH = crypto
+    .createHash('sha256')
+    .update('gridlock-mrdocs-generator-v3-cpp-routes')
+    .digest('hex')
+    .slice(0, 16);
+
 function manifestFor(config) {
   const filename = createPathBoundary(config).resolveOutput(
       path.join(config.generatedRoot, 'versions.json'));
@@ -47,15 +54,38 @@ function writeApiIndex(config, versionId, entry) {
       existing = {schemaVersion: 1, versions: {}};
     }
   }
+  delete existing.versions.nightly;
   existing.versions[versionId] = entry;
   fs.writeFileSync(indexFile, JSON.stringify(existing, null, 2) + '\n', 'utf8');
 }
 
-export function generateApiForVersion(config, versionId = 'nightly') {
+function tryLoadCachedApi(manifestFile, expectedCommitSha) {
+  if (!fs.existsSync(manifestFile)) {
+    return null;
+  }
+  try {
+    const existing = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+    if (existing.status !== 'generated' ||
+        existing.commitSha !== expectedCommitSha ||
+        existing.generatorConfigHash !== API_GENERATOR_CONFIG_HASH) {
+      return null;
+    }
+    return existing;
+  } catch {
+    return null;
+  }
+}
+
+export function generateApiForVersion(
+    config, versionId = 'latest', options = {}) {
+  const force = Boolean(options.force);
   const manifest = manifestFor(config);
-  const record = versionId === 'nightly' ?
-    manifest.nightly :
-    manifest.versions.find((v) => v.routeId === versionId);
+  const targetRouteId = versionId === 'latest' ? manifest.latest : versionId;
+  if (!targetRouteId) {
+    throw new Error(
+        'No verified latest stable release in manifest. Run pnpm releases:sync first.');
+  }
+  const record = manifest.versions.find((v) => v.routeId === targetRouteId);
   if (!record) {
     throw new Error(`Unknown version: ${versionId}`);
   }
@@ -67,11 +97,32 @@ export function generateApiForVersion(config, versionId = 'nightly') {
   const processedDir = path.dirname(manifestFile);
   fs.mkdirSync(processedDir, {recursive: true});
 
+  if (!force) {
+    const cached = tryLoadCachedApi(manifestFile, record.commitSha);
+    if (cached) {
+      const summary = {
+        versionId,
+        releaseTag: record.tag,
+        commitSha: record.commitSha,
+        status: 'generated',
+        cached: true,
+        mrdocsVersion: cached.mrdocsVersion,
+        durationMs: 0,
+        outputBytes: cached.outputBytes,
+        stats: cached.stats,
+        generatedAt: cached.generatedAt,
+      };
+      writeApiIndex(config, versionId, summary);
+      return summary;
+    }
+  }
+
   const mrdocsInfo = detectMrDocs();
   if (!mrdocsInfo) {
     const failure = {
       schemaVersion: 1,
       versionId,
+      releaseTag: record.tag,
       commitSha: record.commitSha,
       status: 'unavailable',
       error: 'MrDocs executable was not found on PATH or MRDOCS_BIN.',
@@ -114,6 +165,7 @@ export function generateApiForVersion(config, versionId = 'nightly') {
     const failure = {
       schemaVersion: 1,
       versionId,
+      releaseTag: record.tag,
       commitSha: record.commitSha,
       status: 'failed',
       mrdocsVersion: mrdocsInfo.versionOutput,
@@ -145,7 +197,9 @@ export function generateApiForVersion(config, versionId = 'nightly') {
     tagSummary,
     durationMs: Math.round(performance.now() - started),
   });
+  apiManifest.releaseTag = record.tag;
   apiManifest.mrdocsVersion = mrdocsInfo.versionOutput;
+  apiManifest.generatorConfigHash = API_GENERATOR_CONFIG_HASH;
   fs.writeFileSync(
       path.join(processedDir, 'manifest.json'),
       JSON.stringify(apiManifest, null, 2) + '\n',
@@ -154,6 +208,7 @@ export function generateApiForVersion(config, versionId = 'nightly') {
 
   const summary = {
     versionId,
+    releaseTag: record.tag,
     commitSha: record.commitSha,
     status: 'generated',
     mrdocsVersion: mrdocsInfo.versionOutput,
@@ -168,27 +223,32 @@ export function generateApiForVersion(config, versionId = 'nightly') {
 
 function main(args) {
   const command = args[0];
+  const force = args.includes('--force');
   const config = docsConfig();
   if (command === 'generate') {
     const versionArg = args.find((a) => a.startsWith('--version='));
-    const versionId = versionArg ? versionArg.slice('--version='.length) : 'nightly';
-    const result = generateApiForVersion(config, versionId);
+    const versionId = versionArg ?
+      versionArg.slice('--version='.length) : 'latest';
+    const result = generateApiForVersion(config, versionId, {force});
     if (result.status !== 'generated') {
-      console.error(`API generation ${result.status} for ${versionId}: ${result.error}`);
+      console.error(
+          `API generation ${result.status} for ${versionId}: ${result.error}`);
       process.exitCode = 1;
       return;
     }
+    const cacheNote = result.cached ? ' (cached)' : '';
     console.log(
         `Generated ${result.stats.pagesWritten} API pages ` +
         `(${result.stats.regularSymbols} regular symbols, ` +
         `${result.stats.namespaces} namespaces, ` +
-        `${result.stats.classes} classes/structs) for ${versionId} ` +
+        `${result.stats.classes} classes/structs) for ` +
+        `${result.releaseTag} (${versionId})${cacheNote} ` +
         `in ${result.durationMs} ms (${result.outputBytes} bytes).`);
   } else if (command === 'validate') {
     const {totalPages, totalBytes} = validateGeneratedApi(config);
     console.log(`Validated ${totalPages} API pages (${totalBytes} bytes).`);
   } else {
-    throw new Error('Use api.js generate [--version=<id>] or validate.');
+    throw new Error('Use api.js generate [--version=<id>] [--force] or validate.');
   }
 }
 

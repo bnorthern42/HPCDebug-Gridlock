@@ -23,7 +23,7 @@ jobs:
 
       - name: Acquire isolated upstream GridLock object store
         run: >-
-          git clone --no-checkout --branch v0.15.0-stability-run
+          git clone --no-checkout
           https://github.com/bnorthern42/GridLock.git .gridlock-source
 
       - uses: pnpm/action-setup@v4

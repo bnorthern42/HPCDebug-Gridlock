@@ -1,5 +1,5 @@
 import {GitError} from '../git/errors.js';
-import {isObjectId, isRefName} from '../git/git-input.js';
+import {isObjectId} from '../git/git-input.js';
 import {compareVersionEntries} from './version-ordering.js';
 import {parseVersionTag} from './version-parser.js';
 import {selectLatest} from './version-selection.js';
@@ -49,23 +49,17 @@ function sourceRecord(record, oidLength) {
       record.documentation.available, 'published documentation availability');
 }
 
-/** Validates schema 1, including exact public fields and derived invariants. */
+/** Validates schema 2, including exact public fields and derived invariants. */
 export function validateManifest(manifest) {
-  shape(manifest, ['schemaVersion', 'project', 'nightly', 'latest', 'versions'],
+  shape(manifest, ['schemaVersion', 'project', 'latest', 'versions'],
       'root fields');
-  requireField(manifest.schemaVersion === 1 &&
+  requireField(manifest.schemaVersion === 2 &&
       manifest.project === 'GridLock' &&
       Array.isArray(manifest.versions), 'schema, project or versions');
-  const nightly = manifest.nightly;
-  shape(nightly, ['sourceRef', 'commitSha', 'channel', 'documentation',
-    'apiReference', 'publication'], 'nightly fields');
-  requireField(nightly.channel === 'development' &&
-      isRefName(nightly.sourceRef) &&
-      nightly.sourceRef.startsWith('refs/heads/'), 'nightly branch');
-  sourceRecord(nightly);
 
   const routes = new Set();
   let previous;
+  let oidLength;
   for (const entry of manifest.versions) {
     shape(entry, ['tag', 'version', 'sourceRef', 'commitSha', 'channel',
       'routeId',
@@ -81,7 +75,8 @@ export function validateManifest(manifest) {
     requireField(!previous || compareVersionEntries(previous, entry) < 0,
         'version ordering');
     previous = entry;
-    sourceRecord(entry, nightly.commitSha.length);
+    sourceRecord(entry, oidLength);
+    oidLength = oidLength ?? entry.commitSha.length;
     status(entry.releaseVerification, ['unverified', 'verified'],
         'release verification status');
   }

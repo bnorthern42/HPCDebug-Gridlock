@@ -18,9 +18,6 @@ export function selectLatest(versions) {
 
 /** Resolves a manifest route or explains why that route is unavailable. */
 export function selectVersion(manifest, route) {
-  if (route === 'nightly') {
-    return manifest.nightly;
-  }
   const routeId = route === 'latest' ? manifest.latest : route;
   if (routeId === null) {
     throw new GitError('VERSION_UNAVAILABLE',

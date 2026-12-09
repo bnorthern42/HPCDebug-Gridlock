@@ -1,206 +1,197 @@
 ---
+import {ArrowRight, Download} from 'lucide-react';
+
+import HeroShowcase from '../components/HeroShowcase.jsx';
 import {
-  ArrowRight, ArrowUpRight, Binary, Braces, Cpu, Download, Layers,
-  Plug, SquareTerminal,
-} from 'lucide-react';
-
-import ActionLink from '../components/ActionLink.astro';
-import Screenshot from '../components/Screenshot.astro';
-import {versionIndex} from '../content/documentation.js';
+  ArrayMemoryDiffDemo,
+  FeatureWorkbench,
+  MpiDeadlockDemo,
+} from '../components/HpcDemos.jsx';
+import MotionReveal from '../components/MotionReveal.jsx';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import '../styles/landing.css';
 
-const docsBase = versionIndex.latest ? '/docs/latest/' : '/docs/nightly/';
+import '../styles/landing.css';
 
 const capabilities = [
   {
-    icon: Layers,
-    title: 'OpenMP inspection',
-    href: `${docsBase}openmp-ompd-inspector/`,
-    description: 'Inspect logical parallel regions, tasks, and barrier waits via OMPD or debugger-symbol fallback.',
+    title: 'MPI Server Rack & Queues',
+    description:
+      'Step multi-rank MPI jobs in lockstep, inspect message queues, and surface circular wait deadlocks.',
+    href: '/docs/user/server-rack-view/',
   },
   {
-    icon: Braces,
-    title: 'C, C++, and Fortran',
-    href: `${docsBase}tutorial-fortran-openmp/`,
-    description: 'Debug native binaries and hybrid MPI + OpenMP Fortran workloads, including Fortran array slices.',
+    title: 'OpenMP (OMPD) Inspector',
+    description:
+      'Inspect OpenMP thread teams, parallel regions, and barrier states directly through OMPD.',
+    href: '/docs/user/openmp-ompd-inspector/',
   },
   {
-    icon: SquareTerminal,
-    title: 'Editor & build diagnostics',
-    href: `${docsBase}build-and-find-in-files/`,
-    description: 'Jump from compiler diagnostics to source lines, switch build profiles, and search across files.',
+    title: 'Memory & Struct Layout',
+    description:
+      'Diff hex memory across ranks, inspect struct cache-line boundaries, and visualize 2D scientific arrays.',
+    href: '/docs/user/struct-layout-and-cache-line-inspector/',
   },
   {
-    icon: Binary,
-    title: 'Registers & SIMD',
-    href: `${docsBase}registers-and-simd-inspection/`,
-    description: 'Inspect scalar registers, vector SIMD lanes, typed memory overlays, and inline disassembly.',
+    title: 'Registers & Disassembly',
+    description:
+      'Move seamlessly between source lines, x86_64 disassembly, SIMD vector registers, and control flow.',
+    href: '/docs/user/registers-and-simd-inspection/',
   },
   {
-    icon: Cpu,
-    title: 'Memory & struct layout',
-    href: `${docsBase}memory-reverse-engineering-and-profiling/`,
-    description: 'Examine mapped libraries, heap activity, cache-line struct layouts, and cross-rank memory diffs.',
+    title: 'Remote GDB & HPC Clusters',
+    description:
+      'Attach to live /proc MPI jobs, connect to gdbserver or qemu-user stubs, and import #SBATCH scripts.',
+    href: '/docs/user/quickstart-and-workflows/',
   },
   {
-    icon: Plug,
-    title: 'C99, C++23, and Lua plugins',
-    href: `${docsBase}plugin-api-hub/`,
-    description: 'Extend GridLock with native ABI v2.0 plugins or automate workflows with Lua and LuaJIT.',
+    title: 'C99, C++23 & Lua Plugins',
+    description:
+      'Build native extensions or live LuaJIT visualizers against GridLock’s documented plugin host.',
+    href: '/docs/developer/plugin-api-hub/',
   },
 ];
 ---
 <SiteLayout
-  title="GridLock — Debug parallel programs"
-  description="GridLock is an open-source Linux IDE and debugger for C, C++, and Fortran applications that use MPI and OpenMP."
+  title="HPCDebug.com — GridLock Parallel Debugger & IDE"
+  description="GridLock is a native Linux IDE and parallel debugger for C, C++, and Fortran with synchronized MPI rank debugging, OpenMP (OMPD) inspection, and memory analysis."
 >
-  <section class="hero" aria-labelledby="hero-heading">
-    <div class="shell hero-grid">
-      <div class="hero-copy">
-        <h1 id="hero-heading">Debug parallel programs.</h1>
-        <p class="intro">
-          GridLock is a native Linux IDE and debugger for C, C++, and Fortran.
-          Follow execution across MPI ranks, inspect OpenMP threads, and move
-          from source to memory and disassembly in one workspace.
-        </p>
-        <div class="actions">
-          <ActionLink href="/download/" variant="primary">
-            <Download size={16} aria-hidden="true" /> Download GridLock
-          </ActionLink>
-          <ActionLink href="/docs/">
-            Documentation <ArrowRight size={16} aria-hidden="true" />
-          </ActionLink>
-        </div>
-        <p class="hero-meta">
-          Linux x86_64 · MIT License · <a href="/docs/nightly/api/">C++ API Reference</a>
-        </p>
+  <HeroShowcase
+    client:load
+    screenshotSrc="/images/gridlock-workspace.webp"
+    screenshotAlt="GridLock workspace displaying MPI source code, x86_64 disassembly, variables, and hex memory view."
+    screenshotWidth={1920}
+    screenshotHeight={1080}
+  />
+
+  <section class="spec-band" aria-label="Technical specifications">
+    <div class="shell-wide spec-grid">
+      <div class="spec-item">
+        <span class="spec-label">Languages</span>
+        <strong class="spec-value">C, C++, Fortran</strong>
       </div>
-      <div class="hero-media">
-        <Screenshot
-          src="/images/gridlock-workspace.webp"
-          width={1250}
-          height={750}
-          eager
-          caption="GridLock workspace · MPI source, disassembly, variables, and hex memory"
-          alt="GridLock showing an MPI example alongside disassembly, variables, and a hex memory view."
-        />
+      <div class="spec-item">
+        <span class="spec-label">Parallel Runtimes</span>
+        <strong class="spec-value">MPI &amp; OpenMP (OMPD)</strong>
+      </div>
+      <div class="spec-item">
+        <span class="spec-label">Target Platform</span>
+        <strong class="spec-value">Linux x86_64 &amp; Remote GDB</strong>
+      </div>
+      <div class="spec-item">
+        <span class="spec-label">Extensibility</span>
+        <strong class="spec-value">C99 ABI, C++23, Lua / LuaJIT</strong>
       </div>
     </div>
   </section>
 
-  <div class="spec-band">
-    <dl class="shell spec-grid">
-      <div><dt>Languages</dt><dd>C, C++, Fortran</dd></div>
-      <div><dt>Parallel runtimes</dt><dd>MPI &amp; OpenMP (OMPD)</dd></div>
-      <div><dt>Platform</dt><dd>Linux (x86_64)</dd></div>
-      <div><dt>Extensibility</dt><dd>C99, C++23, Lua / LuaJIT</dd></div>
-    </dl>
-  </div>
-
-  <section class="showcase-band" id="capabilities" aria-labelledby="capabilities-heading">
-    <div class="shell">
-      <div class="section-header">
-        <h2 id="capabilities-heading">Parallel execution and data</h2>
-        <p>Inspect what each rank is doing and compare the data it sees.</p>
-      </div>
-
-      <article class="showcase-row">
-        <div class="showcase-media">
-          <Screenshot
-            src="/images/gridlock-ranks.webp"
-            width={1050}
-            height={630}
-            caption="Server Rack View · Per-rank execution and call-stack state"
-            alt="GridLock Server Rack View showing a grid of MPI ranks and their execution state."
-          />
-        </div>
-        <div class="showcase-copy">
-          <h3>Multi-rank MPI debugging</h3>
-          <p>
-            Inspect per-rank execution states, compare call stacks across ranks,
-            and investigate collective mismatches or stalled message queues
-            without leaving the workspace.
-          </p>
-          <ul class="showcase-points">
-            <li>MPIR / <code>mqs_</code> message queue inspection</li>
-            <li>Grouped rank call-stack comparison</li>
-            <li>PMPI shared-memory telemetry sidecar</li>
-          </ul>
-          <a class="text-link" href={`${docsBase}mpi-diagnostics-and-hpc-analysis/`}>
-            MPI diagnostics guide <ArrowUpRight size={15} aria-hidden="true" />
+  <section class="landing-section">
+    <MotionReveal client:visible className="shell-wide split-feature">
+      <div class="split-copy">
+        <p class="section-kicker">Parallel Execution</p>
+        <h2>Step every MPI rank in lockstep and surface deadlocks immediately.</h2>
+        <p>
+          Inspect multi-rank MPI jobs from a single native workspace. Attach to
+          live <code>mpirun</code> or SLURM processes, inspect message queues,
+          and isolate circular waits without juggling terminal sessions.
+        </p>
+        <div class="split-links">
+          <a class="text-link" href="/docs/user/mpi-diagnostics-and-hpc-analysis/">
+            MPI diagnostics guide <ArrowRight size={14} aria-hidden="true" />
+          </a>
+          <a class="text-link muted" href="/docs/user/mpi-message-queue-inspector/">
+            Message queue inspector
           </a>
         </div>
-      </article>
-    </div>
+      </div>
+      <div class="split-visual">
+        <MpiDeadlockDemo client:visible />
+      </div>
+    </MotionReveal>
   </section>
 
-  <section class="showcase-band showcase-band--alt">
-    <div class="shell">
-      <article class="showcase-row showcase-row--reverse">
-        <div class="showcase-media">
-          <Screenshot
-            src="/images/gridlock-arrays.webp"
-            width={960}
-            height={620}
-            caption="Scientific Array Plotter · 1D and 2D heatmap visualization"
-            alt="GridLock’s Array Plotter displaying an eight-by-eight heatmap with a color scale."
-          />
-        </div>
-        <div class="showcase-copy">
-          <h3>Scientific visualization</h3>
-          <p>
-            Plot 1D and 2D arrays from a stopped program as line charts or
-            heatmaps, and overlay slices from multiple ranks to spot numerical
-            divergence immediately.
-          </p>
-          <ul class="showcase-points">
-            <li>Direct target process memory reads</li>
-            <li>1D line plots and 2D color-scaled heatmaps</li>
-            <li>Cross-rank array comparison overlays</li>
-          </ul>
-          <a class="text-link" href={`${docsBase}memory-reverse-engineering-and-profiling/`}>
-            Array &amp; memory guide <ArrowUpRight size={15} aria-hidden="true" />
+  <section class="landing-section section-tinted">
+    <MotionReveal client:visible className="shell-wide">
+      <div class="section-intro">
+        <p class="section-kicker">Workspace</p>
+        <h2>From high-level source to registers, disassembly, and raw arrays.</h2>
+        <p>
+          Switch between verified GridLock debugging surfaces. Every view shares
+          the same target state, breakpoints, and rank context.
+        </p>
+      </div>
+      <FeatureWorkbench client:visible />
+    </MotionReveal>
+  </section>
+
+  <section class="landing-section">
+    <MotionReveal client:visible className="shell-wide split-feature split-reverse">
+      <div class="split-visual">
+        <ArrayMemoryDiffDemo client:visible />
+      </div>
+      <div class="split-copy">
+        <p class="section-kicker">Memory &amp; Numerical Analysis</p>
+        <h2>Compare rank memory and visualize scientific arrays in place.</h2>
+        <p>
+          Diff raw memory buffers across ranks, inspect struct cache-line
+          alignment, and inspect OpenMP thread teams via OMPD alongside
+          SIMD registers and disassembly.
+        </p>
+        <div class="split-links">
+          <a class="text-link" href="/docs/user/memory-reverse-engineering-and-profiling/">
+            Memory &amp; profiling guide <ArrowRight size={14} aria-hidden="true" />
+          </a>
+          <a class="text-link muted" href="/docs/user/openmp-ompd-inspector/">
+            OpenMP (OMPD) inspector
           </a>
         </div>
-      </article>
-    </div>
+      </div>
+    </MotionReveal>
   </section>
 
-  <section class="matrix-band" aria-labelledby="toolbox-heading">
-    <div class="shell section">
-      <div class="section-header">
-        <h2 id="toolbox-heading">Debugger and IDE capabilities</h2>
+  <section class="landing-section section-tinted">
+    <MotionReveal client:visible className="shell-wide">
+      <div class="section-intro">
+        <p class="section-kicker">Architecture</p>
+        <h2>Built for native HPC workflows.</h2>
+        <p>
+          Engineered in C++23 and Qt 6 with direct GDB/MI integration, remote
+          target support, and zero cloud dependencies.
+        </p>
       </div>
+
       <div class="matrix-grid">
-        {capabilities.map(({icon: Icon, title, description, href}) => (
-          <a class="matrix-cell" href={href}>
-            <div class="matrix-head">
-              <Icon size={18} class="matrix-icon" aria-hidden="true" />
-              <h3>{title}</h3>
-              <ArrowUpRight size={15} class="matrix-arrow" aria-hidden="true" />
-            </div>
-            <p>{description}</p>
-          </a>
+        {capabilities.map((item) => (
+          <article class="matrix-item">
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+            <a class="matrix-link" href={item.href}>
+              Read docs <ArrowRight size={13} aria-hidden="true" />
+            </a>
+          </article>
         ))}
       </div>
-    </div>
+    </MotionReveal>
   </section>
 
-  <section class="cta-band" aria-labelledby="start-heading">
-    <div class="shell cta-row">
+  <section class="cta-band">
+    <MotionReveal client:visible className="shell-wide cta-inner">
       <div>
-        <h2 id="start-heading">Start a debug session</h2>
-        <p>Download verified Linux packages or follow the quickstart with an MPI example.</p>
+        <h2>Start debugging with GridLock.</h2>
+        <p>
+          Download verified Linux x86_64 releases from GitHub or explore the
+          versioned documentation and C++ API reference.
+        </p>
       </div>
-      <div class="actions">
-        <ActionLink href="/download/" variant="primary">
-          <Download size={16} aria-hidden="true" /> Downloads
-        </ActionLink>
-        <ActionLink href="/docs/">
-          Browse documentation <ArrowRight size={16} aria-hidden="true" />
-        </ActionLink>
+      <div class="cta-actions">
+        <a class="button primary" href="/download/">
+          <Download size={15} aria-hidden="true" />
+          Download GridLock
+        </a>
+        <a class="button" href="/docs/">
+          Documentation
+          <ArrowRight size={15} aria-hidden="true" />
+        </a>
       </div>
-    </div>
+    </MotionReveal>
   </section>
 </SiteLayout>

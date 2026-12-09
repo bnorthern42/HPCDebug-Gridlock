@@ -1,0 +1,23 @@
+---
+import StaticRedirect from '../../../components/StaticRedirect.astro';
+import {loadApiManifest} from '../../../content/api.js';
+
+export function getStaticPaths() {
+  const manifest = loadApiManifest('latest');
+  if (!manifest || manifest.status !== 'generated') {
+    return [];
+  }
+  return manifest.routes
+      .filter((entry) => entry.route !== '')
+      .map((entry) => ({
+        params: {symbol: entry.route},
+        props: {
+          to: `/docs/cpp/${entry.route}/`,
+          title: entry.title,
+        },
+      }));
+}
+
+const {to, title} = Astro.props;
+---
+<StaticRedirect to={to} title={`Redirecting to ${title}`} />

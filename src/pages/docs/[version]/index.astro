@@ -3,7 +3,7 @@ import {ExternalLink} from 'lucide-react';
 
 import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
 import {
-  groupDocuments,
+  groupDocumentsBySection,
   loadVersionBundle,
   versionIndex,
 } from '../../../content/documentation.js';
@@ -11,47 +11,29 @@ import {repositoryUrl} from '../../../content/gridlock.js';
 import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
 
 export function getStaticPaths() {
-  const paths = versionIndex.versions.map((entry) => ({
+  return versionIndex.versions.map((entry) => ({
     params: {version: entry.id},
     props: {
       versionId: entry.id,
       versionLabel: entry.tag,
       versionInfo: entry,
-      isLatestAlias: false,
     },
   }));
-
-  const latestEntry = versionIndex.latest ?
-    versionIndex.versions.find((v) => v.id === versionIndex.latest) : null;
-  paths.push({
-    params: {version: 'latest'},
-    props: {
-      versionId: 'latest',
-      versionLabel: latestEntry ? `Latest (${latestEntry.tag})` : 'Latest',
-      versionInfo: latestEntry ?? {
-        available: false,
-        channel: 'stable',
-        releaseVerification: 'unverified',
-        publication: 'not-published',
-        tag: 'latest',
-      },
-      isLatestAlias: true,
-    },
-  });
-
-  return paths;
 }
 
-const {versionId, versionLabel, versionInfo, isLatestAlias} = Astro.props;
+const {versionId, versionLabel, versionInfo} = Astro.props;
 const hasDocs = Boolean(versionInfo.available);
 const bundle = hasDocs ? loadVersionBundle(versionId) : null;
-const groups = bundle ? groupDocuments(bundle.documents) : [];
+const userGroups = bundle ? groupDocumentsBySection(bundle.documents, 'user') : [];
+const devGroups = bundle ? groupDocumentsBySection(bundle.documents, 'developer') : [];
 const commitSha = versionInfo.commitSha ?? null;
 const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
+const base = `/docs/${encodeURIComponent(versionId)}`;
 ---
 <DocumentationLayout
   title={`${versionLabel} documentation`}
-  groups={groups}
+  section="user"
+  groups={userGroups}
   versionId={versionId}
   versionLabel={versionLabel}
   versionInfo={versionInfo}
@@ -62,49 +44,35 @@ const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
       <span>
         {versionInfo.tag} · <code>{commitSha.slice(0, 12)}</code>
       </span>
-      <a href={treeUrl}>View source tree <ExternalLink size={14} aria-hidden="true" /></a>
+      <a href={treeUrl}>
+        View source tree <ExternalLink size={14} aria-hidden="true" />
+      </a>
     </div>
   )}
   <article class="docs-article docs-directory">
     <h1>{versionLabel} documentation</h1>
-    {isLatestAlias && !hasDocs ? (
-      <div>
-        <p>
-          No stable release is currently verified and published for the
-          <code>/docs/latest/</code> alias.
-        </p>
-        <p>
-          You can browse the <a href="/docs/nightly/">nightly development documentation</a>{' '}
-          or select a specific tag snapshot from the <a href="/docs/">documentation archive</a>.
-        </p>
-      </div>
-    ) : !hasDocs ? (
+    {!hasDocs ? (
       <div>
         <p>
           Release <code>{versionInfo.tag}</code> does not contain a{' '}
           <code>docs/</code> directory in the upstream repository.
         </p>
         <p>
-          Browse the <a href="/docs/nightly/">nightly documentation</a> or choose
-          another version from the version selector.
+          Browse the <a href="/docs/">latest stable documentation</a> or choose
+          another release from the version selector.
         </p>
       </div>
     ) : (
       <>
         <p>
-          Browse GridLock documentation pinned to{' '}
-          <code>{versionInfo.tag}</code> (commit <code>{commitSha.slice(0, 12)}</code>).
+          Documentation archive pinned to <code>{versionInfo.tag}</code>{' '}
+          (commit <code>{commitSha.slice(0, 12)}</code>).
         </p>
-        {groups.map(({title, documents}) => (
-          <section>
-            <h2>{title}</h2>
-            <ul>
-              {documents.map(({href, title: docTitle}) => (
-                <li><a href={href}>{docTitle}</a></li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <ul>
+          <li><a href={`${base}/user/`}>User Documentation ({userGroups.reduce((n, g) => n + g.documents.length, 0)} guides)</a></li>
+          <li><a href={`${base}/developer/`}>Developer Documentation ({devGroups.reduce((n, g) => n + g.documents.length, 0)} guides)</a></li>
+          <li><a href={`${base}/cpp/`}>C++ Source Reference</a></li>
+        </ul>
       </>
     )}
   </article>

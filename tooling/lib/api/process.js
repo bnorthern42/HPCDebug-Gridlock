@@ -29,7 +29,9 @@ export function routeFromMrDocsFile(relPath) {
 }
 
 export function rewriteMrDocsHtml(html, relPath, existingFiles, versionId) {
-  const baseHref = `/docs/${encodeURIComponent(versionId)}/api/`;
+  const baseHref = versionId === 'latest' ?
+    '/docs/cpp/' :
+    `/docs/${encodeURIComponent(versionId)}/cpp/`;
   const currentDir = path.posix.dirname(relPath);
 
   const withLinks = html.replace(/href="([^"]+)"/g, (match, rawTarget) => {
@@ -71,7 +73,7 @@ export function rewriteMrDocsHtml(html, relPath, existingFiles, versionId) {
 
 function titleFromRoute(route) {
   if (!route) {
-    return 'C++ API Reference';
+    return 'C++ Source Reference';
   }
   return route.split('/').join('::');
 }
@@ -97,8 +99,19 @@ export function processMrDocsOutput({
   fs.rmSync(pagesDir, {recursive: true, force: true});
   fs.mkdirSync(pagesDir, {recursive: true});
 
+  const baseHref = versionId === 'latest' ?
+    '/docs/cpp/' :
+    `/docs/${encodeURIComponent(versionId)}/cpp/`;
   const routes = [];
   const namespaces = [];
+  const symbolCounts = {
+    namespaces: 0,
+    classes: 0,
+    functions: 0,
+    templates: 0,
+    enums: 0,
+    aliases: 0,
+  };
   let outputBytes = 0;
 
   for (const rel of keptFiles) {
@@ -111,22 +124,41 @@ export function processMrDocsOutput({
 
     const route = routeFromMrDocsFile(rel);
     const title = titleFromRoute(route);
+    let kind = 'symbol';
+    if (route !== '' && (route === 'gridlock' ||
+        (route.startsWith('gridlock/') &&
+         existingFiles.has(`${route}/`) === false &&
+         rawHtml.includes('<h2>Namespaces</h2>') ||
+         rawHtml.includes('<h2>Types</h2>') && !rawHtml.includes('class="synopsis"')))) {
+      kind = 'namespace';
+      symbolCounts.namespaces++;
+      namespaces.push({
+        route,
+        name: title,
+        href: `${baseHref}${route}/`,
+      });
+    } else if (/\b(class|struct)\b/.test(rawHtml.slice(0, 600))) {
+      kind = 'class';
+      symbolCounts.classes++;
+    } else if (/\benum\b/.test(rawHtml.slice(0, 600))) {
+      kind = 'enum';
+      symbolCounts.enums++;
+    } else if (/\busing\b|\btypedef\b/.test(rawHtml.slice(0, 600))) {
+      kind = 'alias';
+      symbolCounts.aliases++;
+    } else if (/\btemplate\b|\bconcept\b/.test(rawHtml.slice(0, 600))) {
+      kind = 'template';
+      symbolCounts.templates++;
+    } else if (route !== '') {
+      kind = 'function';
+      symbolCounts.functions++;
+    }
     routes.push({
       route,
       file: rel,
       title,
+      kind,
     });
-    if (route === 'gridlock' ||
-        (route.startsWith('gridlock/') &&
-         existingFiles.has(`${route}/`) === false &&
-         rawHtml.includes('<h2>Namespaces</h2>') ||
-         rawHtml.includes('<h2>Types</h2>') && !rawHtml.includes('class="synopsis"'))) {
-      namespaces.push({
-        route,
-        name: title,
-        href: `/docs/${encodeURIComponent(versionId)}/api/${route}/`,
-      });
-    }
   }
 
   namespaces.sort((a, b) => a.name.localeCompare(b.name));
@@ -145,6 +177,7 @@ export function processMrDocsOutput({
       namespaces: tagSummary.namespaces,
       classes: tagSummary.classes,
       pagesWritten: routes.length,
+      byKind: symbolCounts,
     },
     namespaces,
     routes,

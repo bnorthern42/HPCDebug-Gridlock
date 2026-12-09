@@ -82,11 +82,11 @@ test('rewrites MrDocs HTML links to versioned API routes and Qt reference URL', 
   ].join('\n');
 
   const rewritten = rewriteMrDocsHtml(
-      html, 'gridlock/core/Foo.html', existing, 'nightly');
+      html, 'gridlock/core/Foo.html', existing, 'latest');
   expect(routeFromMrDocsFile('index.html')).toBe('');
   expect(routeFromMrDocsFile('gridlock/core.html')).toBe('gridlock/core');
-  expect(rewritten).toContain('href="/docs/nightly/api/"');
-  expect(rewritten).toContain('href="/docs/nightly/api/gridlock/core/ClangdLspClient/#method"');
+  expect(rewritten).toContain('href="/docs/cpp/"');
+  expect(rewritten).toContain('href="/docs/cpp/gridlock/core/ClangdLspClient/#method"');
   expect(rewritten).toContain(`href="${QT_DOCS_URL}"`);
   expect(rewritten).toContain('class="unresolved-reference"');
   expect(rewritten).toContain('href="https://github.com/bnorthern42/GridLock/blob/abc/src/Foo.hpp#L1"');
