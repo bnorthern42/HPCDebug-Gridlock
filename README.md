@@ -39,21 +39,6 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 
 GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branches) and `.github/workflows/deploy.yml` (`master` and manual dispatch) run frozen dependency installation, isolated upstream acquisition (`.gridlock-source`), release synchronization, documentation generation, optional MrDocs extraction, `pnpm check`, `pnpm build` (Astro + Pagefind), `pnpm site:size`, and `pnpm test:e2e` before uploading and deploying the static `dist/` artifact to GitHub Pages.
 
-### Squarespace DNS configuration for `hpcdebug.com`
-
-`public/CNAME` configures the apex domain `hpcdebug.com`. In Squarespace Domains (DNS Settings), configure the following official GitHub Pages records:
-
-| Host | Type | Value |
-| --- | --- | --- |
-| `@` | `A` | `185.199.108.153` |
-| `@` | `A` | `185.199.109.153` |
-| `@` | `A` | `185.199.110.153` |
-| `@` | `A` | `185.199.111.153` |
-| `@` | `AAAA` | `2606:50c0:8000::153` |
-| `@` | `AAAA` | `2606:50c0:8001::153` |
-| `@` | `AAAA` | `2606:50c0:8002::153` |
-| `@` | `AAAA` | `2606:50c0:8003::153` |
-| `www` | `CNAME` | `bnorthern42.github.io` |
 
 ### HTTPS enforcement & rollback
 
