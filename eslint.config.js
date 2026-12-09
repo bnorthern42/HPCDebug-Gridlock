@@ -4,7 +4,7 @@ import {defineConfig, globalIgnores} from 'eslint/config';
 
 export default defineConfig([
   globalIgnores([
-    '.astro/', '.pnpm-store/', '.work/', '.cache/', 'dist/', 'coverage/',
+    '.astro/', '.gridlock-source/', '.pnpm-store/', '.work/', '.cache/', 'dist/', 'coverage/',
   ]),
   {
     files: ['**/*.{js,mjs,jsx}'],

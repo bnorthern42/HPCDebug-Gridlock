@@ -1,0 +1,18 @@
+---
+import {documentation, documentGroups} from '../../../content/documentation.js';
+import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
+---
+<DocumentationLayout title="Nightly documentation">
+  <article class="docs-article docs-directory">
+    <h1>Nightly documentation</h1>
+    <p>Browse GridLock’s development documentation from commit <code>{documentation.commitSha.slice(0, 12)}</code>.</p>
+    {documentGroups.map(({title, documents}) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {documents.map(({href, title}) => (<li><a href={href}>{title}</a></li>))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</DocumentationLayout>

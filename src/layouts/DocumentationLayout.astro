@@ -1,0 +1,45 @@
+---
+import DocsNavigation from '../components/DocsNavigation.astro';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/docs.css';
+
+const {title, current, headings = []} = Astro.props;
+const outline = headings.filter(({level}) => level >= 2 && level <= 4);
+---
+<SiteLayout title={`${title} — GridLock Docs`}
+  description={`${title}, from the pinned GridLock nightly documentation.`}>
+  <div class="shell docs-layout">
+    <aside class="docs-sidebar">
+      <DocsNavigation current={current} />
+    </aside>
+    <div class="docs-content">
+      <details class="docs-mobile">
+        <summary>Documentation navigation</summary>
+        <DocsNavigation current={current} />
+      </details>
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
+        {current ? <a href="/docs/nightly/">Nightly</a> : <span>Nightly</span>}
+      </nav>
+      {outline.length > 0 && <details class="docs-mobile">
+        <summary>On this page</summary>
+        <ul class="docs-outline">
+          {outline.map(({id, title, level}) => (
+            <li data-level={level}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
+          ))}
+        </ul>
+      </details>}
+      <slot />
+    </div>
+    <aside class="docs-toc">
+      {outline.length > 0 && <nav aria-label="On this page">
+        <p>On this page</p>
+        <ul class="docs-outline">
+          {outline.map(({id, title, level}) => (
+            <li data-level={level}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
+          ))}
+        </ul>
+      </nav>}
+    </aside>
+  </div>
+</SiteLayout>

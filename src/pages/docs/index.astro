@@ -2,28 +2,37 @@
 import {BookOpen, Download, Network} from 'lucide-react';
 
 import FeatureCard from '../../components/FeatureCard.astro';
-import {guideUrl} from '../../content/gridlock.js';
+import {documentation} from '../../content/documentation.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
-const links = [
-  {icon: Download, title: 'Install GridLock', page: 'Installation-and-Building',
-    description: 'Find packages, dependencies, and source build instructions.'},
-  {icon: BookOpen, title: 'Run your first session', page: 'Quickstart-and-Workflows',
+const guides = [
+  {icon: BookOpen, title: 'Run your first session',
+    source: 'docs/Quickstart-and-Workflows.md',
     description: 'Launch a local MPI program or attach to a running process.'},
-  {icon: Network, title: 'Investigate an MPI run', page: 'MPI-Diagnostics-and-HPC-Analysis',
+  {icon: Download, title: 'Install GridLock',
+    source: 'docs/Installation-and-Building.md',
+    description: 'Find packages, dependencies, and source build instructions.'},
+  {icon: Network, title: 'Investigate an MPI run',
+    source: 'docs/MPI-Diagnostics-and-HPC-Analysis.md',
     description: 'Inspect message queues, rank state, and collective mismatches.'},
 ];
+const links = guides.flatMap(({source, ...guide}) => {
+  const document = documentation.documents.find(({sourcePath}) =>
+    sourcePath === source);
+  return document ? [{...guide, href: document.href}] : [];
+});
 ---
 <SiteLayout title="GridLock Documentation — HPCDebug"
-  description="Start with installation, your first debug session, or MPI diagnostics.">
+  description="Read GridLock installation, workflows, and parallel-debugging documentation.">
   <section class="shell section docs-page" aria-labelledby="docs-heading">
     <p class="eyebrow"><span></span> DOCUMENTATION</p>
-    <h1 id="docs-heading">Get started with GridLock.</h1>
-    <p class="intro">Explore GridLock’s upstream guides for the v0.14.2 tag.</p>
+    <h1 id="docs-heading">GridLock documentation</h1>
+    <p class="intro">Read the current development guides for installation, debugging, and extending GridLock.</p>
+    <div class="actions"><a class="button primary" href="/docs/nightly/">
+      Browse all {documentation.documents.length} nightly documents
+    </a></div>
     <div class="card-grid">
-      {links.map(({page, ...guide}) => (
-        <FeatureCard {...guide} href={guideUrl(page)} level="h2" />
-      ))}
+      {links.map((guide) => (<FeatureCard {...guide} level="h2" />))}
     </div>
   </section>
 </SiteLayout>

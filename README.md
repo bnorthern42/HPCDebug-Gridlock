@@ -1,6 +1,6 @@
 # HPCDebug.com
 
-HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site includes a homepage and documentation index. Documentation ingestion and API generation remain separate from the website build.
+HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. This repository currently contains the upstream documentation audit and the JavaScript tooling foundation and read-only Git version discovery. The static Astro site includes a homepage, documentation index, and an imported nightly documentation edition. The build regenerates and validates the nightly bundle before prerendering. API generation remains separate.
 
 ## Setup
 
@@ -26,6 +26,8 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm check` | Lint and the full non-interactive test suite |
 | `pnpm versions:discover` | Discover local tags and write the validated version manifest |
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
+| `pnpm docs:generate` | Generate sanitized nightly article HTML and content-addressed images |
+| `pnpm docs:validate` | Validate the generated routes and asset digests against the pinned manifest |
 
 The GitHub Pages workflow builds and publishes the static artifact from `master` or a manual dispatch. Configure the repository’s Pages source to GitHub Actions and set the custom domain to `hpcdebug.com` with the corresponding DNS records.
 
@@ -90,3 +92,11 @@ The Git reader preserves supported spaces, line breaks and Unicode in tree names
 - **Documentation availability** — Counts regular `.md`, `.markdown`, `.mdown` and `.mdx` files under case-exact `docs/`, case-insensitively by extension. Availability means at least one Markdown blob has a positive byte size. Root README and the existence of the `docs/` tree are independent facts. These are inventory measurements, and publication readiness is recorded separately.
 - **Nightly and releases** — Nightly pins the configured development branch and fails when that ref is missing. Local tags start unverified and unpublished, with API reference status `not-generated`. Latest requires a verified stable release with published, available documentation. It is null when none qualify. GitHub Release verification and publication decisions belong to future tickets.
 - **Determinism** — The generator snapshots tag object identities, inventories each commit once per run, sorts by SemVer, and serializes with canonical key order, two-space indentation and a final newline. Execution time is stored in the operational report. The manifest is capped at 16 MiB.
+
+## Nightly documentation
+
+`/docs/` is the documentation entry point. `/docs/nightly/` lists every regular Markdown document under the committed `docs/` tree and at the repository root. Nightly pages link to their exact upstream revision and file. On a fresh checkout, the importer creates the version manifest if needed. Run `pnpm versions:discover` before regenerating to intentionally update the nightly pin. CI can set `GRIDLOCK_SOURCE_ROOT` to a standalone read-only build input checkout.
+
+The importer parses GitHub Flavored Markdown, sanitizes embedded HTML, preserves GitHub-style heading anchors, rewrites committed relative links, and copies referenced raster images by SHA-256. Non-image source references point to the same commit on GitHub. Mermaid fences remain readable diagram source. Upstream MDX and JavaScript are never executed.
+
+The HTML bundle lives at `.work/generated/documentation.json`, image bytes under `.work/assets/documentation/`, and any blocked or unresolved references in `.work/reports/documentation.json`. Unresolved local references are reported by source path and target. Astro emits the active bundle’s images as static files, so stale local cache entries are not published.

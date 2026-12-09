@@ -20,7 +20,7 @@ The website repository is the only writable workspace. The external GridLock che
 
 ## Static website
 
-Astro owns routing and emits HTML and assets for GitHub Pages at `https://hpcdebug.com`. React hydrates the theme control as an island. Native CSS defines global tokens and layouts, and CSS Modules scope styles for React components. The project uses JavaScript ESM and JSX without TypeScript, Next.js, React Router or a production runtime server. The landing page and documentation entry point are site-owned. The entry point links to existing upstream guides while committed-revision ingestion remains future work.
+Astro owns routing and emits HTML and assets for GitHub Pages at `https://hpcdebug.com`. React hydrates the theme control as an island. Native CSS defines global tokens and layouts, and CSS Modules scope styles for React components. The project uses JavaScript ESM and JSX without TypeScript, Next.js, React Router or a production runtime server. The landing page and documentation entry point are site-owned. The nightly documentation is imported from the version manifest’s pinned commit and prerendered from sanitized HTML and verified image bytes. Content is staged under the managed workspace before Astro builds.
 
 ## JavaScript tooling foundation
 
