@@ -1,7 +1,10 @@
 ---
-import {ArrowRight, Code2, ExternalLink} from 'lucide-react';
-
+import DocsPortalLanding from '../../../components/DocsPortalLanding.jsx';
 import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
+import {
+  buildDeveloperFeatured,
+  groupsToCategories,
+} from '../../../content/docs-portal.js';
 import {
   developerDocumentGroups,
   documentation,
@@ -11,9 +14,12 @@ import {repositoryUrl} from '../../../content/gridlock.js';
 import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
 
 const latestRelease = versionIndex.latestRelease;
-const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const latestTag = latestRelease?.tag ?? 'Latest';
+const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
 const commitSha = documentation.commitSha;
 const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
+const featured = buildDeveloperFeatured(developerDocumentGroups, '/docs/cpp/');
+const categories = groupsToCategories(developerDocumentGroups);
 ---
 <DocumentationLayout
   title="Developer Documentation"
@@ -24,38 +30,24 @@ const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
   versionInfo={latestRelease ?? {}}
 >
   <UnavailableNotice client:load versionLabel={versionLabel} />
-  <div class="docs-provenance">
-    <span>
-      Developer Guide · {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
-    </span>
-    <a href={treeUrl}>
-      View source tree <ExternalLink size={14} aria-hidden="true" />
-    </a>
-  </div>
-  <article class="docs-article docs-directory">
-    <h1>Developer Documentation</h1>
-    <p>
-      Architecture, C99/C++23/Lua plugin authoring, stability audits, and
-      contribution workflows for GridLock <code>{latestRelease?.tag ?? 'Latest'}</code>.
-      For symbol-level C++23 class and namespace documentation, explore the{' '}
-      <a href="/docs/cpp/">C++ Source Reference</a>.
-    </p>
-    <p>
-      <a class="button compact" href="/docs/cpp/">
-        <Code2 size={14} aria-hidden="true" />
-        Open C++ Source Reference
-        <ArrowRight size={13} aria-hidden="true" />
-      </a>
-    </p>
-    {developerDocumentGroups.map(({title, documents}) => (
-      <section>
-        <h2>{title}</h2>
-        <ul>
-          {documents.map((doc) => (
-            <li><a href={doc.href}>{doc.title}</a></li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </article>
+  <DocsPortalLanding
+    client:load
+    kicker="Documentation / Developer Guide"
+    title="Build and extend GridLock."
+    description="Architecture, C99/C++23/Lua plugin interfaces, testing harnesses, and contributor workflows."
+    versionTag={latestTag}
+    commitSha={commitSha}
+    sourceTreeUrl={treeUrl}
+    searchKind="developer"
+    searchPlaceholder="Search the Developer Guide..."
+    featured={featured}
+    categories={categories}
+    exploreHeading="Explore developer guides"
+    relatedBanner={{
+      title: 'Need symbol-level C++23 documentation?',
+      description: 'Browse generated namespaces, classes, functions, and pinned source links in the C++ Source Reference.',
+      href: '/docs/cpp/',
+      icon: 'code',
+    }}
+  />
 </DocumentationLayout>

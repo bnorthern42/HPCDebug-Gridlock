@@ -1,7 +1,10 @@
 ---
-import {ExternalLink} from 'lucide-react';
-
+import DocsPortalLanding from '../../../components/DocsPortalLanding.jsx';
 import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
+import {
+  buildUserFeatured,
+  groupsToCategories,
+} from '../../../content/docs-portal.js';
 import {
   documentation,
   userDocumentGroups,
@@ -11,9 +14,12 @@ import {repositoryUrl} from '../../../content/gridlock.js';
 import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
 
 const latestRelease = versionIndex.latestRelease;
-const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const latestTag = latestRelease?.tag ?? 'Latest';
+const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
 const commitSha = documentation.commitSha;
 const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
+const featured = buildUserFeatured(userDocumentGroups);
+const categories = groupsToCategories(userDocumentGroups);
 ---
 <DocumentationLayout
   title="User Documentation"
@@ -24,31 +30,24 @@ const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
   versionInfo={latestRelease ?? {}}
 >
   <UnavailableNotice client:load versionLabel={versionLabel} />
-  <div class="docs-provenance">
-    <span>
-      User Guide · {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
-    </span>
-    <a href={treeUrl}>
-      View source tree <ExternalLink size={14} aria-hidden="true" />
-    </a>
-  </div>
-  <article class="docs-article docs-directory">
-    <h1>User Documentation</h1>
-    <p>
-      End-user guides for installing, configuring, and debugging C, C++, and
-      Fortran applications with GridLock <code>{latestRelease?.tag ?? 'Latest'}</code>.
-      Looking for plugin authoring or contributor internals? See the{' '}
-      <a href="/docs/developer/">Developer Guide</a>.
-    </p>
-    {userDocumentGroups.map(({title, documents}) => (
-      <section>
-        <h2>{title}</h2>
-        <ul>
-          {documents.map((doc) => (
-            <li><a href={doc.href}>{doc.title}</a></li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </article>
+  <DocsPortalLanding
+    client:load
+    kicker="Documentation / User Guide"
+    title="Get started with GridLock."
+    description="Everything you need to build, debug, and analyze parallel MPI and OpenMP applications."
+    versionTag={latestTag}
+    commitSha={commitSha}
+    sourceTreeUrl={treeUrl}
+    searchKind="user"
+    searchPlaceholder="Search the User Guide..."
+    featured={featured}
+    categories={categories}
+    exploreHeading="Explore the documentation"
+    relatedBanner={{
+      title: 'Building or extending GridLock?',
+      description: 'Explore the Developer Guide and C++ Source Reference.',
+      href: '/docs/developer/',
+      icon: 'wrench',
+    }}
+  />
 </DocumentationLayout>

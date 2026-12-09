@@ -49,8 +49,20 @@ export default function SearchDialog({
         setOpen((prev) => !prev);
       }
     }
+    function onOpenSearch(event) {
+      const requestedKind = event?.detail?.kind;
+      if (requestedKind &&
+          KIND_FILTERS.some((filter) => filter.id === requestedKind)) {
+        setKindFilter(requestedKind);
+      }
+      setOpen(true);
+    }
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('hpcdebug:open-search', onOpenSearch);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hpcdebug:open-search', onOpenSearch);
+    };
   }, []);
 
   React.useEffect(() => {

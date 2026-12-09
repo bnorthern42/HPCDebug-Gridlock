@@ -1,7 +1,10 @@
 ---
-import {ExternalLink} from 'lucide-react';
-
+import DocsPortalLanding from '../../../../components/DocsPortalLanding.jsx';
 import UnavailableNotice from '../../../../components/UnavailableNotice.jsx';
+import {
+  buildUserFeatured,
+  groupsToCategories,
+} from '../../../../content/docs-portal.js';
 import {
   groupDocumentsBySection,
   loadVersionBundle,
@@ -27,6 +30,8 @@ const bundle = hasDocs ? loadVersionBundle(versionId) : null;
 const groups = bundle ? groupDocumentsBySection(bundle.documents, 'user') : [];
 const commitSha = versionInfo.commitSha ?? null;
 const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
+const featured = buildUserFeatured(groups);
+const categories = groupsToCategories(groups);
 ---
 <DocumentationLayout
   title={`${versionLabel} User Documentation`}
@@ -37,35 +42,35 @@ const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
   versionInfo={versionInfo}
 >
   <UnavailableNotice client:load versionLabel={versionLabel} />
-  {commitSha && treeUrl && (
-    <div class="docs-provenance">
-      <span>
-        User Guide · {versionInfo.tag} · <code>{commitSha.slice(0, 12)}</code>
-      </span>
-      <a href={treeUrl}>
-        View source tree <ExternalLink size={14} aria-hidden="true" />
-      </a>
-    </div>
-  )}
-  <article class="docs-article docs-directory">
-    <h1>{versionLabel} User Documentation</h1>
-    {!hasDocs || groups.length === 0 ? (
+  {!hasDocs || groups.length === 0 ? (
+    <article class="docs-article">
+      <h1>{versionLabel} User Documentation</h1>
       <p>
         Release <code>{versionInfo.tag}</code> has no user-facing documentation
         committed under <code>docs/</code>. Browse the{' '}
         <a href="/docs/user/">latest stable User Guide</a>.
       </p>
-    ) : (
-      groups.map(({title, documents}) => (
-        <section>
-          <h2>{title}</h2>
-          <ul>
-            {documents.map((doc) => (
-              <li><a href={doc.href}>{doc.title}</a></li>
-            ))}
-          </ul>
-        </section>
-      ))
-    )}
-  </article>
+    </article>
+  ) : (
+    <DocsPortalLanding
+      client:load
+      kicker={`Documentation / ${versionInfo.tag} / User Guide`}
+      title={`${versionLabel} User Documentation`}
+      description={`Archived user guides pinned to GridLock ${versionInfo.tag}.`}
+      versionTag={versionInfo.tag}
+      commitSha={commitSha}
+      sourceTreeUrl={treeUrl}
+      searchKind="user"
+      searchPlaceholder={`Search ${versionInfo.tag} documentation...`}
+      featured={featured}
+      categories={categories}
+      exploreHeading="Explore archived guides"
+      relatedBanner={{
+        title: 'View latest stable User Guide',
+        description: 'Switch to the current GridLock release documentation.',
+        href: '/docs/user/',
+        icon: 'rocket',
+      }}
+    />
+  )}
 </DocumentationLayout>

@@ -1,52 +1,67 @@
 ---
+import DocsPortalLanding from '../../../components/DocsPortalLanding.jsx';
 import {
   loadApiManifest,
   loadApiPageHtml,
 } from '../../../content/api.js';
+import {buildCppFeatured} from '../../../content/docs-portal.js';
 import {versionIndex} from '../../../content/documentation.js';
+import {repositoryUrl} from '../../../content/gridlock.js';
 import ApiLayout from '../../../layouts/ApiLayout.astro';
 
 const latestRelease = versionIndex.latestRelease;
-const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const latestTag = latestRelease?.tag ?? 'Latest';
+const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
 const versionFilter = latestRelease?.id ?? 'latest';
 const manifest = loadApiManifest('latest');
 const isGenerated = manifest?.status === 'generated';
 const indexHtml = isGenerated ? loadApiPageHtml('latest', 'index.html') : '';
 const stats = manifest?.stats ?? {};
 const namespaces = (manifest?.namespaces ?? []).filter((ns) => ns.route !== '');
+const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
+const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
+const featured = buildCppFeatured(namespaces, '/docs/cpp/');
+const statItems = isGenerated ? [
+  {label: 'Namespaces', value: (stats.namespaces ?? 0).toLocaleString()},
+  {label: 'Classes & Structs', value: (stats.classes ?? 0).toLocaleString()},
+  {label: 'Total Symbols', value: (stats.regularSymbols ?? 0).toLocaleString()},
+  {label: 'Reference Pages', value: (stats.pagesWritten ?? 0).toLocaleString()},
+] : [];
 ---
 <ApiLayout
   title="C++ Source Reference"
   versionId="latest"
   versionLabel={versionLabel}
   namespaces={namespaces}
-  commitSha={manifest?.commitSha ?? latestRelease?.commitSha ?? null}
+  commitSha={commitSha}
 >
   {isGenerated ? (
     <>
       <div class="api-stats">
-        <div class="api-stat-card">
-          <span>Namespaces</span>
-          <strong>{stats.namespaces ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Classes &amp; Structs</span>
-          <strong>{stats.classes ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Total Symbols</span>
-          <strong>{stats.regularSymbols ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Reference Pages</span>
-          <strong>{stats.pagesWritten ?? 0}</strong>
-        </div>
+        <DocsPortalLanding
+          client:load
+          kicker="Documentation / C++ Reference"
+          title="GridLock C++ Source Reference"
+          description="MrDocs-generated reference for the first-party C++23 codebase, pinned to the exact release commit."
+          versionTag={latestTag}
+          commitSha={commitSha}
+          sourceTreeUrl={treeUrl}
+          searchKind="cpp"
+          searchPlaceholder="Search C++ namespaces, classes, and functions..."
+          stats={statItems}
+          featured={featured}
+          relatedBanner={{
+            title: 'Looking for architecture and plugin guides?',
+            description: 'Read the Developer Documentation for subsystem overviews and plugin lifecycle details.',
+            href: '/docs/developer/',
+            icon: 'wrench',
+          }}
+        />
       </div>
-      <article class="docs-article api-article" data-pagefind-body>
+      <article class="docs-article api-article cpp-index-body" data-pagefind-body>
         <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
         <span hidden data-pagefind-filter="kind:cpp"></span>
         <span hidden data-pagefind-meta="title:GridLock C++ Source Reference"></span>
-        <h1>GridLock C++ Source Reference</h1>
         <Fragment set:html={indexHtml} />
       </article>
     </>
@@ -62,3 +77,11 @@ const namespaces = (manifest?.namespaces ?? []).filter((ns) => ns.route !== '');
     </article>
   )}
 </ApiLayout>
+
+<style>
+  .cpp-index-body {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+</style>
