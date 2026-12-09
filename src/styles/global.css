@@ -459,6 +459,16 @@ html[data-theme='light'] .button:hover {
   color: var(--ink);
 }
 
+.footer-site-version {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--subtle);
+}
+
+.footer-site-version:hover {
+  color: var(--ink);
+}
+
 /* Screenshot component fallback */
 .screenshot-frame {
   margin: 0;

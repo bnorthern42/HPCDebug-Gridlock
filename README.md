@@ -138,3 +138,11 @@ The importer parses GitHub Flavored Markdown, sanitizes embedded HTML, preserves
 - **Optional / HPC**: `qtermwidget6`, `libdw` (elfutils), `luajit` / `lua`, Open MPI (`ompi`), and optionally `capstone` (disabled in API extraction via `-Dcapstone=disabled` when absent) and `tree-sitter`
 
 The HTML bundle lives at `.work/generated/documentation.json`, image bytes under `.work/assets/documentation/`, and any blocked or unresolved references in `.work/reports/documentation.json`. Unresolved local references are reported by source path and target. Astro emits the active bundle’s images as static files, so stale local cache entries are not published.
+
+## Website Deployment Versioning
+
+HPCDebug.com uses UTC calendar versioning (`vYYYY.MM.DD-HHmmss`, e.g. `v2026.12.09-063500`) independent of GridLock's SemVer application releases:
+
+- The intended deployment version is generated in UTC before `pnpm build` (reusing an existing `v*` tag if the exact commit was already tagged) and embedded unobtrusively in the site footer as `SITE_VERSION`.
+- After both `build` and `deploy` succeed in `.github/workflows/deploy.yml`, the `tag` job (`permissions: contents: write`) creates an annotated Git tag on the exact deployed commit (`github.sha`) recording the website version, UTC timestamp, website commit SHA, GridLock release version, and GridLock source commit SHA.
+- Failed builds/deployments never create tags, existing tags are never overwritten or force-pushed, GitHub Releases are not created for website deployments, and tag pushes do not re-trigger CI or deployment workflows.

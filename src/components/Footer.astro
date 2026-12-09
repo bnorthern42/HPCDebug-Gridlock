@@ -3,11 +3,31 @@ import {ArrowUpRight} from 'lucide-react';
 
 import {repositoryUrl} from '../content/gridlock.js';
 import Brand from './Brand.astro';
+
+const rawSiteVersion = process.env.SITE_VERSION || '';
+const siteVersion = /^v\d{4}\.\d{2}\.\d{2}-\d{6}$/.test(rawSiteVersion) ?
+  rawSiteVersion : null;
+const websiteRepoUrl = 'https://github.com/bnorthern42/HPCDebug-Gridlock';
 ---
 <footer class="site-footer">
   <div class="shell footer-row">
     <Brand />
-    <p>HPCDebug.com · The independent home for GridLock</p>
+    <p>
+      HPCDebug.com · The independent home for GridLock
+      {siteVersion && (
+        <>
+          {' · '}
+          <a
+            class="footer-site-version"
+            href={`${websiteRepoUrl}/tree/${encodeURIComponent(siteVersion)}`}
+            rel="noopener noreferrer"
+            title="Website deployment tag"
+          >
+            {siteVersion}
+          </a>
+        </>
+      )}
+    </p>
     <nav aria-label="Footer navigation">
       <a href="/docs/">Docs</a>
       <a href="/download/">Downloads</a>

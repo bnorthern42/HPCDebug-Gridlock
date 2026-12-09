@@ -17,6 +17,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      site_version: ${{ steps.site-version.outputs.site_version }}
+      deployed_at: ${{ steps.site-version.outputs.deployed_at }}
+      gridlock_release: ${{ steps.release.outputs.tag }}
+      gridlock_commit: ${{ steps.release.outputs.commit_sha }}
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       GRIDLOCK_SOURCE_ROOT: .gridlock-source
@@ -26,6 +31,8 @@ jobs:
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@v1.2
@@ -169,7 +176,23 @@ jobs:
       - name: Run lint and unit/integration tests
         run: pnpm check
 
+      - name: Resolve website deployment version
+        id: site-version
+        run: |
+          EXISTING_TAG="$(git tag --points-at "${GITHUB_SHA}" --list 'v*' | sort | tail -n 1)"
+          NOW_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if [ -n "${EXISTING_TAG}" ]; then
+            SITE_VERSION="${EXISTING_TAG}"
+          else
+            SITE_VERSION="$(date -u +v%Y.%m.%d-%H%M%S)"
+          fi
+          echo "site_version=${SITE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "deployed_at=${NOW_UTC}" >> "$GITHUB_OUTPUT"
+          echo "Resolved website version: ${SITE_VERSION} (${NOW_UTC})"
+
       - name: Build static site and Pagefind index
+        env:
+          SITE_VERSION: ${{ steps.site-version.outputs.site_version }}
         run: pnpm build
 
       - name: Validate deployment artifact size
@@ -207,3 +230,40 @@ jobs:
       - name: Deploy static artifact
         id: deployment
         uses: actions/deploy-pages@v4
+
+  tag:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create annotated UTC deployment tag
+        env:
+          SITE_VERSION: ${{ needs.build.outputs.site_version }}
+          DEPLOYED_AT: ${{ needs.build.outputs.deployed_at }}
+          GRIDLOCK_RELEASE: ${{ needs.build.outputs.gridlock_release }}
+          GRIDLOCK_COMMIT: ${{ needs.build.outputs.gridlock_commit }}
+        run: |
+          EXISTING_FOR_COMMIT="$(git tag --points-at "${GITHUB_SHA}" --list 'v*' | sort | tail -n 1)"
+          if [ -n "${EXISTING_FOR_COMMIT}" ]; then
+            echo "Commit ${GITHUB_SHA} is already tagged as ${EXISTING_FOR_COMMIT}; skipping."
+            exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/${SITE_VERSION}" >/dev/null; then
+            echo "Tag ${SITE_VERSION} already exists; refusing to overwrite."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${SITE_VERSION}" "${GITHUB_SHA}" \
+            -m "Website version: ${SITE_VERSION}" \
+            -m "Deployment timestamp (UTC): ${DEPLOYED_AT}" \
+            -m "Website commit SHA: ${GITHUB_SHA}" \
+            -m "GridLock release: ${GRIDLOCK_RELEASE}" \
+            -m "GridLock source commit SHA: ${GRIDLOCK_COMMIT}"
+          git push origin "refs/tags/${SITE_VERSION}"
+          echo "Created and pushed annotated tag ${SITE_VERSION} at ${GITHUB_SHA}."
