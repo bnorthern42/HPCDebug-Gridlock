@@ -2,6 +2,7 @@
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import DocImageViewer from '../components/DocImageViewer.jsx';
 import DocsMobileNav from '../components/DocsMobileNav.jsx';
 import DocsSidebar from '../components/DocsSidebar.jsx';
 import TableOfContents from '../components/TableOfContents.jsx';
@@ -115,6 +116,7 @@ const versionHref = `/docs/${encodeURIComponent(versionId)}/`;
         </nav>
       )}
       <CodeCopyEnhancer client:idle />
+      <DocImageViewer client:load />
     </div>
     <aside class="docs-toc">
       {outline.length > 0 && (
