@@ -1,0 +1,100 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import {
+  groupDocuments,
+  loadVersionBundle,
+  versionIndex,
+} from '../../../content/documentation.js';
+import {repositoryUrl} from '../../../content/gridlock.js';
+import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+
+  for (const entry of versionIndex.versions) {
+    if (!entry.available) {
+      continue;
+    }
+    const bundle = loadVersionBundle(entry.id);
+    const groups = groupDocuments(bundle.documents);
+    for (const document of bundle.documents) {
+      paths.push({
+        params: {version: entry.id, document: document.route},
+        props: {
+          document,
+          groups,
+          commitSha: bundle.commitSha,
+          versionId: entry.id,
+          versionLabel: entry.tag,
+          versionInfo: entry,
+        },
+      });
+    }
+  }
+
+  if (versionIndex.latest) {
+    const latestEntry = versionIndex.versions.find(
+        (v) => v.id === versionIndex.latest);
+    if (latestEntry && latestEntry.available) {
+      const bundle = loadVersionBundle('latest');
+      const groups = groupDocuments(bundle.documents);
+      for (const document of bundle.documents) {
+        paths.push({
+          params: {version: 'latest', document: document.route},
+          props: {
+            document,
+            groups,
+            commitSha: bundle.commitSha,
+            versionId: 'latest',
+            versionLabel: `Latest (${latestEntry.tag})`,
+            versionInfo: latestEntry,
+          },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const {
+  document,
+  groups,
+  commitSha,
+  versionId,
+  versionLabel,
+  versionInfo,
+} = Astro.props;
+const sourcePath = document.sourcePath.split('/').map(encodeURIComponent).join('/');
+const source = `${repositoryUrl}/blob/${commitSha}/${sourcePath}`;
+const indexable = versionId !== 'latest';
+---
+<DocumentationLayout
+  title={document.title}
+  current={document.route}
+  headings={document.headings}
+  groups={groups}
+  versionId={versionId}
+  versionLabel={versionLabel}
+  versionInfo={versionInfo}
+>
+  <div class="docs-provenance">
+    <span>{versionLabel} · <code>{commitSha.slice(0, 12)}</code></span>
+    <a href={source}>View source <ExternalLink size={14} aria-hidden="true" /></a>
+  </div>
+  {document.unresolvedCount > 0 && <p class="docs-note">
+    {document.unresolvedCount} reference(s) could not be resolved in this snapshot.
+  </p>}
+  <article class="docs-article" data-pagefind-body={indexable ? '' : undefined}>
+    {indexable && (
+      <>
+        <span hidden data-pagefind-filter={`version:${versionId}`}></span>
+        <span hidden data-pagefind-filter="kind:docs"></span>
+        <span hidden data-pagefind-meta={`title:${document.title}`}></span>
+      </>
+    )}
+    {document.showTitle && <h1>{document.title}</h1>}
+    <Fragment set:html={document.html} />
+  </article>
+</DocumentationLayout>

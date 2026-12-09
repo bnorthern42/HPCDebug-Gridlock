@@ -1,0 +1,43 @@
+---
+import {
+  loadApiManifest,
+  loadApiPageHtml,
+} from '../../../../content/api.js';
+import ApiLayout from '../../../../layouts/ApiLayout.astro';
+
+export function getStaticPaths() {
+  const manifest = loadApiManifest('nightly');
+  if (!manifest || manifest.status !== 'generated') {
+    return [];
+  }
+  return manifest.routes
+      .filter((entry) => entry.route !== '')
+      .map((entry) => ({
+        params: {symbol: entry.route},
+        props: {
+          entry,
+          namespaces: manifest.namespaces,
+          commitSha: manifest.commitSha,
+        },
+      }));
+}
+
+const {entry, namespaces, commitSha} = Astro.props;
+const html = loadApiPageHtml('nightly', entry.file);
+---
+<ApiLayout
+  title={entry.title}
+  symbolRoute={entry.route}
+  versionId="nightly"
+  versionLabel="Nightly (dev)"
+  namespaces={namespaces}
+  commitSha={commitSha}
+>
+  <article class="docs-article api-article" data-pagefind-body>
+    <span hidden data-pagefind-filter="version:nightly"></span>
+    <span hidden data-pagefind-filter="kind:api"></span>
+    <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
+    <h1><code>{entry.title}</code></h1>
+    <Fragment set:html={html} />
+  </article>
+</ApiLayout>

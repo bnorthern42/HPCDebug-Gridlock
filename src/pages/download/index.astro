@@ -1,0 +1,95 @@
+---
+import {ArrowUpRight, BookOpen, Terminal} from 'lucide-react';
+
+import ReleaseDownloader from '../../components/ReleaseDownloader.jsx';
+import {versionIndex} from '../../content/documentation.js';
+import {releasesUrl} from '../../content/gridlock.js';
+import {loadReleasesCache} from '../../content/releases.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+const cache = loadReleasesCache();
+const latestTag = versionIndex.latest;
+const latestRelease = latestTag ?
+  cache.releases.find((r) => r.tagName === latestTag) : null;
+const prereleases = cache.releases.filter((r) => r.prerelease);
+const availableDocVersions = versionIndex.versions
+    .filter((v) => v.available)
+    .map((v) => v.id);
+const installHref = latestTag ?
+  '/docs/latest/installation-and-building/' :
+  '/docs/nightly/installation-and-building/';
+---
+<SiteLayout
+  title="Download GridLock — HPCDebug"
+  description="Download verified GridLock releases, AppImages, Debian packages, and source archives from GitHub."
+>
+  <section class="shell section" aria-labelledby="download-heading">
+    <p class="eyebrow"><span></span> DOWNLOADS</p>
+    <h1 id="download-heading">Download GridLock</h1>
+    <p class="intro">
+      All release binaries and checksums are hosted on GitHub Releases and
+      matched against verified repository tags.
+    </p>
+
+    <div class="actions">
+      {latestRelease ? (
+        <a class="button primary" href={latestRelease.htmlUrl}>
+          Latest stable: {latestRelease.tagName} <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      ) : (
+        <a class="button primary" href={releasesUrl}>
+          View GitHub Releases <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      )}
+      <a class="button" href={installHref}>
+        <BookOpen size={16} aria-hidden="true" /> Installation guide
+      </a>
+    </div>
+
+    <ReleaseDownloader
+      client:load
+      releases={cache.releases}
+      latestStableTag={latestTag}
+      availableDocVersions={availableDocVersions}
+    />
+
+    <section style="margin-top: 40px;" aria-labelledby="prerelease-heading">
+      <h2 id="prerelease-heading">Prerelease downloads</h2>
+      {prereleases.length > 0 ? (
+        <ul>
+          {prereleases.map((rel) => (
+            <li>
+              <a href={rel.htmlUrl}>{rel.tagName}</a> — {rel.assets.length} asset(s)
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="intro" style="margin-top: 8px;">
+          No prerelease builds are currently published on GitHub Releases.
+          Development documentation is available in{' '}
+          <a href="/docs/nightly/" style="color: var(--accent); text-decoration: underline;">
+            Nightly docs
+          </a>.
+        </p>
+      )}
+    </section>
+
+    <section style="margin-top: 36px;" aria-labelledby="install-heading">
+      <h2 id="install-heading">Installation &amp; building from source</h2>
+      <p class="intro" style="margin-top: 8px;">
+        Verify downloaded AppImage or Debian packages using the accompanying{' '}
+        <code>.sha256</code> checksum files, or follow the{' '}
+        <a href={installHref} style="color: var(--accent); text-decoration: underline;">
+          Installation and Building guide
+        </a>{' '}
+        for Meson/Ninja and CMake source builds.
+      </p>
+      <p style="margin-top: 12px; color: var(--muted); font-size: .88rem;">
+        <Terminal size={14} style="vertical-align: middle;" aria-hidden="true" />{' '}
+        Synced from <code>{cache.repository}</code>
+        {cache.syncedAt ? ` at ${cache.syncedAt}` : ''}.
+      </p>
+    </section>
+  </section>
+</SiteLayout>

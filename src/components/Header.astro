@@ -1,11 +1,23 @@
 ---
 import {ArrowUpRight, Download} from 'lucide-react';
 
+import {versionIndex} from '../content/documentation.js';
 import {releasesUrl, repositoryUrl} from '../content/gridlock.js';
 import Brand from './Brand.astro';
+import SearchDialog from './SearchDialog.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
 const onDocs = Astro.url.pathname.startsWith('/docs');
+const match = Astro.url.pathname.match(/^\/docs\/([^/]+)\//);
+const pathVersion = match ? decodeURIComponent(match[1]) : 'all';
+const defaultVersion = pathVersion === 'assets' || pathVersion === 'latest' ?
+  'all' : pathVersion;
+const searchVersions = [
+  {id: 'nightly', label: 'Nightly (dev)'},
+  ...versionIndex.versions
+      .filter((v) => v.available)
+      .map((v) => ({id: v.id, label: v.tag})),
+];
 ---
 <header class="site-header">
   <div class="shell header-row">
@@ -16,6 +28,11 @@ const onDocs = Astro.url.pathname.startsWith('/docs');
       <a href={repositoryUrl}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
     </nav>
     <div class="header-actions">
+      <SearchDialog
+        client:load
+        versions={searchVersions}
+        defaultVersion={defaultVersion}
+      />
       <ThemeToggle client:load />
       <a class="button compact" href={releasesUrl}>
         <Download size={16} aria-hidden="true" /> Download

@@ -1,0 +1,42 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--small-radius);
+  background: var(--accent-surface);
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.text {
+  flex: 1;
+  margin: 0;
+}
+
+.dismiss {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  color: var(--ink);
+  background: var(--surface);
+}

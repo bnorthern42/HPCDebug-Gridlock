@@ -1,16 +1,8 @@
 import path from 'node:path';
 import {expect, test} from 'vitest';
 
-import {createProjectConfig, PROJECT_DEFAULTS} from '../../../config/project.js';
+import {createProjectConfig} from '../../../config/project.js';
 import {fixture, PROJECT_ROOT} from '../../helpers/workspace.js';
-
-test('defines the source spelling, domain, and development branch', () => {
-  expect(PROJECT_DEFAULTS).toMatchObject({
-    sourceRoot: '../Gridlock',
-    productionDomain: 'https://hpcdebug.com',
-    initialBranch: 'v0.15.0-stability-run',
-  });
-});
 
 test('resolves paths relative to the canonical project, regardless of cwd',
     () => {

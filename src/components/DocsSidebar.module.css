@@ -1,0 +1,114 @@
+.container {
+  font-size: .87rem;
+  line-height: 1.4;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.indexLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.indexLink:hover,
+.indexLink[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.group {
+  border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  padding-top: 4px;
+}
+
+.groupToggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: 650 .86rem/1.3 inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupToggle:hover {
+  background: var(--muted-surface);
+  color: var(--accent);
+}
+
+.list {
+  list-style: none;
+  margin: 2px 0 8px;
+  padding: 0;
+}
+
+.link {
+  display: block;
+  padding: 5px 9px 5px 14px;
+  border-radius: 5px;
+  color: var(--muted);
+  border-left: 2px solid transparent;
+}
+
+.link:hover {
+  color: var(--accent);
+  background: var(--accent-surface);
+}
+
+.link[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-surface);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.mobileBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mobileTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 650 .9rem/1.3 inherit;
+  cursor: pointer;
+}
+
+.mobileTrigger:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mobileDrawer {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+}

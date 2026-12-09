@@ -1,16 +1,40 @@
 ---
-import {documentation, documentGroups} from '../../../content/documentation.js';
+import {ExternalLink} from 'lucide-react';
+
+import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
+import {
+  documentation,
+  documentGroups,
+  versionIndex,
+} from '../../../content/documentation.js';
+import {repositoryUrl} from '../../../content/gridlock.js';
 import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
+
+const {commitSha} = documentation;
+const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
 ---
-<DocumentationLayout title="Nightly documentation">
+<DocumentationLayout
+  title="Nightly documentation"
+  groups={documentGroups}
+  versionId="nightly"
+  versionLabel="Nightly (dev)"
+  versionInfo={versionIndex.nightly}
+>
+  <UnavailableNotice client:load versionLabel="Nightly (dev)" />
+  <div class="docs-provenance">
+    <span>Development snapshot · <code>{commitSha.slice(0, 12)}</code></span>
+    <a href={treeUrl}>View source tree <ExternalLink size={14} aria-hidden="true" /></a>
+  </div>
   <article class="docs-article docs-directory">
     <h1>Nightly documentation</h1>
-    <p>Browse GridLock’s development documentation from commit <code>{documentation.commitSha.slice(0, 12)}</code>.</p>
+    <p>Browse GridLock’s development documentation from commit <code>{commitSha.slice(0, 12)}</code>.</p>
     {documentGroups.map(({title, documents}) => (
       <section>
         <h2>{title}</h2>
         <ul>
-          {documents.map(({href, title}) => (<li><a href={href}>{title}</a></li>))}
+          {documents.map(({href, title: docTitle}) => (
+            <li><a href={href}>{docTitle}</a></li>
+          ))}
         </ul>
       </section>
     ))}

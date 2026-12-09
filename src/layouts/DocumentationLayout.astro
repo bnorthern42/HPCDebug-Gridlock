@@ -1,45 +1,125 @@
 ---
-import DocsNavigation from '../components/DocsNavigation.astro';
+import {ArrowLeft, ArrowRight} from 'lucide-react';
+
+import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import DocsMobileNav from '../components/DocsMobileNav.jsx';
+import DocsSidebar from '../components/DocsSidebar.jsx';
+import TableOfContents from '../components/TableOfContents.jsx';
+import VersionNotice from '../components/VersionNotice.astro';
+import {
+  buildVersionOptions,
+  documentGroups,
+  findAdjacentDocuments,
+  findDocumentGroup,
+} from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
 
-const {title, current, headings = []} = Astro.props;
+const {
+  title,
+  current,
+  headings = [],
+  groups = documentGroups,
+  versionId = 'nightly',
+  versionLabel = 'Nightly (dev)',
+  versionInfo = {},
+  prev: explicitPrev,
+  next: explicitNext,
+} = Astro.props;
+
 const outline = headings.filter(({level}) => level >= 2 && level <= 4);
+const versions = buildVersionOptions(current ?? null);
+const groupTitle = findDocumentGroup(groups, current);
+const adjacent = findAdjacentDocuments(groups, current);
+const prev = explicitPrev !== undefined ? explicitPrev : adjacent.prev;
+const next = explicitNext !== undefined ? explicitNext : adjacent.next;
+const versionHref = `/docs/${encodeURIComponent(versionId)}/`;
 ---
 <SiteLayout title={`${title} — GridLock Docs`}
-  description={`${title}, from the pinned GridLock nightly documentation.`}>
+  description={`${title}, from the pinned GridLock ${versionLabel} documentation.`}>
   <div class="shell docs-layout">
-    <aside class="docs-sidebar">
-      <DocsNavigation current={current} />
+    <aside class="docs-sidebar" aria-label="Documentation sidebar">
+      <DocsSidebar
+        client:load
+        groups={groups}
+        current={current}
+        versionId={versionId}
+        versionLabel={versionLabel}
+        versions={versions}
+      />
     </aside>
     <div class="docs-content">
-      <details class="docs-mobile">
-        <summary>Documentation navigation</summary>
-        <DocsNavigation current={current} />
-      </details>
+      <div class="docs-mobile-nav">
+        <DocsMobileNav
+          client:load
+          groups={groups}
+          current={current}
+          versionId={versionId}
+          versionLabel={versionLabel}
+          versions={versions}
+        />
+      </div>
       <nav class="docs-breadcrumb" aria-label="Breadcrumb">
-        <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
-        {current ? <a href="/docs/nightly/">Nightly</a> : <span>Nightly</span>}
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        {current ? (
+          <a href={versionHref}>{versionLabel}</a>
+        ) : (
+          <span aria-current="page">{versionLabel}</span>
+        )}
+        {groupTitle && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>{groupTitle}</span>
+          </>
+        )}
+        {current && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{title}</span>
+          </>
+        )}
       </nav>
-      {outline.length > 0 && <details class="docs-mobile">
-        <summary>On this page</summary>
-        <ul class="docs-outline">
-          {outline.map(({id, title, level}) => (
-            <li data-level={level}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
-          ))}
-        </ul>
-      </details>}
+      <VersionNotice versionId={versionId} versionInfo={versionInfo} />
+      {outline.length > 0 && (
+        <details class="docs-mobile-toc">
+          <summary>On this page</summary>
+          <ul class="docs-outline">
+            {outline.map(({id, title: headingTitle, level}) => (
+              <li data-level={level}>
+                <a href={`#${encodeURIComponent(id)}`}>{headingTitle}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <slot />
+      {(prev || next) && (
+        <nav class="docs-pager" aria-label="Document pagination">
+          {prev ? (
+            <a class="docs-pager-link docs-pager-prev" href={prev.href}>
+              <span class="docs-pager-label">
+                <ArrowLeft size={14} aria-hidden="true" /> Previous
+              </span>
+              <span class="docs-pager-title">{prev.title}</span>
+            </a>
+          ) : <span />}
+          {next ? (
+            <a class="docs-pager-link docs-pager-next" href={next.href}>
+              <span class="docs-pager-label">
+                Next <ArrowRight size={14} aria-hidden="true" />
+              </span>
+              <span class="docs-pager-title">{next.title}</span>
+            </a>
+          ) : <span />}
+        </nav>
+      )}
+      <CodeCopyEnhancer client:idle />
     </div>
     <aside class="docs-toc">
-      {outline.length > 0 && <nav aria-label="On this page">
-        <p>On this page</p>
-        <ul class="docs-outline">
-          {outline.map(({id, title, level}) => (
-            <li data-level={level}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
-          ))}
-        </ul>
-      </nav>}
+      {outline.length > 0 && (
+        <TableOfContents client:idle headings={outline} />
+      )}
     </aside>
   </div>
 </SiteLayout>

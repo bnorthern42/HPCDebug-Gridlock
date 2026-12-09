@@ -1,0 +1,284 @@
+import * as React from 'react';
+import * as Icons from 'lucide-react';
+
+import styles from './SearchDialog.module.css';
+
+const KIND_FILTERS = [
+  {id: 'all', label: 'All'},
+  {id: 'docs', label: 'Docs'},
+  {id: 'api', label: 'C++ API'},
+];
+
+export default function SearchDialog({
+  versions = [],
+  defaultVersion = 'all',
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [hydrated, setHydrated] = React.useState(false);
+  const [query, setQuery] = React.useState('');
+  const [versionFilter, setVersionFilter] = React.useState(defaultVersion);
+  const [kindFilter, setKindFilter] = React.useState('all');
+  const [results, setResults] = React.useState([]);
+  const [totalCount, setTotalCount] = React.useState(0);
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
+  const pagefindRef = React.useRef(null);
+  const triggerRef = React.useRef(null);
+  const inputRef = React.useRef(null);
+  const listRef = React.useRef(null);
+
+  React.useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  React.useEffect(() => {
+    function onKeyDown(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  React.useEffect(() => {
+    if (open) {
+      window.requestAnimationFrame(() => inputRef.current?.focus());
+    } else if (hydrated) {
+      triggerRef.current?.focus();
+    }
+  }, [open, hydrated]);
+
+  async function ensurePagefind() {
+    if (pagefindRef.current) {
+      return pagefindRef.current;
+    }
+    const pagefindUrl = `${window.location.origin}/pagefind/pagefind.js`;
+    const mod = await import(/* @vite-ignore */ pagefindUrl);
+    await mod.init();
+    pagefindRef.current = mod;
+    return mod;
+  }
+
+  React.useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setResults([]);
+      setTotalCount(0);
+      setError('');
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setError('');
+
+    (async () => {
+      try {
+        const pf = await ensurePagefind();
+        const filters = {};
+        if (versionFilter !== 'all') {
+          filters.version = versionFilter;
+        }
+        if (kindFilter !== 'all') {
+          filters.kind = kindFilter;
+        }
+        const search = await pf.debouncedSearch(trimmed, {filters}, 120);
+        if (!search || cancelled) {
+          return;
+        }
+        const loaded = await Promise.all(
+            search.results.slice(0, 12).map((item) => item.data()));
+        if (cancelled) {
+          return;
+        }
+        setTotalCount(search.results.length);
+        setResults(loaded);
+        setActiveIndex(0);
+        setLoading(false);
+      } catch {
+        if (!cancelled) {
+          setLoading(false);
+          setError('Search index is unavailable in development mode; run pnpm build first.');
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, query, versionFilter, kindFilter]);
+
+  function handleDialogKeyDown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
+    if (event.key === 'ArrowDown' && results.length > 0) {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+    } else if (event.key === 'ArrowUp' && results.length > 0) {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+    } else if (event.key === 'Enter' && results[activeIndex]?.url) {
+      if (document.activeElement === inputRef.current) {
+        event.preventDefault();
+        window.location.assign(results[activeIndex].url);
+      }
+    }
+  }
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles.trigger}
+        data-hydrated={hydrated ? 'true' : undefined}
+        aria-label="Search documentation and API"
+        onClick={() => setOpen(true)}
+      >
+        <Icons.Search size={16} aria-hidden="true" />
+        <span className={styles.triggerText}>Search</span>
+        <kbd className={styles.shortcut}>Ctrl+K</kbd>
+      </button>
+
+      {open && (
+        <div
+          className={styles.backdrop}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setOpen(false);
+            }
+          }}
+        >
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search documentation and C++ API"
+            onKeyDown={handleDialogKeyDown}
+          >
+            <div className={styles.searchBar}>
+              <Icons.Search size={18} className={styles.searchIcon} aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="search"
+                className={styles.input}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search docs, MPI workflows, or C++ symbols..."
+                aria-label="Search query"
+              />
+              <button
+                type="button"
+                className={styles.closeButton}
+                aria-label="Close search"
+                onClick={() => setOpen(false)}
+              >
+                <Icons.X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className={styles.filters}>
+              <div className={styles.kindPills} role="group" aria-label="Content type filter">
+                {KIND_FILTERS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={styles.pill}
+                    aria-pressed={kindFilter === item.id}
+                    onClick={() => setKindFilter(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <select
+                className={styles.versionSelect}
+                value={versionFilter}
+                onChange={(event) => setVersionFilter(event.target.value)}
+                aria-label="Filter by version"
+              >
+                <option value="all">All versions</option>
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id}>{v.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.body}>
+              {error && <p className={styles.status}>{error}</p>}
+              {!error && !query.trim() && (
+                <p className={styles.status}>
+                  Type to search guides, CLI flags, MPI diagnostics, or C++ symbols.
+                </p>
+              )}
+              {!error && query.trim() && loading && (
+                <p className={styles.status}>Searching...</p>
+              )}
+              {!error && query.trim() && !loading && results.length === 0 && (
+                <p className={styles.status}>No matching results found.</p>
+              )}
+              {!error && results.length > 0 && (
+                <>
+                  <p className={styles.count}>
+                    Showing {results.length} of {totalCount} result(s)
+                  </p>
+                  <ul ref={listRef} className={styles.results} role="listbox">
+                    {results.map((result, index) => {
+                      const isActive = index === activeIndex;
+                      const ver = result.filters?.version?.[0] ?? '';
+                      const kind = result.filters?.kind?.[0] ?? '';
+                      return (
+                        <li
+                          key={result.url}
+                          role="option"
+                          aria-selected={isActive}
+                        >
+                          <a
+                            href={result.url}
+                            className={styles.resultLink}
+                            data-active={isActive ? 'true' : undefined}
+                            onMouseEnter={() => setActiveIndex(index)}
+                            onClick={() => setOpen(false)}
+                          >
+                            <div className={styles.resultHeader}>
+                              <strong className={styles.resultTitle}>
+                                {result.meta?.title || result.url}
+                              </strong>
+                              <span className={styles.badges}>
+                                {ver && <span className={styles.badge}>{ver}</span>}
+                                {kind && (
+                                  <span className={styles.badge}>
+                                    {kind === 'api' ? 'C++ API' : 'Docs'}
+                                  </span>
+                                )}
+                              </span>
+                            </div>
+                            <p
+                              className={styles.excerpt}
+                              dangerouslySetInnerHTML={{__html: result.excerpt}}
+                            />
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

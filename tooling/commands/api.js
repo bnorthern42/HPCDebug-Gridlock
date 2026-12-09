@@ -1,0 +1,203 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+import {repositoryUrl} from '../../src/content/gridlock.js';
+import {docsConfig} from '../lib/docs/generated.js';
+import {createPathBoundary} from '../lib/filesystem/path-boundary.js';
+import {
+  buildMrDocsConfig,
+  clearDirectory,
+  detectMrDocs,
+  parseTagFileSummary,
+  runMrDocs,
+} from '../lib/api/mrdocs.js';
+import {prepareMesonBuild} from '../lib/api/meson.js';
+import {processMrDocsOutput} from '../lib/api/process.js';
+import {
+  ensureQtAdvancedStylesheets,
+  exportCommittedSnapshot,
+} from '../lib/api/snapshot.js';
+import {
+  apiIndexPath,
+  apiVersionDir,
+  validateGeneratedApi,
+} from '../lib/api/validate.js';
+import {
+  generateVersionManifest,
+  validateVersionFile,
+} from './discover-versions.js';
+
+function manifestFor(config) {
+  const filename = createPathBoundary(config).resolveOutput(
+      path.join(config.generatedRoot, 'versions.json'));
+  return fs.existsSync(filename) ?
+    validateVersionFile(config) : generateVersionManifest(config).manifest;
+}
+
+function writeApiIndex(config, versionId, entry) {
+  const boundary = createPathBoundary(config);
+  const indexFile = boundary.resolveOutput(apiIndexPath(config));
+  fs.mkdirSync(path.dirname(indexFile), {recursive: true});
+  let existing = {schemaVersion: 1, versions: {}};
+  if (fs.existsSync(indexFile)) {
+    try {
+      existing = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+    } catch {
+      existing = {schemaVersion: 1, versions: {}};
+    }
+  }
+  existing.versions[versionId] = entry;
+  fs.writeFileSync(indexFile, JSON.stringify(existing, null, 2) + '\n', 'utf8');
+}
+
+export function generateApiForVersion(config, versionId = 'nightly') {
+  const manifest = manifestFor(config);
+  const record = versionId === 'nightly' ?
+    manifest.nightly :
+    manifest.versions.find((v) => v.routeId === versionId);
+  if (!record) {
+    throw new Error(`Unknown version: ${versionId}`);
+  }
+
+  const started = performance.now();
+  const boundary = createPathBoundary(config);
+  const manifestFile = boundary.resolveOutput(
+      path.join(apiVersionDir(config, versionId), 'manifest.json'));
+  const processedDir = path.dirname(manifestFile);
+  fs.mkdirSync(processedDir, {recursive: true});
+
+  const mrdocsInfo = detectMrDocs();
+  if (!mrdocsInfo) {
+    const failure = {
+      schemaVersion: 1,
+      versionId,
+      commitSha: record.commitSha,
+      status: 'unavailable',
+      error: 'MrDocs executable was not found on PATH or MRDOCS_BIN.',
+      generatedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(
+        path.join(processedDir, 'manifest.json'),
+        JSON.stringify(failure, null, 2) + '\n',
+        'utf8',
+    );
+    writeApiIndex(config, versionId, failure);
+    return failure;
+  }
+
+  const snapshotDir = exportCommittedSnapshot(config, record.commitSha);
+  const acssInstallDir = ensureQtAdvancedStylesheets(config);
+  const meson = prepareMesonBuild(
+      config, record.commitSha, snapshotDir, acssInstallDir);
+
+  const mrdocsWorkDir = path.join(meson.buildDir, 'mrdocs-run');
+  const mrdocsOutDir = path.join(mrdocsWorkDir, 'out');
+  clearDirectory(mrdocsOutDir);
+
+  const configPath = path.join(mrdocsWorkDir, 'mrdocs.yml');
+  fs.writeFileSync(configPath, buildMrDocsConfig({
+    snapshotDir,
+    compileDbPath: meson.filteredDbPath,
+    outputDir: mrdocsOutDir,
+    repositoryUrl,
+    commitSha: record.commitSha,
+  }), 'utf8');
+
+  const run = runMrDocs(mrdocsInfo.bin, configPath);
+  const logFile = boundary.resolveOutput(
+      path.join(config.reportRoot, `mrdocs-${versionId}.log`));
+  fs.mkdirSync(path.dirname(logFile), {recursive: true});
+  fs.writeFileSync(logFile, run.log, 'utf8');
+
+  if (!run.ok) {
+    const failure = {
+      schemaVersion: 1,
+      versionId,
+      commitSha: record.commitSha,
+      status: 'failed',
+      mrdocsVersion: mrdocsInfo.versionOutput,
+      error: `MrDocs exited with status ${run.status}.`,
+      stats: run.stats,
+      generatedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(
+        path.join(processedDir, 'manifest.json'),
+        JSON.stringify(failure, null, 2) + '\n',
+        'utf8',
+    );
+    writeApiIndex(config, versionId, failure);
+    return failure;
+  }
+
+  const tagSummary = parseTagFileSummary(
+      path.join(mrdocsOutDir, 'reference.tag.xml'));
+  const apiManifest = processMrDocsOutput({
+    mrdocsOutDir,
+    processedDir,
+    versionId,
+    commitSha: record.commitSha,
+    stats: {
+      ...run.stats,
+      compileDbTotal: meson.totalEntries,
+      compileDbFirstParty: meson.firstPartyEntries,
+    },
+    tagSummary,
+    durationMs: Math.round(performance.now() - started),
+  });
+  apiManifest.mrdocsVersion = mrdocsInfo.versionOutput;
+  fs.writeFileSync(
+      path.join(processedDir, 'manifest.json'),
+      JSON.stringify(apiManifest, null, 2) + '\n',
+      'utf8',
+  );
+
+  const summary = {
+    versionId,
+    commitSha: record.commitSha,
+    status: 'generated',
+    mrdocsVersion: mrdocsInfo.versionOutput,
+    durationMs: apiManifest.durationMs,
+    outputBytes: apiManifest.outputBytes,
+    stats: apiManifest.stats,
+    generatedAt: apiManifest.generatedAt,
+  };
+  writeApiIndex(config, versionId, summary);
+  return summary;
+}
+
+function main(args) {
+  const command = args[0];
+  const config = docsConfig();
+  if (command === 'generate') {
+    const versionArg = args.find((a) => a.startsWith('--version='));
+    const versionId = versionArg ? versionArg.slice('--version='.length) : 'nightly';
+    const result = generateApiForVersion(config, versionId);
+    if (result.status !== 'generated') {
+      console.error(`API generation ${result.status} for ${versionId}: ${result.error}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(
+        `Generated ${result.stats.pagesWritten} API pages ` +
+        `(${result.stats.regularSymbols} regular symbols, ` +
+        `${result.stats.namespaces} namespaces, ` +
+        `${result.stats.classes} classes/structs) for ${versionId} ` +
+        `in ${result.durationMs} ms (${result.outputBytes} bytes).`);
+  } else if (command === 'validate') {
+    const {totalPages, totalBytes} = validateGeneratedApi(config);
+    console.log(`Validated ${totalPages} API pages (${totalBytes} bytes).`);
+  } else {
+    throw new Error('Use api.js generate [--version=<id>] or validate.');
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) ===
+    fileURLToPath(import.meta.url)) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}

@@ -45,8 +45,8 @@ export function sourceUrl(revision, sourcePath, directory = false) {
   return `${repositoryUrl}/${directory ? 'tree' : 'blob'}/${revision}/${location}`;
 }
 
-function documentHref(route) {
-  return NIGHTLY + route.split('/').map(encodeURIComponent).join('/') + '/';
+function documentHref(route, basePath) {
+  return basePath + route.split('/').map(encodeURIComponent).join('/') + '/';
 }
 
 function fragmentFor(fragment, document) {
@@ -69,7 +69,9 @@ function fragmentFor(fragment, document) {
 }
 
 /** Builds a deterministic HTML bundle and its content-addressed assets. */
-export function ingestDocumentation(reader, revision) {
+export function ingestDocumentation(reader, revision, options = {}) {
+  const rawBase = options.basePath ?? NIGHTLY;
+  const basePath = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   const tree = reader.listTree(revision);
   const entries = new Map(tree.map((entry) => [entry.path, entry]));
   const documents = new Map();
@@ -125,7 +127,7 @@ export function ingestDocumentation(reader, revision) {
           }
         }));
     documents.set(entry.path, {...parsed, route, sourcePath: entry.path,
-      sourceBlob: entry.objectId, href: documentHref(route)});
+      sourceBlob: entry.objectId, href: documentHref(route, basePath)});
   }
 
   function rewrite(target, document, kind) {

@@ -1,0 +1,110 @@
+---
+import {BookOpen, Code2} from 'lucide-react';
+
+import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import VersionSelector from '../components/VersionSelector.jsx';
+import {versionIndex} from '../content/documentation.js';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/docs.css';
+
+const {
+  title,
+  symbolRoute = '',
+  versionId = 'nightly',
+  versionLabel = 'Nightly (dev)',
+  namespaces = [],
+  commitSha = null,
+} = Astro.props;
+
+const apiVersions = [
+  {
+    id: 'nightly',
+    label: 'Nightly (dev)',
+    available: true,
+    hasDocument: true,
+    href: '/docs/nightly/api/',
+  },
+  ...(versionIndex.latest ? [{
+    id: 'latest',
+    label: `Latest (${versionIndex.latest})`,
+    available: true,
+    hasDocument: true,
+    href: '/docs/latest/api/',
+  }] : []),
+  ...versionIndex.versions.map((v) => ({
+    id: v.id,
+    label: v.tag,
+    available: true,
+    hasDocument: true,
+    href: `/docs/${encodeURIComponent(v.id)}/api/`,
+  })),
+];
+
+const docsHref = `/docs/${encodeURIComponent(versionId)}/`;
+const apiIndexHref = `/docs/${encodeURIComponent(versionId)}/api/`;
+---
+<SiteLayout title={`${title} — GridLock C++ API`}
+  description={`${title}, from GridLock ${versionLabel} C++ API reference.`}>
+  <div class="shell docs-layout api-layout">
+    <aside class="docs-sidebar" aria-label="API navigation">
+      <VersionSelector client:load currentVersion={versionId} versions={apiVersions} />
+      <nav class="api-nav" aria-label="API sections">
+        <a class="api-nav-link" href={docsHref}>
+          <BookOpen size={15} aria-hidden="true" />
+          <span>{versionLabel} docs</span>
+        </a>
+        <a
+          class="api-nav-link"
+          href={apiIndexHref}
+          aria-current={!symbolRoute ? 'page' : undefined}
+        >
+          <Code2 size={15} aria-hidden="true" />
+          <span>API Overview</span>
+        </a>
+        {namespaces.length > 0 && (
+          <details class="api-namespaces" open>
+            <summary>Namespaces ({namespaces.length})</summary>
+            <ul class="api-ns-list">
+              {namespaces.map((ns) => (
+                <li>
+                  <a
+                    href={ns.href}
+                    aria-current={symbolRoute === ns.route ? 'page' : undefined}
+                  >
+                    <code>{ns.name}</code>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </nav>
+    </aside>
+    <div class="docs-content">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <a href={docsHref}>{versionLabel}</a>
+        <span aria-hidden="true">/</span>
+        {symbolRoute ? (
+          <a href={apiIndexHref}>API Reference</a>
+        ) : (
+          <span aria-current="page">API Reference</span>
+        )}
+        {symbolRoute && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page"><code>{title}</code></span>
+          </>
+        )}
+      </nav>
+      {commitSha && (
+        <div class="docs-provenance">
+          <span>MrDocs C++ Reference · {versionLabel} · <code>{commitSha.slice(0, 12)}</code></span>
+        </div>
+      )}
+      <slot />
+      <CodeCopyEnhancer client:idle />
+    </div>
+  </div>
+</SiteLayout>

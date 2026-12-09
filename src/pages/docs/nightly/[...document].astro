@@ -1,7 +1,11 @@
 ---
 import {ExternalLink} from 'lucide-react';
 
-import {documentation} from '../../../content/documentation.js';
+import {
+  documentation,
+  documentGroups,
+  versionIndex,
+} from '../../../content/documentation.js';
 import {repositoryUrl} from '../../../content/gridlock.js';
 import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
 
@@ -16,7 +20,15 @@ const {commitSha} = documentation;
 const sourcePath = document.sourcePath.split('/').map(encodeURIComponent).join('/');
 const source = `${repositoryUrl}/blob/${commitSha}/${sourcePath}`;
 ---
-<DocumentationLayout title={document.title} current={document.route} headings={document.headings}>
+<DocumentationLayout
+  title={document.title}
+  current={document.route}
+  headings={document.headings}
+  groups={documentGroups}
+  versionId="nightly"
+  versionLabel="Nightly (dev)"
+  versionInfo={versionIndex.nightly}
+>
   <div class="docs-provenance">
     <span>Development snapshot · <code>{commitSha.slice(0, 12)}</code></span>
     <a href={source}>View source <ExternalLink size={14} aria-hidden="true" /></a>
@@ -24,7 +36,10 @@ const source = `${repositoryUrl}/blob/${commitSha}/${sourcePath}`;
   {document.unresolvedCount > 0 && <p class="docs-note">
     {document.unresolvedCount} reference(s) could not be resolved in this snapshot.
   </p>}
-  <article class="docs-article">
+  <article class="docs-article" data-pagefind-body>
+    <span hidden data-pagefind-filter="version:nightly"></span>
+    <span hidden data-pagefind-filter="kind:docs"></span>
+    <span hidden data-pagefind-meta={`title:${document.title}`}></span>
     {document.showTitle && <h1>{document.title}</h1>}
     <Fragment set:html={document.html} />
   </article>

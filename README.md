@@ -28,6 +28,9 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
 | `pnpm docs:generate` | Generate sanitized nightly article HTML and content-addressed images |
 | `pnpm docs:validate` | Validate the generated routes and asset digests against the pinned manifest |
+| `pnpm api:generate` | Export an isolated snapshot, configure Meson, and run MrDocs API extraction |
+| `pnpm api:validate` | Validate generated API manifests and HTML route files |
+| `pnpm test:e2e` | Run Playwright browser tests against the built site |
 
 The GitHub Pages workflow builds and publishes the static artifact from `master` or a manual dispatch. Configure the repository’s Pages source to GitHub Actions and set the custom domain to `hpcdebug.com` with the corresponding DNS records.
 
@@ -98,5 +101,13 @@ The Git reader preserves supported spaces, line breaks and Unicode in tree names
 `/docs/` is the documentation entry point. `/docs/nightly/` lists every regular Markdown document under the committed `docs/` tree and at the repository root. Nightly pages link to their exact upstream revision and file. On a fresh checkout, the importer creates the version manifest if needed. Run `pnpm versions:discover` before regenerating to intentionally update the nightly pin. CI can set `GRIDLOCK_SOURCE_ROOT` to a standalone read-only build input checkout.
 
 The importer parses GitHub Flavored Markdown, sanitizes embedded HTML, preserves GitHub-style heading anchors, rewrites committed relative links, and copies referenced raster images by SHA-256. Non-image source references point to the same commit on GitHub. Mermaid fences remain readable diagram source. Upstream MDX and JavaScript are never executed.
+
+## C++ API reference (MrDocs)
+
+`pnpm api:generate` exports a committed snapshot into `.work/generated/api-work/snapshots/`, configures an isolated Meson build with Clang, and invokes MrDocs (`0.8.0` or compatible, overridable via `MRDOCS_BIN`) to emit embeddable HTML under `.work/generated/api/<version>/`. External C++ build dependencies required for full compilation database generation include:
+
+- **Toolchain**: `mrdocs`, `meson` (>= 1.3.0), `ninja`, `clang` / `clang++`, `cmake`, `pkg-config`
+- **Core & UI**: `Qt6` (`Core`, `Widgets`, `Gui`, `Network`, `Concurrent`, `Svg`, `Sql`, `Test`), `tomlplusplus`, `QtAdvancedStylesheets` (built into `.work/generated/api-work/deps/` from the upstream submodule when absent on the host)
+- **Optional / HPC**: `qtermwidget6`, `libdw` (elfutils), `luajit` / `lua`, Open MPI (`ompi`), and optionally `capstone` (disabled in API extraction via `-Dcapstone=disabled` when absent) and `tree-sitter`
 
 The HTML bundle lives at `.work/generated/documentation.json`, image bytes under `.work/assets/documentation/`, and any blocked or unresolved references in `.work/reports/documentation.json`. Unresolved local references are reported by source path and target. Astro emits the active bundle’s images as static files, so stale local cache entries are not published.

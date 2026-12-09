@@ -1,8 +1,8 @@
 import {readAssetBytes} from '../../../../tooling/lib/docs/assets.js';
-import {documentation} from '../../../content/documentation.js';
+import {versionIndex} from '../../../content/documentation.js';
 
 export function getStaticPaths() {
-  return documentation.assets.map((asset) => ({
+  return versionIndex.assets.map((asset) => ({
     params: {asset: asset.name}, props: {asset},
   }));
 }

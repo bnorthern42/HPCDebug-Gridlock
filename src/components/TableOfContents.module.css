@@ -1,0 +1,51 @@
+.toc {
+  font-size: .83rem;
+  line-height: 1.4;
+}
+
+.heading {
+  margin-bottom: 10px;
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--border);
+}
+
+.item {
+  margin: 0;
+}
+
+.link {
+  display: block;
+  padding: 4px 0 4px 12px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  transition: color .15s ease, border-color .15s ease;
+}
+
+.item[data-level='3'] .link {
+  padding-left: 22px;
+}
+
+.item[data-level='4'] .link {
+  padding-left: 32px;
+}
+
+.link:hover {
+  color: var(--accent);
+}
+
+.link[aria-current='location'] {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
