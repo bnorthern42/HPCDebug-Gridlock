@@ -8,6 +8,11 @@ const CLOSE_DELAY_MS = 200;
 
 const DOCS_DROPDOWN_ITEMS = [
   {
+    title: 'Documentation Overview',
+    description: 'Browse User Guide, Developer Guide, and C++ Source Reference.',
+    href: '/docs/',
+  },
+  {
     title: 'User Documentation',
     description: 'Installation, quickstart, MPI/OpenMP debugging, and profiling.',
     href: '/docs/user/',
@@ -31,11 +36,6 @@ const DOCS_DROPDOWN_ITEMS = [
     title: 'MPI Diagnostics & Deadlocks',
     description: 'Inspect Server Rack, message queues, and rank divergence.',
     href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
-  },
-  {
-    title: 'Changelog & Releases',
-    description: 'Release history and upstream commit provenance.',
-    href: '/changelog/',
   },
 ];
 
@@ -199,33 +199,24 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
           }}
           onBlur={handleDropdownBlur}
         >
-          <div className={styles.splitLink}>
-            <a
-              className={styles.navLink}
-              href="/docs/"
-              aria-current={onDocs ? 'page' : undefined}
-              onKeyDown={handleTriggerKeyDown}
-            >
-              Docs
-            </a>
-            <button
-              ref={docsTriggerRef}
-              type="button"
-              className={styles.chevronButton}
-              aria-label="Toggle documentation menu"
-              aria-expanded={docsOpen}
-              aria-haspopup="true"
-              aria-controls="header-docs-menu"
-              onClick={() => toggleMenu('docs')}
-              onKeyDown={handleTriggerKeyDown}
-            >
-              <Icons.ChevronDown
-                size={13}
-                aria-hidden="true"
-                className={docsOpen ? styles.chevronRotated : styles.chevron}
-              />
-            </button>
-          </div>
+          <button
+            ref={docsTriggerRef}
+            type="button"
+            className={styles.dropdownTrigger}
+            aria-expanded={docsOpen}
+            aria-haspopup="true"
+            aria-controls="header-docs-menu"
+            data-active={onDocs ? 'true' : undefined}
+            onClick={() => toggleMenu('docs')}
+            onKeyDown={handleTriggerKeyDown}
+          >
+            <span>Docs</span>
+            <Icons.ChevronDown
+              size={13}
+              aria-hidden="true"
+              className={docsOpen ? styles.chevronRotated : styles.chevron}
+            />
+          </button>
           <AnimatePresence>
             {docsOpen && (
               <motion.div

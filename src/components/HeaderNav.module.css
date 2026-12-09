@@ -30,35 +30,42 @@
   position: relative;
 }
 
-.splitLink {
+.dropdownTrigger {
   display: inline-flex;
   align-items: center;
-}
-
-.chevronButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 28px;
-  margin-left: -4px;
+  gap: 5px;
+  padding: 6px 10px;
   border: 0;
   border-radius: var(--small-radius);
   background: transparent;
-  color: var(--subtle);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: inherit;
+  color: var(--muted);
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.chevronButton:hover {
+.dropdownTrigger:hover,
+.dropdownTrigger[aria-expanded='true'],
+.dropdownTrigger[data-active='true'] {
   color: var(--ink);
   background: var(--surface-elevated);
 }
 
 .chevron {
+  pointer-events: none;
+  flex-shrink: 0;
+  color: currentColor;
+  opacity: 0.72;
   transition: transform 160ms var(--ease-out);
 }
 
 .chevronRotated {
+  pointer-events: none;
+  flex-shrink: 0;
+  color: currentColor;
   transform: rotate(180deg);
   transition: transform 160ms var(--ease-out);
 }

@@ -1,28 +1,54 @@
 import {expect, test} from '@playwright/test';
 
 test.describe('Global navigation dropdown interactions', () => {
-  test('stays open across trigger-to-submenu bridge, diagonal movement, and item click', async ({page}) => {
+  test('uses a single unified trigger for Docs text and chevron across hover and clicks', async ({page}) => {
     await page.setViewportSize({width: 1440, height: 900});
     await page.goto('/');
 
-    const docsLink = page.locator('nav[aria-label="Main navigation"] a[href="/docs/"]');
+    const trigger = page.locator(
+        'nav[aria-label="Main navigation"] button[aria-controls="header-docs-menu"]');
     const menu = page.locator('#header-docs-menu');
 
-    const triggerBox = await docsLink.boundingBox();
+    // Verify DOM structure: exactly one interactive trigger inside the dropdown wrapper.
+    await expect(trigger).toHaveCount(1);
+    const interactiveTriggerCount = await trigger.evaluate((btn) => {
+      const wrap = btn.parentElement;
+      return wrap.querySelectorAll(':scope > button, :scope > a').length;
+    });
+    expect(interactiveTriggerCount).toBe(1);
+
+    const triggerBox = await trigger.boundingBox();
     expect(triggerBox).not.toBeNull();
 
-    await page.mouse.move(
-        triggerBox.x + triggerBox.width / 2,
-        triggerBox.y + triggerBox.height / 2,
-    );
+    const labelX = triggerBox.x + triggerBox.width * 0.3;
+    const chevronX = triggerBox.x + triggerBox.width * 0.85;
+    const midY = triggerBox.y + triggerBox.height / 2;
+
+    // Clicking the Docs text area opens the dropdown.
+    await page.mouse.click(labelX, midY);
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Dismiss via outside click.
+    await page.mouse.click(10, 400);
+    await expect(menu).toBeHidden();
+
+    // Clicking the chevron area opens the exact same dropdown.
+    await page.mouse.click(chevronX, midY);
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Moving back and forth between label and chevron never closes it.
+    await page.mouse.move(labelX, midY, {steps: 5});
+    await page.waitForTimeout(40);
+    await expect(menu).toBeVisible();
+    await page.mouse.move(chevronX, midY, {steps: 5});
+    await page.waitForTimeout(40);
     await expect(menu).toBeVisible();
 
-    // Move slowly across the vertical boundary (formerly an 8px dead gap).
+    // Move slowly across the vertical bridge into the submenu.
     for (let dy = 2; dy <= 16; dy += 2) {
-      await page.mouse.move(
-          triggerBox.x + triggerBox.width / 2,
-          triggerBox.y + triggerBox.height + dy,
-      );
+      await page.mouse.move(chevronX, triggerBox.y + triggerBox.height + dy);
       await page.waitForTimeout(25);
       await expect(menu).toBeVisible();
     }
@@ -49,29 +75,28 @@ test.describe('Global navigation dropdown interactions', () => {
     await page.waitForTimeout(180);
     await expect(menu).toBeVisible();
 
-    // Click a submenu link and verify navigation succeeds.
-    await menu.getByRole('link', {name: /Developer Documentation/}).click();
-    await expect(page).toHaveURL(/\/docs\/developer\/$/);
+    // Click Documentation Overview and verify navigation succeeds.
+    await menu.getByRole('link', {name: /Documentation Overview/}).click();
+    await expect(page).toHaveURL(/\/docs\/$/);
   });
 
-  test('supports click toggle, keyboard navigation, Escape, outside click, and mobile menu', async ({page}) => {
+  test('treats trigger as one tab stop and supports keyboard, Escape, and mobile menu', async ({page}) => {
     await page.setViewportSize({width: 1440, height: 900});
     await page.goto('/');
 
-    const toggle = page.getByRole('button', {name: 'Toggle documentation menu'});
+    const trigger = page.locator(
+        'nav[aria-label="Main navigation"] button[aria-controls="header-docs-menu"]');
+    const downloadsLink = page.locator(
+        'nav[aria-label="Main navigation"] a[href="/download/"]');
     const menu = page.locator('#header-docs-menu');
 
-    // Click to toggle open and closed.
-    await toggle.click();
-    await expect(menu).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    // Outside click closes menu.
-    await page.mouse.click(10, 400);
-    await expect(menu).toBeHidden();
+    // Single tab stop: pressing Tab once from Docs moves directly to Downloads.
+    await trigger.focus();
+    await page.keyboard.press('Tab');
+    await expect(downloadsLink).toBeFocused();
 
     // Keyboard ArrowDown opens menu and focuses first submenu link; Escape closes.
-    await toggle.focus();
+    await trigger.focus();
     await page.keyboard.press('ArrowDown');
     await expect(menu).toBeVisible();
     await expect(menu.locator('a[href]').first()).toBeFocused();
@@ -79,9 +104,9 @@ test.describe('Global navigation dropdown interactions', () => {
     await expect(menu.locator('a[href]').nth(1)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    await expect(toggle).toBeFocused();
+    await expect(trigger).toBeFocused();
 
-    // Mobile touch menu toggle.
+    // Mobile menu toggle.
     await page.setViewportSize({width: 390, height: 844});
     const mobileTrigger = page.getByRole('button', {name: 'Toggle site menu'});
     await expect(mobileTrigger).toBeVisible();
