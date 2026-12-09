@@ -8,10 +8,14 @@ test.describe('Downloads and project pages', () => {
 
     const select = page.getByLabel('Select release');
     await expect(select).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByText('GridLock-0.14.2-x86_64.AppImage', {exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'AppImage', exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'AppImage + Tutorials', exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Debian / Ubuntu', exact: true})).toBeVisible();
+    await expect(page.getByText('GridLock-0.14.2-x86_64.AppImage', {exact: true}).first()).toBeVisible();
+    await expect(page.getByRole('link', {name: /SHA-256 checksum/}).first()).toBeVisible();
 
     await select.selectOption('v0.14.1');
-    await expect(page.getByText('GridLock-0.14.1-x86_64.AppImage', {exact: true})).toBeVisible();
+    await expect(page.getByText('GridLock-0.14.1-x86_64.AppImage', {exact: true}).first()).toBeVisible();
   });
 
   test('renders blog index and post from Astro content collection', async ({page}) => {
