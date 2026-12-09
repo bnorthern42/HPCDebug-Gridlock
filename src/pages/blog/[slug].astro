@@ -3,7 +3,9 @@ import {getCollection, render} from 'astro:content';
 import {ArrowLeft, ArrowUpRight, MessageSquare} from 'lucide-react';
 
 import CodeCopyEnhancer from '../../components/CodeCopyEnhancer.jsx';
+import MermaidEnhancer from '../../components/MermaidDiagram.jsx';
 import StaticRedirect from '../../components/StaticRedirect.astro';
+import YouTubeEnhancer from '../../components/YouTubeEmbed.jsx';
 import {loadDiscussionsSnapshot} from '../../content/github.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/docs.css';
@@ -98,6 +100,8 @@ function formatDate(iso) {
         <article class="docs-article blog-body">
           <Fragment set:html={discussion.bodyHtml} />
         </article>
+        <YouTubeEnhancer client:idle />
+        <MermaidEnhancer client:idle />
 
         <section class="blog-replies" aria-labelledby="replies-heading">
           <h2 id="replies-heading">

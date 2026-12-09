@@ -39,7 +39,7 @@ test.describe('Documentation IA, section switcher, and contextual navigation', (
         /^https:\/\/github\.com\/bnorthern42\/GridLock\/blob\/[0-9a-f]{40}\/docs\/Quickstart-and-Workflows\.md$/,
     );
 
-    const notice = page.getByRole('note');
+    const notice = page.locator('.docs-version-notice');
     await expect(notice).toContainText('latest verified stable documentation');
   });
 

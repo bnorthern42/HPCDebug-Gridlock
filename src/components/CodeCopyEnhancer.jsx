@@ -33,7 +33,8 @@ export default function CodeCopyEnhancer() {
     const cleanups = [];
 
     for (const pre of blocks) {
-      if (pre.querySelector('.docs-copy-button')) {
+      if (pre.querySelector('.docs-copy-button') ||
+          pre.classList.contains('mermaid-source-pre')) {
         continue;
       }
       const button = document.createElement('button');

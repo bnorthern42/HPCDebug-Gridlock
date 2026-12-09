@@ -12,6 +12,8 @@ import CodeCopyEnhancer from '../../components/CodeCopyEnhancer.jsx';
 import {loadIssuesSnapshot} from '../../content/github.js';
 import {repositoryUrl} from '../../content/gridlock.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import MermaidEnhancer from '../../components/MermaidDiagram.jsx';
+import YouTubeEnhancer from '../../components/YouTubeEmbed.jsx';
 import '../../styles/docs.css';
 
 export function getStaticPaths() {
@@ -120,6 +122,8 @@ function formatDate(iso) {
           <p class="issue-empty-body">No description provided.</p>
         )}
       </article>
+      <YouTubeEnhancer client:idle />
+      <MermaidEnhancer client:idle />
 
       <section class="issue-comments" aria-labelledby="comments-heading">
         <h2 id="comments-heading">

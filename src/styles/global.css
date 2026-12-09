@@ -478,6 +478,230 @@ html[data-theme='light'] .button:hover {
   background: var(--surface);
 }
 
+/* GitHub Markdown Alerts */
+.gh-alert {
+  --alert-accent: #5e6ad2;
+  --alert-bg: rgba(94, 106, 210, 0.08);
+  --alert-border: rgba(94, 106, 210, 0.28);
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--alert-border);
+  border-left: 3px solid var(--alert-accent);
+  background: var(--alert-bg);
+}
+
+.gh-alert-note {
+  --alert-accent: #3b82f6;
+  --alert-bg: rgba(59, 130, 246, 0.08);
+  --alert-border: rgba(59, 130, 246, 0.26);
+}
+
+.gh-alert-tip {
+  --alert-accent: #22c55e;
+  --alert-bg: rgba(34, 197, 94, 0.08);
+  --alert-border: rgba(34, 197, 94, 0.26);
+}
+
+.gh-alert-important {
+  --alert-accent: #a855f7;
+  --alert-bg: rgba(168, 85, 247, 0.08);
+  --alert-border: rgba(168, 85, 247, 0.28);
+}
+
+.gh-alert-warning {
+  --alert-accent: #f59e0b;
+  --alert-bg: rgba(245, 158, 11, 0.09);
+  --alert-border: rgba(245, 158, 11, 0.3);
+}
+
+.gh-alert-caution {
+  --alert-accent: #ef4444;
+  --alert-bg: rgba(239, 68, 68, 0.09);
+  --alert-border: rgba(239, 68, 68, 0.3);
+}
+
+.gh-alert-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--alert-accent);
+}
+
+.gh-alert-icon {
+  flex-shrink: 0;
+}
+
+.gh-alert-body > :first-child {
+  margin-top: 0;
+}
+
+.gh-alert-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* YouTube Video Gallery & Standalone Embeds */
+.docs-article .yt-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 18px;
+  max-width: min(1240px, 100%);
+  margin: 22px 0 28px;
+}
+
+@media (min-width: 1800px) {
+  .docs-article .yt-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.docs-article .yt-standalone {
+  max-width: min(760px, 100%);
+  margin: 20px 0 24px;
+}
+
+.yt-card,
+.yt-standalone-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.yt-card:hover,
+.yt-standalone-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.yt-card-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-elevated);
+  overflow: hidden;
+}
+
+.yt-card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.yt-card-play-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 9, 12, 0.45);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.yt-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+  flex: 1;
+}
+
+.yt-card-author {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.yt-card-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.yt-card-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  flex: 1;
+}
+
+.yt-card-fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.yt-card-fallback:hover {
+  color: var(--ink);
+}
+
+/* Mermaid Diagrams */
+.docs-article .mermaid-block {
+  max-width: min(1320px, 100%);
+  margin: 22px 0 26px;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.mermaid-stage {
+  min-height: 80px;
+}
+
+.mermaid-status {
+  display: block;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.mermaid-fallback {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.mermaid-fallback summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--muted);
+  user-select: none;
+}
+
+.mermaid-fallback summary:hover {
+  color: var(--ink);
+}
+
+.mermaid-source-pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  border-radius: var(--small-radius);
+  background: var(--surface-elevated);
+  overflow-x: auto;
+  font-size: 0.78rem;
+}
+
 @media (max-width: 880px) {
   .header-actions .button.compact {
     display: none;

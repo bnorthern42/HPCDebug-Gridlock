@@ -8,6 +8,8 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import {unified} from 'unified';
 
+import {enhanceRichMarkdownTree} from './rich-markdown.js';
+
 const parser = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -46,6 +48,7 @@ export function parseMarkdown(markdown, fallback, transform = () => {}) {
   const raw = parser.runSync(parser.parse(markdown));
   transform(raw);
   const tree = sanitizer.runSync(raw);
+  enhanceRichMarkdownTree(tree);
   const headings = [];
   const anchors = new Set();
   const slugger = new GithubSlugger();

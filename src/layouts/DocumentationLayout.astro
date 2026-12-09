@@ -3,6 +3,8 @@ import {ArrowLeft, ArrowRight} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
+import MermaidEnhancer from '../components/MermaidDiagram.jsx';
+import YouTubeEnhancer from '../components/YouTubeEmbed.jsx';
 import DocsMobileNav from '../components/DocsMobileNav.jsx';
 import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import DocsSidebar from '../components/DocsSidebar.jsx';
@@ -127,6 +129,8 @@ const sectionHref = versionId === 'latest' ?
       )}
       <CodeCopyEnhancer client:idle />
       <DocImageViewer client:load />
+      <YouTubeEnhancer client:idle />
+      <MermaidEnhancer client:idle />
     </div>
     <aside class="docs-toc">
       {outline.length > 0 && (

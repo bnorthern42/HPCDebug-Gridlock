@@ -1,0 +1,139 @@
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface-elevated);
+}
+
+.iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.facade {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #0d0f14;
+  color: #f7f8f8;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms var(--ease-out);
+}
+
+.facade:hover .thumb,
+.facade:focus-visible .thumb {
+  transform: scale(1.03);
+}
+
+.thumbPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 9, 10, 0.72) 0%,
+    rgba(8, 9, 10, 0.18) 55%,
+    rgba(8, 9, 10, 0.12) 100%
+  );
+  transition: background 180ms var(--ease-out);
+}
+
+.facade:hover .scrim {
+  background: linear-gradient(
+    to top,
+    rgba(8, 9, 10, 0.58) 0%,
+    rgba(8, 9, 10, 0.1) 55%,
+    rgba(8, 9, 10, 0.08) 100%
+  );
+}
+
+.playBadge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding-left: 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 16, 20, 0.82);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  transition: transform 180ms var(--ease-out), background 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+
+.facade:hover .playBadge,
+.facade:focus-visible .playBadge {
+  transform: scale(1.08);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.privacyHint {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(8, 9, 10, 0.72);
+  color: rgba(247, 248, 248, 0.84);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.fallbackBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 16px;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface-elevated);
+}
+
+.fallbackLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .playBadge,
+  .scrim {
+    transition: none;
+  }
+}
