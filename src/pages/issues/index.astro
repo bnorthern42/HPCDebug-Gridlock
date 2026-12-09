@@ -1,0 +1,68 @@
+---
+import {ArrowUpRight, PlusCircle} from 'lucide-react';
+
+import IssueTracker from '../../components/IssueTracker.jsx';
+import {loadIssuesSnapshot} from '../../content/github.js';
+import {repositoryUrl} from '../../content/gridlock.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const snapshot = loadIssuesSnapshot();
+const newIssueUrl = `${repositoryUrl}/issues/new/choose`;
+const allIssuesUrl = `${repositoryUrl}/issues`;
+---
+<SiteLayout
+  title="GridLock Issue Tracker — HPCDebug"
+  description="Read-only mirror of public GridLock GitHub issues, bug reports, and feature tracking."
+>
+  <section class="page-section" aria-labelledby="issues-heading">
+    <div class="shell-wide">
+      <div class="issues-header">
+        <div class="page-header" style="margin-bottom: 0;">
+          <p class="section-kicker">Issue Tracker · Read-Only Mirror</p>
+          <h1 id="issues-heading">GridLock Issues</h1>
+          <p>
+            Public bug reports and feature tracking synchronized from{' '}
+            <code>{snapshot.repository}</code>. All participation occurs on
+            GitHub.
+          </p>
+        </div>
+        <div class="issues-actions">
+          <a class="button primary" href={newIssueUrl} rel="noopener noreferrer">
+            <PlusCircle size={15} aria-hidden="true" />
+            Report an Issue
+          </a>
+          <a class="button" href={allIssuesUrl} rel="noopener noreferrer">
+            View on GitHub
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <IssueTracker
+        client:load
+        issues={snapshot.issues}
+        available={snapshot.available}
+        syncedAt={snapshot.syncedAt}
+        repository={snapshot.repository}
+      />
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .issues-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .issues-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+</style>

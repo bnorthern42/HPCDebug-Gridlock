@@ -32,10 +32,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Sync GitHub Releases metadata
+      - name: Sync GitHub Releases, Issues, and Discussions
         env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm releases:sync
+        run: pnpm github:sync
 
       - name: Generate documentation archive
         run: pnpm docs:generate:all

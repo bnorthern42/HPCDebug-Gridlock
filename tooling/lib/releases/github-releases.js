@@ -69,7 +69,9 @@ export function normalizeRelease(raw) {
 export async function fetchGitHubReleases({
   repository = DEFAULT_REPOSITORY,
   fetchImpl = globalThis.fetch,
-  token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '',
+  token = process.env.GRIDLOCK_READ_TOKEN ||
+    process.env.GITHUB_TOKEN ||
+    process.env.GH_TOKEN || '',
 } = {}) {
   const headers = {
     'Accept': 'application/vnd.github+json',

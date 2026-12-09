@@ -1,35 +1,339 @@
 ---
 import {getCollection, render} from 'astro:content';
-import {ArrowLeft} from 'lucide-react';
+import {ArrowLeft, ArrowUpRight, MessageSquare} from 'lucide-react';
 
+import CodeCopyEnhancer from '../../components/CodeCopyEnhancer.jsx';
+import StaticRedirect from '../../components/StaticRedirect.astro';
+import {loadDiscussionsSnapshot} from '../../content/github.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import '../../styles/docs.css';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
-  return posts.map((post) => ({
-    params: {slug: post.id},
-    props: {post},
-  }));
+  const paths = [];
+  const snapshot = loadDiscussionsSnapshot();
+
+  for (const discussion of snapshot.discussions) {
+    paths.push({
+      params: {slug: discussion.slug},
+      props: {
+        kind: 'discussion',
+        discussion,
+        syncedAt: snapshot.syncedAt,
+        repository: snapshot.repository,
+      },
+    });
+    // Stable numeric redirect so links survive discussion title edits.
+    paths.push({
+      params: {slug: String(discussion.number)},
+      props: {
+        kind: 'redirect',
+        to: `/blog/${discussion.slug}/`,
+        title: discussion.title,
+      },
+    });
+  }
+
+  const localPosts = await getCollection('blog');
+  for (const post of localPosts) {
+    paths.push({
+      params: {slug: post.id},
+      props: {kind: 'local', post},
+    });
+  }
+
+  return paths;
 }
 
-const {post} = Astro.props;
-const {Content} = await render(post);
+const {kind, discussion, post, syncedAt, repository, to, title} = Astro.props;
+const renderedLocal = kind === 'local' ? await render(post) : null;
+const LocalContent = renderedLocal?.Content;
+
+function formatDate(iso) {
+  if (!iso) {
+    return '—';
+  }
+  return new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+}
 ---
-<SiteLayout
-  title={`${post.data.title} — HPCDebug Blog`}
-  description={post.data.description}
->
-  <article class="shell section docs-article" style="max-width: 76ch;" aria-labelledby="post-title">
-    <p class="docs-breadcrumb" style="margin-bottom: 14px;">
-      <a href="/blog/"><ArrowLeft size={14} style={{verticalAlign: 'middle'}} aria-hidden="true" /> All updates</a>
-      <span aria-hidden="true">/</span>
-      <span>{post.data.pubDate.toISOString().slice(0, 10)}</span>
-    </p>
-    <h1 id="post-title">{post.data.title}</h1>
-    <p style="color: var(--muted); font-size: .9rem; margin-bottom: 24px;">
-      By {post.data.author}
-    </p>
-    <Content />
-  </article>
-</SiteLayout>
+{kind === 'redirect' ? (
+  <StaticRedirect to={to} title={`Redirecting to ${title}`} />
+) : kind === 'discussion' ? (
+  <SiteLayout
+    title={`${discussion.title} — HPCDebug Blog`}
+    description={discussion.excerpt || discussion.title}
+  >
+    <section class="page-section">
+      <div class="shell blog-article-wrap">
+        <div class="blog-topbar">
+          <a class="blog-back" href="/blog/">
+            <ArrowLeft size={14} aria-hidden="true" />
+            All updates
+          </a>
+          {discussion.url && (
+            <a
+              class="button primary compact"
+              href={discussion.url}
+              rel="noopener noreferrer"
+            >
+              Continue Discussion on GitHub
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+
+        <header class="blog-article-head">
+          <div class="blog-meta-row">
+            <span class="blog-cat-pill">{discussion.category?.name}</span>
+            <span>{formatDate(discussion.createdAt)}</span>
+            <span aria-hidden="true">·</span>
+            <span>Author: <strong>{discussion.author?.login || 'ghost'}</strong></span>
+          </div>
+          <h1>{discussion.title}</h1>
+        </header>
+
+        <article class="docs-article blog-body">
+          <Fragment set:html={discussion.bodyHtml} />
+        </article>
+
+        <section class="blog-replies" aria-labelledby="replies-heading">
+          <h2 id="replies-heading">
+            <MessageSquare size={16} aria-hidden="true" />
+            Discussion Replies ({discussion.commentCount})
+          </h2>
+          {discussion.comments.length > 0 ? (
+            <ol class="reply-list">
+              {discussion.comments.map((comment) => (
+                <li class="reply-card">
+                  <div class="reply-head">
+                    <strong>{comment.author?.login || 'ghost'}</strong>
+                    <span>{formatDate(comment.createdAt)}</span>
+                  </div>
+                  <div class="docs-article reply-body">
+                    <Fragment set:html={comment.bodyHtml} />
+                  </div>
+                  {comment.replies?.length > 0 && (
+                    <ol class="nested-replies">
+                      {comment.replies.map((reply) => (
+                        <li class="nested-reply">
+                          <div class="reply-head">
+                            <strong>{reply.author?.login || 'ghost'}</strong>
+                            <span>{formatDate(reply.createdAt)}</span>
+                          </div>
+                          <div class="docs-article reply-body">
+                            <Fragment set:html={reply.bodyHtml} />
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="empty-replies">
+              No public replies yet. Participate on GitHub Discussions.
+            </p>
+          )}
+        </section>
+
+        <footer class="blog-mirror-footer">
+          <span>
+            Read-only mirror of GitHub Discussion #{discussion.number} in{' '}
+            <code>{repository}</code> · Synced{' '}
+            {syncedAt ? formatDate(syncedAt) : 'unavailable'}
+          </span>
+          {discussion.url && (
+            <a href={discussion.url} rel="noopener noreferrer">
+              Continue Discussion on GitHub
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          )}
+        </footer>
+        <CodeCopyEnhancer client:idle />
+      </div>
+    </section>
+  </SiteLayout>
+) : (
+  <SiteLayout
+    title={`${post.data.title} — HPCDebug Blog`}
+    description={post.data.description}
+  >
+    <section class="page-section">
+      <div class="shell blog-article-wrap">
+        <div class="blog-topbar">
+          <a class="blog-back" href="/blog/">
+            <ArrowLeft size={14} aria-hidden="true" />
+            All updates
+          </a>
+        </div>
+        <header class="blog-article-head">
+          <div class="blog-meta-row">
+            <span class="blog-cat-pill">Portal Update</span>
+            <span>{formatDate(post.data.pubDate.toISOString())}</span>
+            <span aria-hidden="true">·</span>
+            <span>Author: <strong>{post.data.author}</strong></span>
+          </div>
+          <h1>{post.data.title}</h1>
+        </header>
+        <article class="docs-article blog-body">
+          {LocalContent && <LocalContent />}
+        </article>
+      </div>
+    </section>
+  </SiteLayout>
+)}
+
+<style>
+  .blog-article-wrap {
+    max-width: 820px;
+  }
+
+  .blog-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .blog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .blog-back:hover {
+    color: var(--ink);
+  }
+
+  .blog-article-head {
+    margin-bottom: 28px;
+  }
+
+  .blog-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .blog-cat-pill {
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--accent-surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .blog-article-head h1 {
+    margin: 14px 0 0;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .blog-body {
+    margin-top: 0;
+  }
+
+  .blog-replies {
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .blog-replies h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .reply-list,
+  .nested-replies {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .reply-card {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .reply-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 15px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-elevated);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .reply-head strong {
+    color: var(--ink);
+  }
+
+  .reply-body {
+    margin-top: 0;
+    padding: 14px 16px;
+  }
+
+  .nested-replies {
+    padding: 0 16px 14px 28px;
+  }
+
+  .nested-reply {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--muted-surface);
+    overflow: hidden;
+  }
+
+  .empty-replies {
+    color: var(--subtle);
+    font-size: 0.9rem;
+  }
+
+  .blog-mirror-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--subtle);
+  }
+
+  .blog-mirror-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+  }
+</style>

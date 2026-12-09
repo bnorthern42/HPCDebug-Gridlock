@@ -44,6 +44,7 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
 
   const onDocs = currentPath.startsWith('/docs');
   const onDownload = currentPath.startsWith('/download');
+  const onIssues = currentPath.startsWith('/issues');
   const onBlog = currentPath.startsWith('/blog');
   const onRoadmap = currentPath.startsWith('/roadmap');
 
@@ -136,6 +137,13 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
         </a>
         <a
           className={styles.navLink}
+          href="/issues/"
+          aria-current={onIssues ? 'page' : undefined}
+        >
+          Issues
+        </a>
+        <a
+          className={styles.navLink}
           href="/blog/"
           aria-current={onBlog ? 'page' : undefined}
         >
@@ -211,6 +219,13 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
                   onClick={() => setMobileOpen(false)}
                 >
                   Downloads
+                </a>
+                <a
+                  href="/issues/"
+                  aria-current={onIssues ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Issues
                 </a>
                 <a
                   href="/blog/"

@@ -1,0 +1,374 @@
+---
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  CircleDot,
+  MessageSquare,
+  PlusCircle,
+} from 'lucide-react';
+
+import CodeCopyEnhancer from '../../components/CodeCopyEnhancer.jsx';
+import {loadIssuesSnapshot} from '../../content/github.js';
+import {repositoryUrl} from '../../content/gridlock.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+export function getStaticPaths() {
+  const snapshot = loadIssuesSnapshot();
+  return snapshot.issues.map((issue) => ({
+    params: {number: String(issue.number)},
+    props: {issue, syncedAt: snapshot.syncedAt, repository: snapshot.repository},
+  }));
+}
+
+const {issue, syncedAt, repository} = Astro.props;
+
+function formatDate(iso) {
+  if (!iso) {
+    return '—';
+  }
+  return new Date(iso).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+---
+<SiteLayout
+  title={`#${issue.number} ${issue.title} — GridLock Issues`}
+  description={issue.excerpt || `GridLock issue #${issue.number}: ${issue.title}`}
+>
+  <section class="page-section">
+    <div class="shell issue-detail-wrap">
+      <div class="issue-topbar">
+        <a class="issue-back" href="/issues/">
+          <ArrowLeft size={14} aria-hidden="true" />
+          All issues
+        </a>
+        <div class="issue-topbar-actions">
+          <a
+            class="button compact"
+            href={`${repositoryUrl}/issues/new/choose`}
+            rel="noopener noreferrer"
+          >
+            <PlusCircle size={14} aria-hidden="true" />
+            Report an Issue
+          </a>
+          <a
+            class="button primary compact"
+            href={issue.htmlUrl}
+            rel="noopener noreferrer"
+          >
+            View on GitHub
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <header class="issue-header">
+        <div class="issue-status-row">
+          <span
+            class={`issue-pill ${
+              issue.state === 'open' ? 'issue-pill-open' : 'issue-pill-closed'
+            }`}
+          >
+            {issue.state === 'open' ?
+              <CircleDot size={14} aria-hidden="true" /> :
+              <CheckCircle2 size={14} aria-hidden="true" />}
+            {issue.state === 'open' ? 'Open' : 'Closed'}
+          </span>
+          <span class="issue-num">#{issue.number}</span>
+          <span class="issue-meta-text">
+            Opened by <strong>{issue.author?.login || 'ghost'}</strong> on{' '}
+            {formatDate(issue.createdAt)}
+            {issue.closedAt ? ` · Closed ${formatDate(issue.closedAt)}` : ''}
+          </span>
+        </div>
+        <h1>{issue.title}</h1>
+        {(issue.labels.length > 0 || issue.milestone || issue.assignees.length > 0) && (
+          <div class="issue-tags">
+            {issue.labels.map((label) => (
+              <span
+                class="issue-label"
+                style={`border-color: ${label.color}66;`}
+              >
+                <span
+                  class="issue-label-dot"
+                  style={`background-color: ${label.color};`}
+                  aria-hidden="true"
+                />
+                {label.name}
+              </span>
+            ))}
+            {issue.milestone && (
+              <span class="issue-tag-meta">Milestone: {issue.milestone.title}</span>
+            )}
+            {issue.assignees.length > 0 && (
+              <span class="issue-tag-meta">
+                Assigned: {issue.assignees.map((a) => a.login).join(', ')}
+              </span>
+            )}
+          </div>
+        )}
+      </header>
+
+      <article class="issue-body-card docs-article">
+        {issue.bodyHtml ? (
+          <Fragment set:html={issue.bodyHtml} />
+        ) : (
+          <p class="issue-empty-body">No description provided.</p>
+        )}
+      </article>
+
+      <section class="issue-comments" aria-labelledby="comments-heading">
+        <h2 id="comments-heading">
+          <MessageSquare size={16} aria-hidden="true" />
+          Comments ({issue.comments.length})
+        </h2>
+        {issue.comments.length > 0 ? (
+          <ol class="comment-list">
+            {issue.comments.map((comment) => (
+              <li class="comment-card">
+                <div class="comment-head">
+                  <strong>{comment.author?.login || 'ghost'}</strong>
+                  <span>{formatDate(comment.createdAt)}</span>
+                  {comment.htmlUrl && (
+                    <a href={comment.htmlUrl} rel="noopener noreferrer">
+                      Permalink <ArrowUpRight size={12} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+                <div class="docs-article comment-body">
+                  <Fragment set:html={comment.bodyHtml} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="issue-empty-body">No public comments yet.</p>
+        )}
+      </section>
+
+      <footer class="issue-mirror-footer">
+        <span>
+          Read-only mirror of <code>{repository}</code> · Synced{' '}
+          {syncedAt ? formatDate(syncedAt) : 'unavailable'}
+        </span>
+        <a href={issue.htmlUrl} rel="noopener noreferrer">
+          Comment or subscribe on GitHub
+          <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      </footer>
+      <CodeCopyEnhancer client:idle />
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .issue-detail-wrap {
+    max-width: 920px;
+  }
+
+  .issue-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .issue-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .issue-back:hover {
+    color: var(--ink);
+  }
+
+  .issue-topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .issue-header {
+    margin-bottom: 24px;
+  }
+
+  .issue-header h1 {
+    margin: 12px 0 14px;
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .issue-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .issue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .issue-pill-open {
+    background: var(--accent-surface);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .issue-pill-closed {
+    background: rgba(167, 139, 250, 0.14);
+    color: #a78bfa;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+  }
+
+  .issue-num {
+    font-family: var(--mono);
+    color: var(--subtle);
+  }
+
+  .issue-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .issue-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .issue-label-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .issue-tag-meta {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--subtle);
+  }
+
+  .issue-body-card {
+    margin-top: 0;
+    padding: 22px 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .issue-empty-body {
+    color: var(--subtle);
+    font-style: italic;
+  }
+
+  .issue-comments {
+    margin-top: 32px;
+  }
+
+  .issue-comments h2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .comment-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .comment-card {
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .comment-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-elevated);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .comment-head strong {
+    color: var(--ink);
+  }
+
+  .comment-head a {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+  }
+
+  .comment-body {
+    margin-top: 0;
+    padding: 16px;
+  }
+
+  .issue-mirror-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--subtle);
+  }
+
+  .issue-mirror-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+  }
+</style>

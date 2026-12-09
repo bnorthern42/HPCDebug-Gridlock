@@ -1,0 +1,263 @@
+.panel {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-window);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elevated);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tabActive {
+  color: var(--ink);
+}
+
+.countPill {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--muted-surface);
+  color: var(--subtle);
+}
+
+.tabIndicator {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -10px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 9px;
+  color: var(--subtle);
+  pointer-events: none;
+}
+
+.searchInput {
+  min-height: 32px;
+  width: min(260px, 100%);
+  padding: 4px 10px 4px 29px;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.select {
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.rowLink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 13px 16px;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.rowLink:hover {
+  background: var(--surface-elevated);
+}
+
+.stateOpen {
+  color: var(--accent);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.stateClosed {
+  color: #a78bfa;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.issueNum {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--subtle);
+  min-width: 44px;
+}
+
+.issueMain {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.issueTitle {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.labelRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.labelChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--muted-surface);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.labelDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--subtle);
+}
+
+.milestoneTag,
+.commentTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.authorTag {
+  color: var(--muted);
+}
+
+.noResults {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--subtle);
+}
+
+.emptyBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.emptyBox strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.emptyBox p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.emptyBox a {
+  color: var(--accent);
+  text-decoration: underline;
+}

@@ -27,6 +27,15 @@ test.describe('Downloads and project pages', () => {
         .toBeVisible();
   });
 
+  test('renders read-only GitHub issue tracker on /issues/', async ({page}) => {
+    await page.goto('/issues/');
+    await expect(page.getByRole('heading', {name: 'GridLock Issues'})).toBeVisible();
+    await expect(page.getByRole('link', {name: 'Report an Issue'})).toBeVisible();
+    await expect(page.getByRole('tab', {name: /Open/})).toBeVisible();
+    await expect(page.getByRole('tab', {name: /Closed/})).toBeVisible();
+    await expect(page.getByText(/Read-only mirror/)).toBeVisible();
+  });
+
   test('renders imported roadmap, changelog, and contributing pages with provenance', async ({page}) => {
     for (const [route, expectedHeading] of [
       ['/roadmap/', /Roadmap/i],

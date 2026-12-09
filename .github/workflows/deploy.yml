@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -36,10 +38,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Sync GitHub Releases metadata
+      - name: Restore cached generated snapshots and MrDocs output
+        uses: actions/cache@v4
+        with:
+          path: |
+            .work/generated
+            .work/assets
+          key: ${{ runner.os }}-generated-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-generated-
+
+      - name: Sync GitHub Releases, Issues, and Discussions
         env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm releases:sync
+        run: pnpm github:sync
 
       - name: Generate documentation archive
         run: pnpm docs:generate:all

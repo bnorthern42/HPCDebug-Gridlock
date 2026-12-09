@@ -1,35 +1,88 @@
 ---
 import {getCollection} from 'astro:content';
+import {ArrowUpRight} from 'lucide-react';
 
+import BlogExplorer from '../../components/BlogExplorer.jsx';
+import {loadDiscussionsSnapshot} from '../../content/github.js';
+import {repositoryUrl} from '../../content/gridlock.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import '../../styles/docs.css';
 
-const posts = (await getCollection('blog')).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const snapshot = loadDiscussionsSnapshot();
+const localPosts = await getCollection('blog');
+
+const discussionArticles = snapshot.discussions.map((d) => ({
+  slug: d.slug,
+  title: d.title,
+  excerpt: d.excerpt,
+  author: d.author?.login || 'ghost',
+  publishedAt: d.createdAt,
+  category: d.category?.name || 'Announcement',
+  isPinned: d.isPinned,
+  isAnnouncement: d.isAnnouncement,
+  commentCount: d.commentCount,
+  source: 'discussion',
+}));
+
+const legacyArticles = localPosts.map((post) => ({
+  slug: post.id,
+  title: post.data.title,
+  excerpt: post.data.description,
+  author: post.data.author,
+  publishedAt: post.data.pubDate.toISOString(),
+  category: 'Portal Update',
+  isPinned: false,
+  isAnnouncement: false,
+  commentCount: 0,
+  source: 'local',
+}));
+
+const articles = [...discussionArticles, ...legacyArticles].sort((a, b) =>
+  String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
 ---
 <SiteLayout
   title="Blog & Development Updates — HPCDebug"
-  description="Website-authored announcements and development updates for GridLock and HPCDebug.com."
+  description="Announcements, development updates, and technical articles synchronized from GridLock GitHub Discussions."
 >
-  <section class="shell section" aria-labelledby="blog-heading">
-    <p class="eyebrow"><span></span> BLOG &amp; UPDATES</p>
-    <h1 id="blog-heading">Development updates</h1>
-    <p class="intro">
-      Website-authored announcements and portal updates for GridLock.
-      Upstream release history is published on the <a href="/changelog/" style="color: var(--accent); text-decoration: underline;">changelog</a>.
-    </p>
-    <div class="docs-versions-grid" style="margin-top: 28px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
-      {posts.map((post) => (
-        <a class="docs-version-card" href={`/blog/${post.id}/`}>
-          <strong>{post.data.title}</strong>
-          <span>
-            {post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}
-          </span>
-          <span style="margin-top: 6px; color: var(--ink);">
-            {post.data.description}
-          </span>
+  <section class="page-section" aria-labelledby="blog-heading">
+    <div class="shell-wide">
+      <div class="blog-header">
+        <div class="page-header" style="margin-bottom: 0;">
+          <p class="section-kicker">Blog · Powered by GitHub Discussions</p>
+          <h1 id="blog-heading">Development updates</h1>
+          <p>
+            Announcements, release notes, and engineering articles synchronized
+            from eligible GitHub Discussions in <code>{snapshot.repository}</code>.
+          </p>
+        </div>
+        <a
+          class="button"
+          href={`${repositoryUrl}/discussions`}
+          rel="noopener noreferrer"
+        >
+          GitHub Discussions
+          <ArrowUpRight size={15} aria-hidden="true" />
         </a>
-      ))}
+      </div>
+
+      <BlogExplorer
+        client:load
+        articles={articles}
+        categories={snapshot.selectedCategories}
+        discussionsAvailable={snapshot.available}
+        syncedAt={snapshot.syncedAt}
+        repository={snapshot.repository}
+      />
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .blog-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+</style>
