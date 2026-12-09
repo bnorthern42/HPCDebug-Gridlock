@@ -1,6 +1,6 @@
 # HPCDebug.com
 
-HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. All current documentation (`/docs/`) and MrDocs C++ API references (`/docs/api/`) are driven directly from the latest verified stable published GitHub Release, with historical release archives preserved at `/docs/<version>/`.
+HPCDebug.com is the independent website and documentation portal for GridLock, an IDE and HPC debugger. Documentation is organized into three audience-specific sections driven directly from the latest verified stable GitHub Release: User Documentation (`/docs/user/`), Developer Documentation (`/docs/developer/`), and C++ Source Reference (`/docs/cpp/`), with historical release archives preserved under `/docs/<version>/`.
 
 ## Setup
 
@@ -125,7 +125,7 @@ The Git reader preserves supported spaces, line breaks and Unicode in tree names
 
 ## Nightly documentation
 
-`/docs/` serves the canonical latest stable documentation and `/docs/api/` serves the corresponding MrDocs C++ API reference. Historical releases are served at `/docs/<version>/` and `/docs/<version>/api/`. Legacy `/docs/latest/*` and `/docs/nightly/*` paths redirect statically to `/docs/*` without duplicating search index entries. CI sets `GRIDLOCK_SOURCE_ROOT` to an isolated read-only clone.
+`/docs/` is the documentation hub landing page linking to User Documentation (`/docs/user/`), Developer Documentation (`/docs/developer/`), and C++ Source Reference (`/docs/cpp/`). Historical releases are served at `/docs/<version>/user/`, `/docs/<version>/developer/`, and `/docs/<version>/cpp/`. Legacy `/docs/api/*`, `/docs/latest/*`, `/docs/nightly/*`, and flat `/docs/<slug>/` paths redirect statically without duplicating search index entries. CI sets `GRIDLOCK_SOURCE_ROOT` to an isolated read-only clone.
 
 The importer parses GitHub Flavored Markdown, sanitizes embedded HTML, preserves GitHub-style heading anchors, rewrites committed relative links, and copies referenced raster images by SHA-256. Non-image source references point to the same commit on GitHub. Mermaid fences remain readable diagram source. Upstream MDX and JavaScript are never executed.
 

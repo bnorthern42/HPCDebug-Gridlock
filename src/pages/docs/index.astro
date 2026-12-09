@@ -1,54 +1,272 @@
 ---
-import {ExternalLink} from 'lucide-react';
+import {ArrowRight, BookOpen, Code2, ExternalLink, Wrench} from 'lucide-react';
 
-import UnavailableNotice from '../../components/UnavailableNotice.jsx';
+import MotionReveal from '../../components/MotionReveal.jsx';
+import {loadApiManifest} from '../../content/api.js';
 import {
-  documentGroups,
+  developerDocumentGroups,
   documentation,
+  userDocumentGroups,
   versionIndex,
 } from '../../content/documentation.js';
 import {repositoryUrl} from '../../content/gridlock.js';
-import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
 
 const latestRelease = versionIndex.latestRelease;
-const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const latestTag = latestRelease?.tag ?? 'Latest';
 const commitSha = documentation.commitSha;
 const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
+const userCount = userDocumentGroups.reduce((n, g) => n + g.documents.length, 0);
+const devCount = developerDocumentGroups.reduce((n, g) => n + g.documents.length, 0);
+const cppManifest = loadApiManifest('latest');
+const cppStats = cppManifest?.stats ?? {};
+const historicalVersions = versionIndex.versions
+    .filter((v) => v.id !== versionIndex.latest && v.available)
+    .slice(0, 8);
 ---
-<DocumentationLayout
-  title={`${versionLabel} documentation`}
-  groups={documentGroups}
-  versionId="latest"
-  versionLabel={versionLabel}
-  versionInfo={latestRelease ?? {}}
+<SiteLayout
+  title="GridLock Documentation — HPCDebug"
+  description="User Documentation, Developer Documentation, and C++ Source Reference for GridLock."
 >
-  <UnavailableNotice client:load versionLabel={versionLabel} />
-  <div class="docs-provenance">
-    <span>
-      {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
-    </span>
-    <a href={treeUrl}>
-      View source tree <ExternalLink size={14} aria-hidden="true" />
-    </a>
-  </div>
-  <article class="docs-article docs-directory">
-    <h1>GridLock Documentation</h1>
-    <p>
-      Documentation for the latest verified stable release{' '}
-      <code>{latestRelease?.tag ?? 'Latest'}</code> (commit{' '}
-      <code>{commitSha.slice(0, 12)}</code>). Use the version selector in the
-      sidebar to browse historical release archives, or explore the{' '}
-      <a href="/docs/api/">C++ API Reference</a>.
-    </p>
-    {documentGroups.map(({title, documents}) => (
-      <section>
-        <h2>{title}</h2>
-        <ul>
-          {documents.map((doc) => (
-            <li><a href={doc.href}>{doc.title}</a></li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </article>
-</DocumentationLayout>
+  <section class="page-section">
+    <div class="shell-wide">
+      <div class="page-header">
+        <p class="section-kicker">Documentation · {latestTag}</p>
+        <h1>GridLock Documentation</h1>
+        <p>
+          Explore guides for debugging MPI and OpenMP applications, plugin and
+          contributor documentation, or the generated C++23 source reference
+          pinned to <code>{latestTag}</code> (<code>{commitSha.slice(0, 12)}</code>).
+        </p>
+      </div>
+
+      <MotionReveal client:load>
+        <div class="docs-hub-grid">
+        <a class="docs-hub-card" href="/docs/user/">
+          <div class="docs-hub-top">
+            <span class="docs-hub-icon">
+              <BookOpen size={20} aria-hidden="true" />
+            </span>
+            <span class="docs-hub-count">{userCount} guides</span>
+          </div>
+          <h2>User Documentation</h2>
+          <p>
+            Installation, quickstart workflows, MPI rank debugging, OpenMP
+            inspection, profiling, binary analysis, and IDE configuration.
+          </p>
+          <span class="docs-hub-cta">
+            Browse User Guide <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a class="docs-hub-card" href="/docs/developer/">
+          <div class="docs-hub-top">
+            <span class="docs-hub-icon">
+              <Wrench size={20} aria-hidden="true" />
+            </span>
+            <span class="docs-hub-count">{devCount} guides</span>
+          </div>
+          <h2>Developer Documentation</h2>
+          <p>
+            Architecture, plugin authoring (C99 ABI, C++23, and LuaJIT),
+            stability audits, roadmap, and contribution guidelines.
+          </p>
+          <span class="docs-hub-cta">
+            Browse Developer Guide <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a class="docs-hub-card" href="/docs/cpp/">
+          <div class="docs-hub-top">
+            <span class="docs-hub-icon">
+              <Code2 size={20} aria-hidden="true" />
+            </span>
+            <span class="docs-hub-count">
+              {cppStats.regularSymbols ?
+                `${cppStats.regularSymbols.toLocaleString()} symbols` :
+                'C++23 reference'}
+            </span>
+          </div>
+          <h2>C++ Source Reference</h2>
+          <p>
+            MrDocs-generated reference for the first-party C++23 codebase:
+            namespaces, classes, functions, templates, and pinned source links.
+          </p>
+          <span class="docs-hub-cta">
+            Explore C++ Reference <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+        </div>
+      </MotionReveal>
+
+      <div class="docs-hub-footer">
+        <div class="docs-hub-provenance">
+          <span>
+            Authoritative release: <strong>{latestTag}</strong> · Commit{' '}
+            <code>{commitSha.slice(0, 12)}</code>
+          </span>
+          <a href={treeUrl}>
+            View source tree <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
+
+        {historicalVersions.length > 0 && (
+          <div class="docs-hub-archive">
+            <span class="archive-label">Historical releases:</span>
+            <div class="archive-links">
+              {historicalVersions.map((ver) => (
+                <a href={`/docs/${encodeURIComponent(ver.id)}/user/`}>
+                  {ver.tag}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</SiteLayout>
+
+<style>
+  .docs-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .docs-hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 180ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
+
+  .docs-hub-card:hover {
+    border-color: var(--accent-border);
+    background: var(--surface-elevated);
+    transform: translateY(-2px);
+  }
+
+  .docs-hub-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .docs-hub-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--muted-surface);
+    color: var(--accent);
+  }
+
+  .docs-hub-count {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--subtle);
+  }
+
+  .docs-hub-card h2 {
+    margin: 4px 0 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .docs-hub-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .docs-hub-cta {
+    margin-top: auto;
+    padding-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .docs-hub-footer {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .docs-hub-provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .docs-hub-provenance a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent);
+  }
+
+  .docs-hub-archive {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .archive-label {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--subtle);
+  }
+
+  .archive-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .archive-links a {
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .archive-links a:hover {
+    border-color: var(--accent-border);
+    color: var(--ink);
+  }
+
+  @media (max-width: 960px) {
+    .docs-hub-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

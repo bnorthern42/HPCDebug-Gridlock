@@ -4,7 +4,7 @@ import {documentation} from '../../../content/documentation.js';
 
 export function getStaticPaths() {
   return documentation.documents.map((doc) => ({
-    params: {document: doc.route},
+    params: {document: doc.legacyRoute || doc.route},
     props: {to: doc.href, title: doc.title},
   }));
 }

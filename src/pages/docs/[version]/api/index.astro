@@ -1,89 +1,17 @@
 ---
-import {
-  loadApiManifest,
-  loadApiPageHtml,
-} from '../../../../content/api.js';
+import StaticRedirect from '../../../../components/StaticRedirect.astro';
 import {versionIndex} from '../../../../content/documentation.js';
-import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
   return versionIndex.versions.map((entry) => ({
     params: {version: entry.id},
     props: {
-      versionId: entry.id,
+      to: `/docs/${encodeURIComponent(entry.id)}/cpp/`,
       versionLabel: entry.tag,
-      commitSha: entry.commitSha,
     },
   }));
 }
 
-const {versionId, versionLabel, commitSha} = Astro.props;
-const manifest = loadApiManifest(versionId);
-const isGenerated = manifest?.status === 'generated';
-const indexHtml = isGenerated ? loadApiPageHtml(versionId, 'index.html') : '';
-const stats = manifest?.stats ?? {};
-const indexable = isGenerated && versionId !== versionIndex.latest;
+const {to, versionLabel} = Astro.props;
 ---
-<ApiLayout
-  title={`${versionLabel} C++ API Reference`}
-  versionId={versionId}
-  versionLabel={versionLabel}
-  namespaces={manifest?.namespaces ?? []}
-  commitSha={commitSha}
->
-  {isGenerated ? (
-    <>
-      <div class="api-stats">
-        <div class="api-stat-card">
-          <span>Regular symbols</span>
-          <strong>{stats.regularSymbols ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Namespaces</span>
-          <strong>{stats.namespaces ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Classes &amp; structs</span>
-          <strong>{stats.classes ?? 0}</strong>
-        </div>
-        <div class="api-stat-card">
-          <span>Generated pages</span>
-          <strong>{stats.pagesWritten ?? 0}</strong>
-        </div>
-      </div>
-      <article
-        class="docs-article api-article"
-        data-pagefind-body={indexable ? '' : undefined}
-      >
-        {indexable && (
-          <>
-            <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-            <span hidden data-pagefind-filter="kind:api"></span>
-            <span
-              hidden
-              data-pagefind-meta={`title:${versionLabel} C++ API Reference`}
-            ></span>
-          </>
-        )}
-        <h1>{versionLabel} C++ API Reference</h1>
-        <Fragment set:html={indexHtml} />
-      </article>
-    </>
-  ) : (
-    <article class="docs-article">
-      <h1>{versionLabel} C++ API Reference</h1>
-      <p>
-        API reference extraction status for <strong>{versionLabel}</strong>:{' '}
-        <code>{manifest?.status ?? 'not-generated'}</code>.
-      </p>
-      {manifest?.error && <p>Recorded error: <code>{manifest.error}</code></p>}
-      <p>
-        Browse the <a href="/docs/api/">latest stable C++ API Reference</a> or
-        return to{' '}
-        <a href={`/docs/${encodeURIComponent(versionId)}/`}>
-          {versionLabel} documentation
-        </a>.
-      </p>
-    </article>
-  )}
-</ApiLayout>
+<StaticRedirect to={to} title={`Redirecting to ${versionLabel} C++ Source Reference`} />

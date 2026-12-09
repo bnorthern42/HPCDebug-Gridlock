@@ -1,0 +1,47 @@
+---
+import {
+  loadApiManifest,
+  loadApiPageHtml,
+} from '../../../content/api.js';
+import {versionIndex} from '../../../content/documentation.js';
+import ApiLayout from '../../../layouts/ApiLayout.astro';
+
+export function getStaticPaths() {
+  const manifest = loadApiManifest('latest');
+  if (!manifest || manifest.status !== 'generated') {
+    return [];
+  }
+  return manifest.routes
+      .filter((entry) => entry.route !== '')
+      .map((entry) => ({
+        params: {symbol: entry.route},
+        props: {
+          entry,
+          namespaces: manifest.namespaces.filter((ns) => ns.route !== ''),
+          commitSha: manifest.commitSha,
+        },
+      }));
+}
+
+const {entry, namespaces, commitSha} = Astro.props;
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const html = loadApiPageHtml('latest', entry.file);
+---
+<ApiLayout
+  title={entry.title}
+  symbolRoute={entry.route}
+  versionId="latest"
+  versionLabel={versionLabel}
+  namespaces={namespaces}
+  commitSha={commitSha}
+>
+  <article class="docs-article api-article" data-pagefind-body>
+    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+    <span hidden data-pagefind-filter="kind:cpp"></span>
+    <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
+    <h1><code>{entry.title}</code></h1>
+    <Fragment set:html={html} />
+  </article>
+</ApiLayout>

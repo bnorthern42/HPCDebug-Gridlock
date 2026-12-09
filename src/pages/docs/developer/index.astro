@@ -1,0 +1,61 @@
+---
+import {ArrowRight, Code2, ExternalLink} from 'lucide-react';
+
+import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
+import {
+  developerDocumentGroups,
+  documentation,
+  versionIndex,
+} from '../../../content/documentation.js';
+import {repositoryUrl} from '../../../content/gridlock.js';
+import DocumentationLayout from '../../../layouts/DocumentationLayout.astro';
+
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const commitSha = documentation.commitSha;
+const treeUrl = `${repositoryUrl}/tree/${commitSha}`;
+---
+<DocumentationLayout
+  title="Developer Documentation"
+  section="developer"
+  groups={developerDocumentGroups}
+  versionId="latest"
+  versionLabel={versionLabel}
+  versionInfo={latestRelease ?? {}}
+>
+  <UnavailableNotice client:load versionLabel={versionLabel} />
+  <div class="docs-provenance">
+    <span>
+      Developer Guide · {latestRelease?.tag ?? 'Latest'} · <code>{commitSha.slice(0, 12)}</code>
+    </span>
+    <a href={treeUrl}>
+      View source tree <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  </div>
+  <article class="docs-article docs-directory">
+    <h1>Developer Documentation</h1>
+    <p>
+      Architecture, C99/C++23/Lua plugin authoring, stability audits, and
+      contribution workflows for GridLock <code>{latestRelease?.tag ?? 'Latest'}</code>.
+      For symbol-level C++23 class and namespace documentation, explore the{' '}
+      <a href="/docs/cpp/">C++ Source Reference</a>.
+    </p>
+    <p>
+      <a class="button compact" href="/docs/cpp/">
+        <Code2 size={14} aria-hidden="true" />
+        Open C++ Source Reference
+        <ArrowRight size={13} aria-hidden="true" />
+      </a>
+    </p>
+    {developerDocumentGroups.map(({title, documents}) => (
+      <section>
+        <h2>{title}</h2>
+        <ul>
+          {documents.map((doc) => (
+            <li><a href={doc.href}>{doc.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </article>
+</DocumentationLayout>

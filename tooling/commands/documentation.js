@@ -55,13 +55,13 @@ function manifestFor(config) {
 
 const GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-docs-generator-v2-stable-only')
+    .update('gridlock-docs-generator-v3-sections')
     .digest('hex')
     .slice(0, 16);
 
 function summarizeRoutes(documents) {
-  return documents.map(({route, title, sourcePath, href}) =>
-    ({route, title, sourcePath, href}));
+  return documents.map(({route, legacyRoute, section, category, title, sourcePath, href}) =>
+    ({route, legacyRoute, section, category, title, sourcePath, href}));
 }
 
 function tryLoadCachedBundle(config, filePath, expectedCommitSha) {

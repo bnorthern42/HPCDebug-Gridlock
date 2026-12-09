@@ -17,37 +17,37 @@ const capabilities = [
     title: 'MPI Server Rack & Queues',
     description:
       'Step multi-rank MPI jobs in lockstep, inspect message queues, and surface circular wait deadlocks.',
-    href: '/docs/server-rack-view/',
+    href: '/docs/user/server-rack-view/',
   },
   {
     title: 'OpenMP (OMPD) Inspector',
     description:
       'Inspect OpenMP thread teams, parallel regions, and barrier states directly through OMPD.',
-    href: '/docs/openmp-ompd-inspector/',
+    href: '/docs/user/openmp-ompd-inspector/',
   },
   {
     title: 'Memory & Struct Layout',
     description:
       'Diff hex memory across ranks, inspect struct cache-line boundaries, and visualize 2D scientific arrays.',
-    href: '/docs/struct-layout-and-cache-line-inspector/',
+    href: '/docs/user/struct-layout-and-cache-line-inspector/',
   },
   {
     title: 'Registers & Disassembly',
     description:
       'Move seamlessly between source lines, x86_64 disassembly, SIMD vector registers, and control flow.',
-    href: '/docs/registers-and-simd-inspection/',
+    href: '/docs/user/registers-and-simd-inspection/',
   },
   {
     title: 'Remote GDB & HPC Clusters',
     description:
       'Attach to live /proc MPI jobs, connect to gdbserver or qemu-user stubs, and import #SBATCH scripts.',
-    href: '/docs/quickstart-and-workflows/',
+    href: '/docs/user/quickstart-and-workflows/',
   },
   {
     title: 'C99, C++23 & Lua Plugins',
     description:
       'Build native extensions or live LuaJIT visualizers against GridLock’s documented plugin host.',
-    href: '/docs/plugin-api-hub/',
+    href: '/docs/developer/plugin-api-hub/',
   },
 ];
 ---
@@ -95,10 +95,10 @@ const capabilities = [
           and isolate circular waits without juggling terminal sessions.
         </p>
         <div class="split-links">
-          <a class="text-link" href="/docs/mpi-diagnostics-and-hpc-analysis/">
+          <a class="text-link" href="/docs/user/mpi-diagnostics-and-hpc-analysis/">
             MPI diagnostics guide <ArrowRight size={14} aria-hidden="true" />
           </a>
-          <a class="text-link muted" href="/docs/mpi-message-queue-inspector/">
+          <a class="text-link muted" href="/docs/user/mpi-message-queue-inspector/">
             Message queue inspector
           </a>
         </div>
@@ -137,10 +137,10 @@ const capabilities = [
           SIMD registers and disassembly.
         </p>
         <div class="split-links">
-          <a class="text-link" href="/docs/memory-reverse-engineering-and-profiling/">
+          <a class="text-link" href="/docs/user/memory-reverse-engineering-and-profiling/">
             Memory &amp; profiling guide <ArrowRight size={14} aria-hidden="true" />
           </a>
-          <a class="text-link muted" href="/docs/openmp-ompd-inspector/">
+          <a class="text-link muted" href="/docs/user/openmp-ompd-inspector/">
             OpenMP (OMPD) inspector
           </a>
         </div>

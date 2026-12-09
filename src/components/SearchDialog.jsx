@@ -6,9 +6,16 @@ import styles from './SearchDialog.module.css';
 
 const KIND_FILTERS = [
   {id: 'all', label: 'All'},
-  {id: 'docs', label: 'Docs'},
-  {id: 'api', label: 'C++ API'},
+  {id: 'user', label: 'User Guide'},
+  {id: 'developer', label: 'Developer Guide'},
+  {id: 'cpp', label: 'C++ Reference'},
 ];
+
+const KIND_LABELS = {
+  user: 'User Guide',
+  developer: 'Developer Guide',
+  cpp: 'C++ Reference',
+};
 
 export default function SearchDialog({
   versions = [],
@@ -174,7 +181,7 @@ export default function SearchDialog({
                 className={styles.dialog}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Search documentation and C++ API"
+                aria-label="Search documentation and C++ Source Reference"
                 initial={{opacity: 0, y: -10, scale: 0.985}}
                 animate={{opacity: 1, y: 0, scale: 1}}
                 exit={{opacity: 0, y: -6, scale: 0.985}}
@@ -189,7 +196,7 @@ export default function SearchDialog({
                 className={styles.input}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search docs, MPI workflows, or C++ symbols..."
+                placeholder="Search User Guide, Developer Guide, or C++ symbols..."
                 aria-label="Search query"
               />
               <button
@@ -273,7 +280,7 @@ export default function SearchDialog({
                                 {ver && <span className={styles.badge}>{ver}</span>}
                                 {kind && (
                                   <span className={styles.badge}>
-                                    {kind === 'api' ? 'C++ API' : 'Docs'}
+                                    {KIND_LABELS[kind] || kind}
                                   </span>
                                 )}
                               </span>

@@ -3,6 +3,12 @@ import path from 'node:path';
 
 import bundle from '../../.work/generated/documentation.json';
 import versionIndexData from '../../.work/generated/documentation-versions.json';
+import {
+  CANONICAL_ORDER,
+  classifyDocument,
+  DEVELOPER_CATEGORIES,
+  USER_CATEGORIES,
+} from '../../tooling/lib/docs/sections.js';
 
 const VERSIONS_DIR = import.meta.env.DOCS_VERSIONS_ROOT ||
   path.resolve(process.cwd(), '.work/generated/versions');
@@ -10,121 +16,35 @@ const VERSIONS_DIR = import.meta.env.DOCS_VERSIONS_ROOT ||
 export const documentation = bundle;
 export const versionIndex = versionIndexData;
 
-const GROUP_ORDER = [
-  'Get Started',
-  'User Guide',
-  'Parallel Debugging',
-  'Analysis',
-  'Plugins',
-  'Reference',
-  'Project',
-];
+/** Organizes documents for a single audience section ('user' or 'developer'). */
+export function groupDocumentsBySection(documents, section) {
+  const categoryOrder = section === 'developer' ?
+    DEVELOPER_CATEGORIES :
+    USER_CATEGORIES;
+  const buckets = new Map(categoryOrder.map((title) => [title, []]));
 
-const CANONICAL_GROUPS = new Map([
-  // Get Started
-  ['docs/Installation-and-Building.md', 'Get Started'],
-  ['docs/Quickstart-and-Workflows.md', 'Get Started'],
-  ['docs/Tutorials-Walkthrough.md', 'Get Started'],
-  ['docs/Gallery.md', 'Get Started'],
-  ['README.md', 'Get Started'],
-  // User Guide
-  ['docs/User-Manual-UI-and-Debugging.md', 'User Guide'],
-  ['docs/Configuration-and-Customization.md', 'User Guide'],
-  ['docs/View-Modes-and-Layout.md', 'User Guide'],
-  ['docs/Vim-Modal-Editing.md', 'User Guide'],
-  ['docs/Build-and-Find-in-Files.md', 'User Guide'],
-  ['ACCESSIBILITY.md', 'User Guide'],
-  // Parallel Debugging
-  ['docs/MPI-Diagnostics-and-HPC-Analysis.md', 'Parallel Debugging'],
-  ['docs/MPI-Message-Queue-Inspector.md', 'Parallel Debugging'],
-  ['docs/Server-Rack-View.md', 'Parallel Debugging'],
-  ['docs/OpenMP-OMPD-Inspector.md', 'Parallel Debugging'],
-  ['docs/Tutorial-Fortran-OpenMP.md', 'Parallel Debugging'],
-  // Analysis
-  ['docs/Memory-Reverse-Engineering-and-Profiling.md', 'Analysis'],
-  ['docs/Registers-and-SIMD-Inspection.md', 'Analysis'],
-  ['docs/Struct-Layout-and-Cache-Line-Inspector.md', 'Analysis'],
-  // Plugins
-  ['docs/Plugins.md', 'Plugins'],
-  ['docs/Plugin-API-Hub.md', 'Plugins'],
-  ['docs/Plugin-Authoring.md', 'Plugins'],
-  ['docs/Plugin-Authoring-and-UI-Surfaces.md', 'Plugins'],
-  ['docs/Plugin-C99-ABI.md', 'Plugins'],
-  ['docs/Plugin-C99-ABI-Reference.md', 'Plugins'],
-  ['docs/Plugin-CPP23-API.md', 'Plugins'],
-  ['docs/Plugin-Lua-API.md', 'Plugins'],
-  ['docs/Lua-API.md', 'Plugins'],
-  ['docs/Plugin-Architecture-and-Lifecycle.md', 'Plugins'],
-  ['docs/plugins/README.md', 'Plugins'],
-  ['docs/plugins/c99-api.md', 'Plugins'],
-  ['docs/plugins/cpp23-api.md', 'Plugins'],
-  ['docs/plugins/lua-api.md', 'Plugins'],
-  // Reference
-  ['docs/Keyboard-Shortcuts-and-Reference.md', 'Reference'],
-  ['docs/GDB-Reference.md', 'Reference'],
-  ['docs/Reference-Manual-and-Package-Search.md', 'Reference'],
-  // Project
-  ['CHANGELOG.md', 'Project'],
-  ['docs/ROADMAP.md', 'Project'],
-  ['ROADMAP.md', 'Project'],
-  ['CONTRIBUTING.md', 'Project'],
-  ['docs/Developer-Architecture-and-Testing.md', 'Project'],
-  ['CODE_OF_CONDUCT.md', 'Project'],
-  ['SECURITY.md', 'Project'],
-  ['docs/Stability-Audit.md', 'Project'],
-  ['docs/UI-Audit.md', 'Project'],
-  ['docs/audits/Stability-Audit-v0.10.0.md', 'Project'],
-  ['AGENTS.md', 'Project'],
-  ['GEMINI.md', 'Project'],
-  ['agent.md', 'Project'],
-]);
-
-const CANONICAL_ORDER = new Map(
-    [...CANONICAL_GROUPS.keys()].map((sourcePath, index) => [sourcePath, index]));
-
-function classifyGroup(sourcePath) {
-  if (CANONICAL_GROUPS.has(sourcePath)) {
-    return CANONICAL_GROUPS.get(sourcePath);
-  }
-  if (!sourcePath.startsWith('docs/')) {
-    return 'Project';
-  }
-  if (/^docs\/hpc_integration\/|mpi|openmp|rack/i.test(sourcePath)) {
-    return 'Parallel Debugging';
-  }
-  if (/^docs\/plugins\/|plugin|lua/i.test(sourcePath)) {
-    return 'Plugins';
-  }
-  if (/^docs\/(architecture|developer|audits)\/|roadmap|audit|testing/i.test(sourcePath)) {
-    return 'Project';
-  }
-  if (/keybinding|shortcut|gdb|reference/i.test(sourcePath)) {
-    return 'Reference';
-  }
-  if (/memory|profil|register|struct|disassembl/i.test(sourcePath)) {
-    return 'Analysis';
-  }
-  if (/quickstart|install|tutorial|getting/i.test(sourcePath)) {
-    return 'Get Started';
-  }
-  return 'User Guide';
-}
-
-/** Organizes an existing revision's documents into the seven audit groups. */
-export function groupDocuments(documents) {
-  const buckets = new Map(GROUP_ORDER.map((title) => [title, []]));
   for (const doc of documents) {
-    const group = classifyGroup(doc.sourcePath);
-    buckets.get(group).push({
+    const classified = doc.section && doc.category ?
+      {section: doc.section, category: doc.category} :
+      classifyDocument(doc.sourcePath);
+    if (classified.section !== section) {
+      continue;
+    }
+    if (!buckets.has(classified.category)) {
+      buckets.set(classified.category, []);
+    }
+    buckets.get(classified.category).push({
       route: doc.route,
       href: doc.href,
       title: doc.title,
       sourcePath: doc.sourcePath,
+      section: classified.section,
+      category: classified.category,
     });
   }
+
   const groups = [];
-  for (const title of GROUP_ORDER) {
-    const items = buckets.get(title);
+  for (const [title, items] of buckets.entries()) {
     if (!items.length) {
       continue;
     }
@@ -147,9 +67,12 @@ export function groupDocuments(documents) {
   return groups;
 }
 
-export const documentGroups = groupDocuments(bundle.documents);
+export const userDocumentGroups = groupDocumentsBySection(
+    bundle.documents, 'user');
+export const developerDocumentGroups = groupDocumentsBySection(
+    bundle.documents, 'developer');
 
-/** Returns previous and next document links in sidebar order. */
+/** Returns previous and next document links in contextual sidebar order. */
 export function findAdjacentDocuments(groups, currentRoute) {
   if (!currentRoute) {
     return {prev: null, next: null};
@@ -184,10 +107,11 @@ export function loadVersionBundle(versionId) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function versionHref(versionId, routes, currentRoute) {
+function versionHref(versionId, routes, currentRoute, section) {
+  const sectionSuffix = section ? `${section}/` : '';
   const base = versionId === 'latest' ?
-    '/docs/' :
-    `/docs/${encodeURIComponent(versionId)}/`;
+    `/docs/${sectionSuffix}` :
+    `/docs/${encodeURIComponent(versionId)}/${sectionSuffix}`;
   if (!currentRoute) {
     return base;
   }
@@ -199,7 +123,7 @@ function versionHref(versionId, routes, currentRoute) {
 }
 
 /** Builds version selector options, retaining currentRoute when present. */
-export function buildVersionOptions(currentRoute = null) {
+export function buildVersionOptions(currentRoute = null, section = 'user') {
   const options = [];
   const latestRelease = versionIndex.latestRelease;
 
@@ -213,7 +137,7 @@ export function buildVersionOptions(currentRoute = null) {
       channel: 'stable',
       available: true,
       hasDocument: latestHas,
-      href: versionHref('latest', latestRoutes, currentRoute),
+      href: versionHref('latest', latestRoutes, currentRoute, section),
     });
   }
 
@@ -223,6 +147,7 @@ export function buildVersionOptions(currentRoute = null) {
     }
     const hasDoc = !currentRoute ||
       entry.routes.some(({route}) => route === currentRoute);
+    const fallbackBase = `/docs/${encodeURIComponent(entry.id)}/${section ? `${section}/` : ''}`;
     options.push({
       id: entry.id,
       label: entry.available ? entry.tag : `${entry.tag} (no docs)`,
@@ -230,8 +155,8 @@ export function buildVersionOptions(currentRoute = null) {
       available: entry.available,
       hasDocument: entry.available && hasDoc,
       href: entry.available ?
-        versionHref(entry.id, entry.routes, currentRoute) :
-        `/docs/${encodeURIComponent(entry.id)}/${currentRoute ? `?unavailable=${encodeURIComponent(currentRoute)}` : ''}`,
+        versionHref(entry.id, entry.routes, currentRoute, section) :
+        `${fallbackBase}${currentRoute ? `?unavailable=${encodeURIComponent(currentRoute)}` : ''}`,
     });
   }
   return options;

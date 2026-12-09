@@ -3,7 +3,7 @@ import {ExternalLink} from 'lucide-react';
 
 import UnavailableNotice from '../../../components/UnavailableNotice.jsx';
 import {
-  groupDocuments,
+  groupDocumentsBySection,
   loadVersionBundle,
   versionIndex,
 } from '../../../content/documentation.js';
@@ -24,13 +24,16 @@ export function getStaticPaths() {
 const {versionId, versionLabel, versionInfo} = Astro.props;
 const hasDocs = Boolean(versionInfo.available);
 const bundle = hasDocs ? loadVersionBundle(versionId) : null;
-const groups = bundle ? groupDocuments(bundle.documents) : [];
+const userGroups = bundle ? groupDocumentsBySection(bundle.documents, 'user') : [];
+const devGroups = bundle ? groupDocumentsBySection(bundle.documents, 'developer') : [];
 const commitSha = versionInfo.commitSha ?? null;
 const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
+const base = `/docs/${encodeURIComponent(versionId)}`;
 ---
 <DocumentationLayout
   title={`${versionLabel} documentation`}
-  groups={groups}
+  section="user"
+  groups={userGroups}
   versionId={versionId}
   versionLabel={versionLabel}
   versionInfo={versionInfo}
@@ -62,20 +65,14 @@ const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
     ) : (
       <>
         <p>
-          Browse GridLock documentation pinned to{' '}
-          <code>{versionInfo.tag}</code> (commit{' '}
-          <code>{commitSha.slice(0, 12)}</code>).
+          Documentation archive pinned to <code>{versionInfo.tag}</code>{' '}
+          (commit <code>{commitSha.slice(0, 12)}</code>).
         </p>
-        {groups.map(({title, documents}) => (
-          <section>
-            <h2>{title}</h2>
-            <ul>
-              {documents.map((doc) => (
-                <li><a href={doc.href}>{doc.title}</a></li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <ul>
+          <li><a href={`${base}/user/`}>User Documentation ({userGroups.reduce((n, g) => n + g.documents.length, 0)} guides)</a></li>
+          <li><a href={`${base}/developer/`}>Developer Documentation ({devGroups.reduce((n, g) => n + g.documents.length, 0)} guides)</a></li>
+          <li><a href={`${base}/cpp/`}>C++ Source Reference</a></li>
+        </ul>
       </>
     )}
   </article>

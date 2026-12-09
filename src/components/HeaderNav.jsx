@@ -6,29 +6,29 @@ import styles from './HeaderNav.module.css';
 
 const DOCS_DROPDOWN_ITEMS = [
   {
+    title: 'User Documentation',
+    description: 'Installation, quickstart, MPI/OpenMP debugging, and profiling.',
+    href: '/docs/user/',
+  },
+  {
+    title: 'Developer Documentation',
+    description: 'Architecture, plugin C99/C++23/Lua interfaces, and contributing.',
+    href: '/docs/developer/',
+  },
+  {
+    title: 'C++ Source Reference',
+    description: 'MrDocs-generated namespaces, classes, functions, and source links.',
+    href: '/docs/cpp/',
+  },
+  {
     title: 'Quickstart & Workflows',
     description: 'Launch local MPI jobs, attach to processes, and step ranks.',
-    href: '/docs/quickstart-and-workflows/',
+    href: '/docs/user/quickstart-and-workflows/',
   },
   {
     title: 'MPI Diagnostics & Deadlocks',
     description: 'Inspect Server Rack, message queues, and rank divergence.',
-    href: '/docs/mpi-diagnostics-and-hpc-analysis/',
-  },
-  {
-    title: 'OpenMP (OMPD) Inspector',
-    description: 'Inspect thread teams, barriers, and parallel regions.',
-    href: '/docs/openmp-ompd-inspector/',
-  },
-  {
-    title: 'C++ API Reference',
-    description: 'Generated first-party symbol and namespace documentation.',
-    href: '/docs/api/',
-  },
-  {
-    title: 'Plugin Architecture',
-    description: 'Extend GridLock via C99 ABI, C++23, or Lua / LuaJIT.',
-    href: '/docs/plugin-architecture-and-lifecycle/',
+    href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
   },
   {
     title: 'Changelog & Releases',
@@ -188,10 +188,22 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
                   Docs
                 </a>
                 <a
-                  href="/docs/api/"
+                  href="/docs/user/"
                   onClick={() => setMobileOpen(false)}
                 >
-                  C++ API Reference
+                  User Guide
+                </a>
+                <a
+                  href="/docs/developer/"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Developer Guide
+                </a>
+                <a
+                  href="/docs/cpp/"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  C++ Source Reference
                 </a>
                 <a
                   href="/download/"

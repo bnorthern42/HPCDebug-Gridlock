@@ -1,0 +1,63 @@
+---
+import {
+  loadApiManifest,
+  loadApiPageHtml,
+} from '../../../../content/api.js';
+import {versionIndex} from '../../../../content/documentation.js';
+import ApiLayout from '../../../../layouts/ApiLayout.astro';
+
+export function getStaticPaths() {
+  const paths = [];
+
+  for (const v of versionIndex.versions) {
+    const manifest = loadApiManifest(v.id);
+    if (!manifest || manifest.status !== 'generated') {
+      continue;
+    }
+    for (const entry of manifest.routes) {
+      if (entry.route === '') {
+        continue;
+      }
+      paths.push({
+        params: {version: v.id, symbol: entry.route},
+        props: {
+          entry,
+          versionId: v.id,
+          versionLabel: v.tag,
+          namespaces: manifest.namespaces,
+          commitSha: manifest.commitSha,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const {entry, versionId, versionLabel, namespaces, commitSha} = Astro.props;
+const html = loadApiPageHtml(versionId, entry.file);
+const indexable = versionId !== versionIndex.latest;
+---
+<ApiLayout
+  title={entry.title}
+  symbolRoute={entry.route}
+  versionId={versionId}
+  versionLabel={versionLabel}
+  namespaces={namespaces}
+  commitSha={commitSha}
+>
+  <article
+    class="docs-article api-article"
+    data-pagefind-body={indexable ? '' : undefined}
+  >
+    {indexable && (
+      <>
+        <span hidden data-pagefind-filter={`version:${versionId}`}></span>
+        <span hidden data-pagefind-filter="kind:cpp"></span>
+        <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
+      </>
+    )}
+    <h1><code>{entry.title}</code></h1>
+    <Fragment set:html={html} />
+  </article>
+</ApiLayout>

@@ -1,10 +1,6 @@
 ---
-import {
-  loadApiManifest,
-  loadApiPageHtml,
-} from '../../../content/api.js';
-import {versionIndex} from '../../../content/documentation.js';
-import ApiLayout from '../../../layouts/ApiLayout.astro';
+import StaticRedirect from '../../../components/StaticRedirect.astro';
+import {loadApiManifest} from '../../../content/api.js';
 
 export function getStaticPaths() {
   const manifest = loadApiManifest('latest');
@@ -16,32 +12,12 @@ export function getStaticPaths() {
       .map((entry) => ({
         params: {symbol: entry.route},
         props: {
-          entry,
-          namespaces: manifest.namespaces,
-          commitSha: manifest.commitSha,
+          to: `/docs/cpp/${entry.route}/`,
+          title: entry.title,
         },
       }));
 }
 
-const {entry, namespaces, commitSha} = Astro.props;
-const latestRelease = versionIndex.latestRelease;
-const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
-const versionFilter = latestRelease?.id ?? 'latest';
-const html = loadApiPageHtml('latest', entry.file);
+const {to, title} = Astro.props;
 ---
-<ApiLayout
-  title={entry.title}
-  symbolRoute={entry.route}
-  versionId="latest"
-  versionLabel={versionLabel}
-  namespaces={namespaces}
-  commitSha={commitSha}
->
-  <article class="docs-article api-article" data-pagefind-body>
-    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
-    <span hidden data-pagefind-filter="kind:api"></span>
-    <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
-    <h1><code>{entry.title}</code></h1>
-    <Fragment set:html={html} />
-  </article>
-</ApiLayout>
+<StaticRedirect to={to} title={`Redirecting to ${title}`} />

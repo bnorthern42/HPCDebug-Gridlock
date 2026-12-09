@@ -4,14 +4,15 @@ import {ArrowLeft, ArrowRight} from 'lucide-react';
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import DocsMobileNav from '../components/DocsMobileNav.jsx';
+import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import DocsSidebar from '../components/DocsSidebar.jsx';
 import TableOfContents from '../components/TableOfContents.jsx';
 import VersionNotice from '../components/VersionNotice.astro';
 import {
   buildVersionOptions,
-  documentGroups,
   findAdjacentDocuments,
   findDocumentGroup,
+  userDocumentGroups,
   versionIndex,
 } from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
@@ -21,8 +22,9 @@ const latestTag = versionIndex.latestRelease?.tag ?? 'Latest';
 const {
   title,
   current,
+  section = 'user',
   headings = [],
-  groups = documentGroups,
+  groups = userDocumentGroups,
   versionId = 'latest',
   versionLabel = `Latest (${latestTag})`,
   versionInfo = versionIndex.latestRelease ?? {},
@@ -31,23 +33,26 @@ const {
 } = Astro.props;
 
 const outline = headings.filter(({level}) => level >= 2 && level <= 4);
-const versions = buildVersionOptions(current ?? null);
+const versions = buildVersionOptions(current ?? null, section);
 const groupTitle = findDocumentGroup(groups, current);
 const adjacent = findAdjacentDocuments(groups, current);
 const prev = explicitPrev !== undefined ? explicitPrev : adjacent.prev;
 const next = explicitNext !== undefined ? explicitNext : adjacent.next;
-const versionHref = versionId === 'latest' ?
-  '/docs/' :
-  `/docs/${encodeURIComponent(versionId)}/`;
+const sectionLabel = section === 'developer' ? 'Developer Guide' : 'User Guide';
+const sectionHref = versionId === 'latest' ?
+  `/docs/${section}/` :
+  `/docs/${encodeURIComponent(versionId)}/${section}/`;
 ---
-<SiteLayout title={`${title} — GridLock Docs`}
-  description={`${title}, from the pinned GridLock ${versionLabel} documentation.`}>
+<SiteLayout title={`${title} — GridLock ${sectionLabel}`}
+  description={`${title}, from GridLock ${versionLabel} ${sectionLabel}.`}>
+  <DocsSectionSwitcher versionId={versionId} activeSection={section} />
   <div class="shell docs-layout">
     <aside class="docs-sidebar" aria-label="Documentation sidebar">
       <DocsSidebar
         client:load
         groups={groups}
         current={current}
+        section={section}
         versionId={versionId}
         versionLabel={versionLabel}
         versions={versions}
@@ -59,6 +64,7 @@ const versionHref = versionId === 'latest' ?
           client:load
           groups={groups}
           current={current}
+          section={section}
           versionId={versionId}
           versionLabel={versionLabel}
           versions={versions}
@@ -68,9 +74,9 @@ const versionHref = versionId === 'latest' ?
         <a href="/docs/">Docs</a>
         <span aria-hidden="true">/</span>
         {current ? (
-          <a href={versionHref}>{versionLabel}</a>
+          <a href={sectionHref}>{sectionLabel}</a>
         ) : (
-          <span aria-current="page">{versionLabel}</span>
+          <span aria-current="page">{sectionLabel}</span>
         )}
         {groupTitle && (
           <>

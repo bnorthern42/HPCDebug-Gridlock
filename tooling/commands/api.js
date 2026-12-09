@@ -31,7 +31,7 @@ import {
 
 const API_GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-mrdocs-generator-v2-stable-only')
+    .update('gridlock-mrdocs-generator-v3-cpp-routes')
     .digest('hex')
     .slice(0, 16);
 

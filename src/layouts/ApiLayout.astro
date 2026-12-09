@@ -1,7 +1,8 @@
 ---
-import {BookOpen, Code2} from 'lucide-react';
+import {Code2, Wrench} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import VersionSelector from '../components/VersionSelector.jsx';
 import {versionIndex} from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
@@ -17,13 +18,13 @@ const {
   commitSha = null,
 } = Astro.props;
 
-const apiVersions = [
+const cppVersions = [
   ...(versionIndex.latestRelease ? [{
     id: 'latest',
     label: `Latest (${versionIndex.latestRelease.tag})`,
     available: true,
     hasDocument: true,
-    href: '/docs/api/',
+    href: '/docs/cpp/',
   }] : []),
   ...versionIndex.versions
       .filter((v) => v.id !== versionIndex.latest)
@@ -32,34 +33,37 @@ const apiVersions = [
         label: v.tag,
         available: true,
         hasDocument: true,
-        href: `/docs/${encodeURIComponent(v.id)}/api/`,
+        href: `/docs/${encodeURIComponent(v.id)}/cpp/`,
       })),
 ];
 
-const docsHref = versionId === 'latest' ?
-  '/docs/' :
-  `/docs/${encodeURIComponent(versionId)}/`;
-const apiIndexHref = versionId === 'latest' ?
-  '/docs/api/' :
-  `/docs/${encodeURIComponent(versionId)}/api/`;
+const devDocsHref = versionId === 'latest' ?
+  '/docs/developer/' :
+  `/docs/${encodeURIComponent(versionId)}/developer/`;
+const cppIndexHref = versionId === 'latest' ?
+  '/docs/cpp/' :
+  `/docs/${encodeURIComponent(versionId)}/cpp/`;
 ---
-<SiteLayout title={`${title} — GridLock C++ API`}
-  description={`${title}, from GridLock ${versionLabel} C++ API reference.`}>
+<SiteLayout
+  title={`${title} — GridLock C++ Source Reference`}
+  description={`${title}, from GridLock ${versionLabel} C++ Source Reference.`}
+>
+  <DocsSectionSwitcher versionId={versionId} activeSection="cpp" />
   <div class="shell docs-layout api-layout">
-    <aside class="docs-sidebar" aria-label="API navigation">
-      <VersionSelector client:load currentVersion={versionId} versions={apiVersions} />
-      <nav class="api-nav" aria-label="API sections">
-        <a class="api-nav-link" href={docsHref}>
-          <BookOpen size={15} aria-hidden="true" />
-          <span>{versionLabel} docs</span>
-        </a>
+    <aside class="docs-sidebar" aria-label="C++ Source Reference navigation">
+      <VersionSelector client:load currentVersion={versionId} versions={cppVersions} />
+      <nav class="api-nav" aria-label="C++ Reference sections">
         <a
           class="api-nav-link"
-          href={apiIndexHref}
+          href={cppIndexHref}
           aria-current={!symbolRoute ? 'page' : undefined}
         >
           <Code2 size={15} aria-hidden="true" />
-          <span>API Overview</span>
+          <span>C++ Reference overview</span>
+        </a>
+        <a class="api-nav-link" href={devDocsHref}>
+          <Wrench size={15} aria-hidden="true" />
+          <span>Developer Guide</span>
         </a>
         {namespaces.length > 0 && (
           <details class="api-namespaces" open>
@@ -84,12 +88,10 @@ const apiIndexHref = versionId === 'latest' ?
       <nav class="docs-breadcrumb" aria-label="Breadcrumb">
         <a href="/docs/">Docs</a>
         <span aria-hidden="true">/</span>
-        <a href={docsHref}>{versionLabel}</a>
-        <span aria-hidden="true">/</span>
         {symbolRoute ? (
-          <a href={apiIndexHref}>API Reference</a>
+          <a href={cppIndexHref}>C++ Reference</a>
         ) : (
-          <span aria-current="page">API Reference</span>
+          <span aria-current="page">C++ Reference</span>
         )}
         {symbolRoute && (
           <>
@@ -100,11 +102,17 @@ const apiIndexHref = versionId === 'latest' ?
       </nav>
       {commitSha && (
         <div class="docs-provenance">
-          <span>MrDocs C++ Reference · {versionLabel} · <code>{commitSha.slice(0, 12)}</code></span>
+          <span>
+            {versionLabel} · C++ Source Reference · <code>{commitSha.slice(0, 12)}</code>
+          </span>
+          <a href={`https://github.com/bnorthern42/GridLock/tree/${commitSha}`}>
+            View source tree
+          </a>
         </div>
       )}
       <slot />
       <CodeCopyEnhancer client:idle />
     </div>
+    <aside class="docs-toc" aria-label="Reference context"></aside>
   </div>
 </SiteLayout>

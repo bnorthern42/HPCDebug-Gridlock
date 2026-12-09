@@ -23,11 +23,11 @@ test('isolates historical release links and content per revision', () => {
   const v090Docs = ingestDocumentation(reader, histRev, {basePath: '/docs/v0.9.0/'});
   const v010Docs = ingestDocumentation(reader, histRev, {basePath: '/docs/v0.10.0/'});
 
-  const v090Guide = v090Docs.bundle.documents.find((d) => d.route === 'nested/guide');
-  const v010Guide = v010Docs.bundle.documents.find((d) => d.route === 'nested/guide');
+  const v090Guide = v090Docs.bundle.documents.find((d) => d.route === 'user/nested/guide');
+  const v010Guide = v010Docs.bundle.documents.find((d) => d.route === 'user/nested/guide');
 
-  expect(v090Guide.href).toBe('/docs/v0.9.0/nested/guide/');
-  expect(v010Guide.href).toBe('/docs/v0.10.0/nested/guide/');
+  expect(v090Guide.href).toBe('/docs/v0.9.0/user/nested/guide/');
+  expect(v010Guide.href).toBe('/docs/v0.10.0/user/nested/guide/');
   expect(v090Guide.html).toContain('Historical guide');
   expect(v090Guide.html).not.toContain('/docs/v0.10.0/');
 });

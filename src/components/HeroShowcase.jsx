@@ -54,8 +54,8 @@ export default function HeroShowcase({
                 Documentation
                 <Icons.ArrowRight size={15} aria-hidden="true" />
               </a>
-              <a className={styles.inlineLink} href="/docs/api/">
-                C++ API Reference
+              <a className={styles.inlineLink} href="/docs/cpp/">
+                C++ Source Reference
                 <Icons.ArrowUpRight size={13} aria-hidden="true" />
               </a>
             </motion.div>
@@ -117,7 +117,7 @@ export default function HeroShowcase({
                   GridLock workspace — MPI source, x86_64 disassembly,
                   variables, and hex memory view
                 </span>
-                <a href="/docs/gallery/">
+                <a href="/docs/user/gallery/">
                   View gallery
                   <Icons.ArrowRight size={12} aria-hidden="true" />
                 </a>

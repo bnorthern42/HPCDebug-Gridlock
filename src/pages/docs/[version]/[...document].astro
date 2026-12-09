@@ -2,7 +2,7 @@
 import {ExternalLink} from 'lucide-react';
 
 import {
-  groupDocuments,
+  groupDocumentsBySection,
   loadVersionBundle,
   versionIndex,
 } from '../../../content/documentation.js';
@@ -17,13 +17,16 @@ export function getStaticPaths() {
       continue;
     }
     const bundle = loadVersionBundle(entry.id);
-    const groups = groupDocuments(bundle.documents);
+    const userGroups = groupDocumentsBySection(bundle.documents, 'user');
+    const devGroups = groupDocumentsBySection(bundle.documents, 'developer');
     for (const document of bundle.documents) {
+      const section = document.section ?? 'user';
       paths.push({
         params: {version: entry.id, document: document.route},
         props: {
           document,
-          groups,
+          section,
+          groups: section === 'developer' ? devGroups : userGroups,
           commitSha: bundle.commitSha,
           versionId: entry.id,
           versionLabel: entry.tag,
@@ -38,6 +41,7 @@ export function getStaticPaths() {
 
 const {
   document,
+  section,
   groups,
   commitSha,
   versionId,
@@ -52,6 +56,7 @@ const indexable = versionId !== versionIndex.latest;
 <DocumentationLayout
   title={document.title}
   current={document.route}
+  section={section}
   headings={document.headings}
   groups={groups}
   versionId={versionId}
@@ -73,7 +78,7 @@ const indexable = versionId !== versionIndex.latest;
     {indexable && (
       <>
         <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-        <span hidden data-pagefind-filter="kind:docs"></span>
+        <span hidden data-pagefind-filter={`kind:${section}`}></span>
         <span hidden data-pagefind-meta={`title:${document.title}`}></span>
       </>
     )}

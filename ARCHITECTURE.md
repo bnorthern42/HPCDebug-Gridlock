@@ -14,7 +14,7 @@ HPCDebug.com is the official independent website and documentation portal for Gr
 | Search | Pagefind |
 | Testing | Vitest for consequential logic and integration boundaries, browser tests for critical workflows |
 | Documentation ownership | Hybrid |
-| Version scope | Verified published releases, with the latest stable GitHub Release as canonical `/docs/` and `/docs/api/` |
+| Version scope | Verified published releases, with the latest stable GitHub Release driving `/docs/user/`, `/docs/developer/`, and `/docs/cpp/` |
 
 The website repository is the only writable workspace. The external GridLock checkout at `../Gridlock` is read-only, including its Git and associated content. Stage any future source snapshots, extraction inputs, caches and intermediate outputs inside the site repository. Resolve filesystem paths before writes and use read-only sandboxing or mounts where available. The [execution policy](agent.md) applies to all future work.
 
@@ -42,7 +42,7 @@ Future ingestion should resolve committed inputs through this reader and use the
 
 **Information architecture.** Use Get Started, User Guide, Parallel Debugging, Analysis, Plugins, Reference and Project. Use release-specific menus drawn from available pages. Keep a release picker accessible from every documentation page. Consolidate the user path through overlapping pages by choosing canonical routes and retaining compatibility aliases. Keep contributor audits connected to their source version. The [documentation audit](audit/DOCUMENTATION_AUDIT.md) maps the source corpus to this proposal.
 
-**Static deployment and versioning.** Generate and publish a static Pages artifact with the custom domain configured. Serve `/docs/` as the canonical latest stable documentation and `/docs/api/` as the latest stable C++ API reference. Place historical release docs at `/docs/<release-version>/` and historical API docs under `/docs/<release-version>/api/`. Static redirect pages map legacy `/docs/latest/*` and `/docs/nightly/*` URLs to `/docs/*` without duplicating search index entries. Measure artifact size and indexing/runtime costs as releases accumulate. See the [versioning audit](audit/VERSIONING_AUDIT.md).
+**Static deployment and versioning.** Generate and publish a static Pages artifact with the custom domain configured. Serve `/docs/` as the documentation hub landing page, `/docs/user/` as User Documentation, `/docs/developer/` as Developer Documentation, and `/docs/cpp/` as the MrDocs C++ Source Reference. Place historical release docs at `/docs/<release-version>/user/`, `/docs/<release-version>/developer/`, and `/docs/<release-version>/cpp/`. Static redirect pages map legacy `/docs/api/*`, `/docs/latest/*`, `/docs/nightly/*`, and flat `/docs/<slug>/` URLs to their canonical destinations without duplicating search index entries. Measure artifact size and indexing/runtime costs as releases accumulate. See the [versioning audit](audit/VERSIONING_AUDIT.md).
 
 **API extraction.** Build the MrDocs pipeline from isolated committed snapshots and real compilation commands. Track optional configuration, generated Qt inputs, compiler versions and first-party coverage explicitly. Publish only validated profiles and keep diagnostics available to maintainers. See the [feasibility audit](audit/MRDOCS_FEASIBILITY.md).
 

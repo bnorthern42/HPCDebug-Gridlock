@@ -1,3 +1,62 @@
+.docs-section-bar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.docs-section-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.docs-section-home {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.docs-section-home:hover {
+  color: var(--ink);
+}
+
+.docs-section-sep {
+  color: var(--subtle);
+  font-size: 0.8rem;
+}
+
+.docs-section-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.docs-section-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--small-radius);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.docs-section-tab:hover {
+  color: var(--ink);
+  background: var(--surface-elevated);
+}
+
+.docs-section-tab[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-surface);
+  font-weight: 600;
+}
+
 .docs-layout {
   width: min(2440px, 100% - 2 * var(--gutter));
   display: grid;

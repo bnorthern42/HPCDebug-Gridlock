@@ -82,7 +82,7 @@ export default function ReleaseDownloader({
   releases = [],
   latestStableTag = null,
   availableDocVersions = [],
-  installHref = '/docs/installation-and-building/',
+  installHref = '/docs/user/installation-and-building/',
 }) {
   const [selectedTag, setSelectedTag] = React.useState(
       latestStableTag || releases[0]?.tagName || '');

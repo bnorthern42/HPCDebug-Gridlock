@@ -5,11 +5,12 @@ import {MARKDOWN_EXTENSION} from '../git/tree-reader.js';
 import {contentHash} from './assets.js';
 import {allowedExternal, externalTarget, resolveLocal} from './links.js';
 import {parseMarkdown, renderMarkdown, visitElements} from './markdown.js';
+import {classifyDocument} from './sections.js';
 
 const DEFAULT_BASE_PATH = '/docs/';
 const ASSET_ROOT = '/docs/assets/';
 
-export function documentRoute(sourcePath) {
+export function legacyDocumentRoute(sourcePath) {
   const relative = sourcePath.startsWith('docs/') ?
     sourcePath.slice(5) : `project/${sourcePath}`;
   const segments = relative.replace(MARKDOWN_EXTENSION, '').split('/')
@@ -20,6 +21,11 @@ export function documentRoute(sourcePath) {
     throw new Error(`Cannot assign a documentation route to ${sourcePath}.`);
   }
   return segments.join('/');
+}
+
+export function documentRoute(sourcePath) {
+  const {section} = classifyDocument(sourcePath);
+  return `${section}/${legacyDocumentRoute(sourcePath)}`;
 }
 
 function assetType(bytes) {
@@ -200,9 +206,14 @@ export function ingestDocumentation(reader, revision, options = {}) {
     });
     const {route, href, headings, title, showTitle, sourcePath, sourceBlob} =
       document;
-    rendered.push({route, href, headings, title, showTitle, sourcePath, sourceBlob,
+    const {section, category} = classifyDocument(sourcePath);
+    const legacyRoute = legacyDocumentRoute(sourcePath);
+    rendered.push({
+      route, legacyRoute, section, category, href, headings, title, showTitle,
+      sourcePath, sourceBlob,
       unresolvedCount: unresolved.length - start,
-      html: renderMarkdown(document.tree)});
+      html: renderMarkdown(document.tree),
+    });
   }
 
   const files = [...assets.values()].sort((left, right) =>

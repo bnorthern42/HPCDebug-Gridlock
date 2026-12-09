@@ -1,0 +1,49 @@
+---
+import {BookOpen, Code2, Wrench} from 'lucide-react';
+
+const {versionId = 'latest', activeSection = ''} = Astro.props;
+const prefix = versionId === 'latest' ?
+  '/docs' :
+  `/docs/${encodeURIComponent(versionId)}`;
+
+const tabs = [
+  {
+    id: 'user',
+    label: 'User Guide',
+    href: `${prefix}/user/`,
+    icon: 'user',
+  },
+  {
+    id: 'developer',
+    label: 'Developer Guide',
+    href: `${prefix}/developer/`,
+    icon: 'developer',
+  },
+  {
+    id: 'cpp',
+    label: 'C++ Reference',
+    href: `${prefix}/cpp/`,
+    icon: 'cpp',
+  },
+];
+---
+<div class="docs-section-bar">
+  <nav class="shell docs-section-nav" aria-label="Documentation sections">
+    <a class="docs-section-home" href="/docs/">Docs</a>
+    <span class="docs-section-sep" aria-hidden="true">/</span>
+    <div class="docs-section-tabs">
+      {tabs.map((tab) => (
+        <a
+          class="docs-section-tab"
+          href={tab.href}
+          aria-current={activeSection === tab.id ? 'page' : undefined}
+        >
+          {tab.icon === 'user' && <BookOpen size={14} aria-hidden="true" />}
+          {tab.icon === 'developer' && <Wrench size={14} aria-hidden="true" />}
+          {tab.icon === 'cpp' && <Code2 size={14} aria-hidden="true" />}
+          <span>{tab.label}</span>
+        </a>
+      ))}
+    </div>
+  </nav>
+</div>
