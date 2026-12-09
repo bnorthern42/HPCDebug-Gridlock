@@ -1,0 +1,35 @@
+---
+import {getCollection} from 'astro:content';
+
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+<SiteLayout
+  title="Blog & Development Updates — HPCDebug"
+  description="Website-authored announcements and development updates for GridLock and HPCDebug.com."
+>
+  <section class="shell section" aria-labelledby="blog-heading">
+    <p class="eyebrow"><span></span> BLOG &amp; UPDATES</p>
+    <h1 id="blog-heading">Development updates</h1>
+    <p class="intro">
+      Website-authored announcements and portal updates for GridLock.
+      Upstream release history is published on the <a href="/changelog/" style="color: var(--accent); text-decoration: underline;">changelog</a>.
+    </p>
+    <div class="docs-versions-grid" style="margin-top: 28px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+      {posts.map((post) => (
+        <a class="docs-version-card" href={`/blog/${post.id}/`}>
+          <strong>{post.data.title}</strong>
+          <span>
+            {post.data.pubDate.toISOString().slice(0, 10)} · {post.data.author}
+          </span>
+          <span style="margin-top: 6px; color: var(--ink);">
+            {post.data.description}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</SiteLayout>

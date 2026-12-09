@@ -7,6 +7,7 @@ const {
   releaseVerification = 'unverified',
   publication = 'not-published',
   available = true,
+  markdownFileCount = 0,
   tag = versionId,
 } = versionInfo;
 
@@ -20,6 +21,9 @@ if (versionId === 'nightly') {
 } else if (!available) {
   tone = 'warning';
   message = `Release ${tag} does not include a docs/ directory in the upstream repository.`;
+} else if (markdownFileCount > 0 && markdownFileCount < 10) {
+  tone = 'warning';
+  message = `Sparse historical documentation (${tag}): this archive contains only the ${markdownFileCount} document(s) committed under docs/ at this tag. Modern guides are not substituted.`;
 } else if (channel === 'prerelease') {
   tone = 'warning';
   message = `Prerelease snapshot (${tag}). Release verification: ${releaseVerification}; publication status: ${publication}.`;

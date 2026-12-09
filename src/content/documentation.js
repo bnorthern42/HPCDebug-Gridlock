@@ -115,7 +115,12 @@ export function groupDocuments(documents) {
   const buckets = new Map(GROUP_ORDER.map((title) => [title, []]));
   for (const doc of documents) {
     const group = classifyGroup(doc.sourcePath);
-    buckets.get(group).push(doc);
+    buckets.get(group).push({
+      route: doc.route,
+      href: doc.href,
+      title: doc.title,
+      sourcePath: doc.sourcePath,
+    });
   }
   const groups = [];
   for (const title of GROUP_ORDER) {

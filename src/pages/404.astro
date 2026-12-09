@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+<SiteLayout
+  title="Page not found — HPCDebug"
+  description="The requested page on HPCDebug.com could not be found."
+>
+  <section class="shell section" aria-labelledby="not-found-heading">
+    <p class="eyebrow"><span></span> 404 NOT FOUND</p>
+    <h1 id="not-found-heading">Page not found</h1>
+    <p class="intro">
+      The requested documentation page, API symbol, or route does not exist at
+      this URL. Use <code>Ctrl+K</code> / <code>Cmd+K</code> to search, or
+      continue from one of the sections below.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="/docs/">Browse documentation</a>
+      <a class="button" href="/download/">Downloads</a>
+      <a class="button" href="/">Home</a>
+    </div>
+  </section>
+</SiteLayout>

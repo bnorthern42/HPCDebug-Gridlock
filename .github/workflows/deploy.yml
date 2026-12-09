@@ -1,0 +1,96 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      GRIDLOCK_SOURCE_ROOT: .gridlock-source
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Acquire isolated upstream GridLock object store
+        run: >-
+          git clone --no-checkout --branch v0.15.0-stability-run
+          https://github.com/bnorthern42/GridLock.git .gridlock-source
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Sync GitHub Releases metadata
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm releases:sync
+
+      - name: Generate documentation archive
+        run: pnpm docs:generate:all
+
+      - name: Generate MrDocs API reference when available
+        run: |
+          if command -v mrdocs >/dev/null 2>&1; then
+            pnpm api:generate
+            pnpm api:validate
+          else
+            echo "mrdocs not installed on runner; skipping API extraction."
+          fi
+
+      - name: Run lint and unit/integration tests
+        run: pnpm check
+
+      - name: Build static site and Pagefind index
+        run: pnpm build
+
+      - name: Validate deployment artifact size
+        run: pnpm site:size
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Run browser verification
+        run: pnpm test:e2e
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

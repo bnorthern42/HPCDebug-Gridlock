@@ -86,7 +86,7 @@ const installHref = latestTag ?
         for Meson/Ninja and CMake source builds.
       </p>
       <p style="margin-top: 12px; color: var(--muted); font-size: .88rem;">
-        <Terminal size={14} style="vertical-align: middle;" aria-hidden="true" />{' '}
+        <Terminal size={14} style={{verticalAlign: 'middle'}} aria-hidden="true" />{' '}
         Synced from <code>{cache.repository}</code>
         {cache.syncedAt ? ` at ${cache.syncedAt}` : ''}.
       </p>

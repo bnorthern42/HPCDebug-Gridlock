@@ -160,7 +160,7 @@ h3 { font-size: clamp(1.12rem, 1.7vw, 1.4rem); letter-spacing: -.032em; }
   align-items: center;
 }
 .header-actions { justify-self: end; gap: 8px; }
-.header-nav, .footer-row nav { gap: clamp(14px, 2.4vw, 32px); }
+.header-nav, .footer-row nav { gap: clamp(14px, 2.4vw, 32px); flex-wrap: wrap; }
 .header-nav a, .footer-row nav a {
   display: inline-flex;
   align-items: center;
@@ -206,6 +206,7 @@ h3 { font-size: clamp(1.12rem, 1.7vw, 1.4rem); letter-spacing: -.032em; }
 @media (max-width: 620px) {
   .header-row { grid-template-columns: 1fr auto; gap: 0 8px; padding-top: 8px; }
   .header-actions { grid-column: 2; grid-row: 1; }
+  .header-actions .button.compact { display: none; }
   .header-nav { grid-column: 1 / -1; }
   .brand { font-size: 1.2rem; }
   .footer-row p { flex: 0 0 100%; order: 2; }

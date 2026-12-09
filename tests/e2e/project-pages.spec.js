@@ -1,0 +1,37 @@
+import {expect, test} from '@playwright/test';
+
+test.describe('Downloads and project pages', () => {
+  test('renders verified releases and interactive asset selection on /download/', async ({page}) => {
+    await page.goto('/download/');
+    await expect(page.getByRole('heading', {name: 'Download GridLock'})).toBeVisible();
+    await expect(page.getByRole('link', {name: /Latest stable: v0\.14\.2/})).toBeVisible();
+
+    const select = page.getByLabel('Select release');
+    await expect(select).toHaveAttribute('data-hydrated', 'true');
+    await expect(page.getByText('GridLock-0.14.2-x86_64.AppImage', {exact: true})).toBeVisible();
+
+    await select.selectOption('v0.14.1');
+    await expect(page.getByText('GridLock-0.14.1-x86_64.AppImage', {exact: true})).toBeVisible();
+  });
+
+  test('renders blog index and post from Astro content collection', async ({page}) => {
+    await page.goto('/blog/');
+    await expect(page.getByRole('heading', {name: 'Development updates'})).toBeVisible();
+    await page.getByRole('link', {name: /HPCDebug\.com Documentation & Release Portal/}).click();
+    await expect(page).toHaveURL(/\/blog\/hpcdebug-portal-launch\/$/);
+    await expect(page.getByRole('heading', {name: 'HPCDebug.com Documentation & Release Portal'}))
+        .toBeVisible();
+  });
+
+  test('renders imported roadmap, changelog, and contributing pages with provenance', async ({page}) => {
+    for (const [route, expectedHeading] of [
+      ['/roadmap/', /Roadmap/i],
+      ['/changelog/', /Changelog/i],
+      ['/contributing/', /Contributing/i],
+    ]) {
+      await page.goto(route);
+      await expect(page.locator('.docs-provenance')).toContainText('Imported from upstream');
+      await expect(page.locator('.docs-article h1').first()).toContainText(expectedHeading);
+    }
+  });
+});

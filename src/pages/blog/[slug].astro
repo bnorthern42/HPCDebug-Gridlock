@@ -1,0 +1,35 @@
+---
+import {getCollection, render} from 'astro:content';
+import {ArrowLeft} from 'lucide-react';
+
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({
+    params: {slug: post.id},
+    props: {post},
+  }));
+}
+
+const {post} = Astro.props;
+const {Content} = await render(post);
+---
+<SiteLayout
+  title={`${post.data.title} — HPCDebug Blog`}
+  description={post.data.description}
+>
+  <article class="shell section docs-article" style="max-width: 76ch;" aria-labelledby="post-title">
+    <p class="docs-breadcrumb" style="margin-bottom: 14px;">
+      <a href="/blog/"><ArrowLeft size={14} style={{verticalAlign: 'middle'}} aria-hidden="true" /> All updates</a>
+      <span aria-hidden="true">/</span>
+      <span>{post.data.pubDate.toISOString().slice(0, 10)}</span>
+    </p>
+    <h1 id="post-title">{post.data.title}</h1>
+    <p style="color: var(--muted); font-size: .9rem; margin-bottom: 24px;">
+      By {post.data.author}
+    </p>
+    <Content />
+  </article>
+</SiteLayout>

@@ -1,7 +1,7 @@
 ---
 import {ArrowUpRight} from 'lucide-react';
 
-import {releasesUrl, repositoryUrl} from '../content/gridlock.js';
+import {repositoryUrl} from '../content/gridlock.js';
 import Brand from './Brand.astro';
 ---
 <footer class="site-footer">
@@ -10,7 +10,11 @@ import Brand from './Brand.astro';
     <p>HPCDebug.com · The independent home for GridLock</p>
     <nav aria-label="Footer navigation">
       <a href="/docs/">Docs</a>
-      <a href={releasesUrl}>Downloads</a>
+      <a href="/download/">Downloads</a>
+      <a href="/blog/">Blog</a>
+      <a href="/roadmap/">Roadmap</a>
+      <a href="/changelog/">Changelog</a>
+      <a href="/contributing/">Contributing</a>
       <a href={repositoryUrl}>GitHub <ArrowUpRight size={13} aria-hidden="true" /></a>
     </nav>
   </div>

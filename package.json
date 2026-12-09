@@ -21,11 +21,14 @@
     "build": "pnpm docs:generate && pnpm docs:validate && astro build && pagefind --site dist",
     "preview": "astro preview",
     "docs:generate": "node tooling/commands/documentation.js generate",
+    "docs:generate:all": "node tooling/commands/documentation.js generate-all",
     "docs:validate": "node tooling/commands/documentation.js validate",
+    "site:size": "node tooling/commands/site-size.js",
     "api:generate": "node tooling/commands/api.js generate",
     "api:validate": "node tooling/commands/api.js validate"
   },
   "devDependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@eslint/js": "10.0.1",
     "@playwright/test": "^1.65.2",
     "eslint": "10.16.0",

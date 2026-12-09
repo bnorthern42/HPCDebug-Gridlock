@@ -26,13 +26,40 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm check` | Lint and the full non-interactive test suite |
 | `pnpm versions:discover` | Discover local tags and write the validated version manifest |
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
-| `pnpm docs:generate` | Generate sanitized nightly article HTML and content-addressed images |
+| `pnpm releases:sync` | Sync public GitHub Releases metadata and match verified tags |
+| `pnpm docs:generate` | Generate sanitized documentation HTML and content-addressed images |
+| `pnpm docs:generate:all` | Incrementally generate documentation for nightly and all eligible releases |
 | `pnpm docs:validate` | Validate the generated routes and asset digests against the pinned manifest |
 | `pnpm api:generate` | Export an isolated snapshot, configure Meson, and run MrDocs API extraction |
 | `pnpm api:validate` | Validate generated API manifests and HTML route files |
+| `pnpm site:size` | Measure `dist/` artifact size against 800 MB warn / 1 GB fail limits |
 | `pnpm test:e2e` | Run Playwright browser tests against the built site |
 
-The GitHub Pages workflow builds and publishes the static artifact from `master` or a manual dispatch. Configure the repository’s Pages source to GitHub Actions and set the custom domain to `hpcdebug.com` with the corresponding DNS records.
+## Deployment & custom domain (GitHub Pages + Squarespace DNS)
+
+GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branches) and `.github/workflows/deploy.yml` (`master` and manual dispatch) run frozen dependency installation, isolated upstream acquisition (`.gridlock-source`), release synchronization, documentation generation, optional MrDocs extraction, `pnpm check`, `pnpm build` (Astro + Pagefind), `pnpm site:size`, and `pnpm test:e2e` before uploading and deploying the static `dist/` artifact to GitHub Pages.
+
+### Squarespace DNS configuration for `hpcdebug.com`
+
+`public/CNAME` configures the apex domain `hpcdebug.com`. In Squarespace Domains (DNS Settings), configure the following official GitHub Pages records:
+
+| Host | Type | Value |
+| --- | --- | --- |
+| `@` | `A` | `185.199.108.153` |
+| `@` | `A` | `185.199.109.153` |
+| `@` | `A` | `185.199.110.153` |
+| `@` | `A` | `185.199.111.153` |
+| `@` | `AAAA` | `2606:50c0:8000::153` |
+| `@` | `AAAA` | `2606:50c0:8001::153` |
+| `@` | `AAAA` | `2606:50c0:8002::153` |
+| `@` | `AAAA` | `2606:50c0:8003::153` |
+| `www` | `CNAME` | `bnorthern42.github.io` |
+
+### HTTPS enforcement & rollback
+
+1. In the GitHub repository **Settings → Pages**, set **Source** to **GitHub Actions** and **Custom domain** to `hpcdebug.com`.
+2. Once DNS propagation completes and GitHub issues the TLS certificate, enable **Enforce HTTPS**.
+3. **Rollback**: To roll back a production deployment, revert the commit on `master` (or re-run a prior passing **Deploy to GitHub Pages** workflow run from the Actions tab) so the static artifact is rebuilt and redeployed cleanly.
 
 Homepage feature copy and guide links are based on GridLock’s `v0.14.2` tree at `85430b7bdf852b4254cb39ecbae4efcd1a8bb275`. The three WebP screenshots derive from these paths in that tree.
 

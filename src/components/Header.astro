@@ -2,13 +2,17 @@
 import {ArrowUpRight, Download} from 'lucide-react';
 
 import {versionIndex} from '../content/documentation.js';
-import {releasesUrl, repositoryUrl} from '../content/gridlock.js';
+import {repositoryUrl} from '../content/gridlock.js';
 import Brand from './Brand.astro';
 import SearchDialog from './SearchDialog.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
-const onDocs = Astro.url.pathname.startsWith('/docs');
-const match = Astro.url.pathname.match(/^\/docs\/([^/]+)\//);
+const path = Astro.url.pathname;
+const onDocs = path.startsWith('/docs');
+const onDownload = path.startsWith('/download');
+const onBlog = path.startsWith('/blog');
+const onRoadmap = path.startsWith('/roadmap');
+const match = path.match(/^\/docs\/([^/]+)\//);
 const pathVersion = match ? decodeURIComponent(match[1]) : 'all';
 const defaultVersion = pathVersion === 'assets' || pathVersion === 'latest' ?
   'all' : pathVersion;
@@ -23,8 +27,10 @@ const searchVersions = [
   <div class="shell header-row">
     <Brand />
     <nav class="header-nav" aria-label="Main navigation">
-      <a href="/#capabilities">Features</a>
       <a href="/docs/" aria-current={onDocs ? 'page' : undefined}>Docs</a>
+      <a href="/download/" aria-current={onDownload ? 'page' : undefined}>Downloads</a>
+      <a href="/blog/" aria-current={onBlog ? 'page' : undefined}>Blog</a>
+      <a href="/roadmap/" aria-current={onRoadmap ? 'page' : undefined}>Roadmap</a>
       <a href={repositoryUrl}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
     </nav>
     <div class="header-actions">
@@ -34,7 +40,7 @@ const searchVersions = [
         defaultVersion={defaultVersion}
       />
       <ThemeToggle client:load />
-      <a class="button compact" href={releasesUrl}>
+      <a class="button compact" href="/download/">
         <Download size={16} aria-hidden="true" /> Download
       </a>
     </div>

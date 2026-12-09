@@ -109,8 +109,8 @@ test.describe('Version navigation and theme selection', () => {
     await selector.selectOption('v0.14.2');
     await expect(page).toHaveURL(/\/docs\/v0\.14\.2\/quickstart-and-workflows\/$/);
 
-    const notice = page.getByRole('note');
-    await expect(notice).toContainText('v0.14.2');
+    const provenance = page.locator('.docs-provenance');
+    await expect(provenance).toContainText('v0.14.2');
 
     const internalDocLink = page.locator('.docs-article a[href^="/docs/"]').first();
     await expect(internalDocLink).toHaveAttribute('href', /^\/docs\/v0\.14\.2\//);
@@ -132,8 +132,11 @@ test.describe('Version navigation and theme selection', () => {
     await page.goto('/docs/v0.1.0-alpha/');
     await expect(page.getByRole('note')).toContainText('does not include a docs/ directory');
 
+    await page.goto('/docs/v0.2.0-beta/');
+    await expect(page.getByRole('note')).toContainText('Sparse historical documentation');
+
     await page.goto('/docs/latest/');
-    await expect(page.locator('.docs-article')).toContainText('No stable release is currently verified and published');
+    await expect(page.locator('.docs-article')).toContainText('Latest (v0.14.2)');
   });
 
   test('persists theme selection across documentation navigation', async ({page}) => {

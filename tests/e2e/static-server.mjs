@@ -32,6 +32,12 @@ const server = http.createServer((req, res) => {
     target = path.join(target, 'index.html');
   }
   if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    const notFoundPage = path.join(DIST_DIR, '404.html');
+    if (fs.existsSync(notFoundPage)) {
+      res.writeHead(404, {'Content-Type': 'text/html; charset=utf-8'});
+      fs.createReadStream(notFoundPage).pipe(res);
+      return;
+    }
     res.writeHead(404).end('Not found');
     return;
   }

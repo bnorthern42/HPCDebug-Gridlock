@@ -1,0 +1,42 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import {
+  documentation,
+  loadVersionBundle,
+  versionIndex,
+} from '../../content/documentation.js';
+import {repositoryUrl} from '../../content/gridlock.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+const bundle = versionIndex.latest ?
+  loadVersionBundle(versionIndex.latest) : documentation;
+const versionLabel = versionIndex.latest ?? 'nightly';
+const doc = bundle.documents.find((d) => d.sourcePath === 'CONTRIBUTING.md');
+const sourceUrl = doc ?
+  `${repositoryUrl}/blob/${bundle.commitSha}/${doc.sourcePath}` :
+  `${repositoryUrl}/tree/${bundle.commitSha}`;
+---
+<SiteLayout
+  title="Contributing to GridLock — HPCDebug"
+  description="Imported upstream contribution guidelines, testing policies, and project standards for GridLock."
+>
+  <section class="shell section" style="max-width: 82ch;" aria-labelledby="contributing-heading">
+    <p class="eyebrow"><span></span> CONTRIBUTING</p>
+    <div class="docs-provenance">
+      <span>
+        Imported from upstream ({versionLabel}) · <code>{bundle.commitSha.slice(0, 12)}</code>
+      </span>
+      <a href={sourceUrl}>View source <ExternalLink size={14} aria-hidden="true" /></a>
+    </div>
+    {doc ? (
+      <article class="docs-article">
+        {doc.showTitle && <h1 id="contributing-heading">{doc.title}</h1>}
+        <Fragment set:html={doc.html} />
+      </article>
+    ) : (
+      <p class="intro">No committed contributing guide was found in this revision.</p>
+    )}
+  </section>
+</SiteLayout>

@@ -1,0 +1,43 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import {
+  documentation,
+  loadVersionBundle,
+  versionIndex,
+} from '../../content/documentation.js';
+import {repositoryUrl} from '../../content/gridlock.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import '../../styles/docs.css';
+
+const bundle = versionIndex.latest ?
+  loadVersionBundle(versionIndex.latest) : documentation;
+const versionLabel = versionIndex.latest ?? 'nightly';
+const doc = bundle.documents.find((d) => d.sourcePath === 'docs/ROADMAP.md') ??
+  bundle.documents.find((d) => d.sourcePath === 'ROADMAP.md');
+const sourceUrl = doc ?
+  `${repositoryUrl}/blob/${bundle.commitSha}/${doc.sourcePath}` :
+  `${repositoryUrl}/tree/${bundle.commitSha}`;
+---
+<SiteLayout
+  title="GridLock Roadmap — HPCDebug"
+  description="Imported upstream engineering roadmap for GridLock."
+>
+  <section class="shell section" style="max-width: 82ch;" aria-labelledby="roadmap-heading">
+    <p class="eyebrow"><span></span> ROADMAP</p>
+    <div class="docs-provenance">
+      <span>
+        Imported from upstream ({versionLabel}) · <code>{bundle.commitSha.slice(0, 12)}</code>
+      </span>
+      <a href={sourceUrl}>View source <ExternalLink size={14} aria-hidden="true" /></a>
+    </div>
+    {doc ? (
+      <article class="docs-article">
+        {doc.showTitle && <h1 id="roadmap-heading">{doc.title}</h1>}
+        <Fragment set:html={doc.html} />
+      </article>
+    ) : (
+      <p class="intro">No committed roadmap document was found in this revision.</p>
+    )}
+  </section>
+</SiteLayout>
