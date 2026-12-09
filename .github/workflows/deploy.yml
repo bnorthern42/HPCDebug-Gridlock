@@ -20,6 +20,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       GRIDLOCK_SOURCE_ROOT: .gridlock-source
+      MRDOCS_VERSION: '2026.11.10'
       CCACHE_COMPRESS: '1'
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -47,15 +48,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Restore cached generated snapshots and MrDocs output
+      - name: Restore cached GitHub snapshots and deduplicated assets
         uses: actions/cache@v4
         with:
           path: |
-            .work/generated
+            .work/generated/releases.json
+            .work/generated/issues.json
+            .work/generated/discussions.json
             .work/assets
-          key: ${{ runner.os }}-generated-${{ github.sha }}
+          key: ${{ runner.os }}-snapshots-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-generated-
+            ${{ runner.os }}-snapshots-
 
       - name: Sync GitHub Releases, Issues, and Discussions
         env:
@@ -66,14 +69,94 @@ jobs:
       - name: Generate documentation archive
         run: pnpm docs:generate:all
 
-      - name: Generate MrDocs API reference when available
+      - name: Resolve latest stable GridLock release commit
+        id: release
         run: |
-          if command -v mrdocs >/dev/null 2>&1; then
-            pnpm api:generate
-            pnpm api:validate
-          else
-            echo "mrdocs not installed on runner; skipping API extraction."
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(
+              fs.readFileSync(".work/generated/versions.json", "utf8"),
+            );
+            const latest = manifest.versions.find(
+              (v) => v.routeId === manifest.latest,
+            );
+            if (!latest) {
+              throw new Error("No latest stable release found in versions.json");
+            }
+            fs.appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              `tag=${latest.tag}\ncommit_sha=${latest.commitSha}\n`,
+            );
+            console.log(
+              `Resolved latest stable release: ${latest.tag} (${latest.commitSha})`,
+            );
+          '
+
+      - name: Cache MrDocs C++ Source Reference
+        id: mrdocs-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .work/generated/api/latest
+            .work/generated/api/index.json
+          key: >-
+            ${{ runner.os }}-mrdocs-${{ env.MRDOCS_VERSION }}-${{ steps.release.outputs.commit_sha }}-${{ hashFiles('tooling/lib/api/**', 'tooling/commands/api.js') }}
+
+      - name: Install GridLock build dependencies and MrDocs
+        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang \
+            cmake \
+            meson \
+            ninja-build \
+            pkg-config \
+            xz-utils \
+            qt6-base-dev \
+            qt6-base-dev-tools \
+            libqt6svg6-dev \
+            libqt6sql6-sqlite \
+            libsqlite3-dev \
+            libluajit-5.1-dev \
+            libelf-dev \
+            libdw-dev \
+            openmpi-bin \
+            libopenmpi-dev \
+            libomp-dev
+          mkdir -p /tmp/mrdocs
+          curl -fsSL \
+            "https://github.com/cppalliance/mrdocs/releases/download/${MRDOCS_VERSION}/MrDocs-${MRDOCS_VERSION}-Linux.tar.xz" \
+            -o /tmp/mrdocs.tar.xz
+          tar -xJf /tmp/mrdocs.tar.xz -C /tmp/mrdocs
+          MRDOCS_BIN="$(find /tmp/mrdocs -type f -name mrdocs | head -n 1)"
+          if [ -z "${MRDOCS_BIN}" ]; then
+            echo "MrDocs binary not found after extraction" >&2
+            exit 1
           fi
+          echo "$(dirname "${MRDOCS_BIN}")" >> "$GITHUB_PATH"
+          "${MRDOCS_BIN}" --version
+
+      - name: Checkout isolated GridLock release snapshot with submodules
+        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        env:
+          COMMIT_SHA: ${{ steps.release.outputs.commit_sha }}
+        run: |
+          SNAPSHOT_DIR=".work/generated/api-work/snapshots/${COMMIT_SHA}"
+          rm -rf "${SNAPSHOT_DIR}"
+          mkdir -p "$(dirname "${SNAPSHOT_DIR}")"
+          git clone --no-checkout .gridlock-source "${SNAPSHOT_DIR}"
+          git -C "${SNAPSHOT_DIR}" checkout --detach "${COMMIT_SHA}"
+          git -C "${SNAPSHOT_DIR}" submodule update --init --depth 1 \
+            external/Qt-Advanced-Stylesheets
+          printf '%s\n' "${COMMIT_SHA}" > "${SNAPSHOT_DIR}/.snapshot-commit"
+
+      - name: Generate MrDocs C++ Source Reference
+        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        run: pnpm api:generate
+
+      - name: Validate latest C++ Source Reference
+        run: pnpm api:validate -- --require-latest
 
       - name: Run lint and unit/integration tests
         run: pnpm check

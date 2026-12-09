@@ -138,7 +138,7 @@ export function generateApiForVersion(
   }
 
   const snapshotDir = exportCommittedSnapshot(config, record.commitSha);
-  const acssInstallDir = ensureQtAdvancedStylesheets(config);
+  const acssInstallDir = ensureQtAdvancedStylesheets(config, snapshotDir);
   const meson = prepareMesonBuild(
       config, record.commitSha, snapshotDir, acssInstallDir);
 
@@ -245,10 +245,14 @@ function main(args) {
         `${result.releaseTag} (${versionId})${cacheNote} ` +
         `in ${result.durationMs} ms (${result.outputBytes} bytes).`);
   } else if (command === 'validate') {
-    const {totalPages, totalBytes} = validateGeneratedApi(config);
+    const requireLatest = args.includes('--require-latest');
+    const {totalPages, totalBytes} = validateGeneratedApi(
+        config, {requireLatest});
     console.log(`Validated ${totalPages} API pages (${totalBytes} bytes).`);
   } else {
-    throw new Error('Use api.js generate [--version=<id>] [--force] or validate.');
+    throw new Error(
+        'Use api.js generate [--version=<id>] [--force] or ' +
+        'validate [--require-latest].');
   }
 }
 

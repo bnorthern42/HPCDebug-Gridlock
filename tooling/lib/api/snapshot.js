@@ -44,10 +44,11 @@ export function exportCommittedSnapshot(config, commitSha) {
 }
 
 /**
- * Builds QtAdvancedStylesheets from the upstream submodule object store into
- * .work/deps/acss-install when not already installed on the host.
+ * Builds QtAdvancedStylesheets from an isolated snapshot submodule checkout or
+ * the upstream submodule object store into .work/generated/api-work/deps/
+ * when not already installed.
  */
-export function ensureQtAdvancedStylesheets(config) {
+export function ensureQtAdvancedStylesheets(config, snapshotDir = null) {
   const boundary = createPathBoundary(config);
   const cmakeConfig = boundary.resolveOutput(path.join(
       config.generatedRoot, 'api-work', 'deps', 'acss-install', 'lib', 'cmake',
@@ -58,27 +59,39 @@ export function ensureQtAdvancedStylesheets(config) {
     return installDir;
   }
 
-  const moduleGitDir = path.join(
-      config.sourceRoot, '.git', 'modules', ACSS_SUBMODULE);
-  if (!fs.existsSync(moduleGitDir)) {
-    return null;
-  }
-
-  const srcDir = path.dirname(boundary.resolveOutput(path.join(
-      config.generatedRoot, 'api-work', 'deps', 'acss-src', 'CMakeLists.txt')));
   const buildDir = path.dirname(boundary.resolveOutput(path.join(
       config.generatedRoot, 'api-work', 'deps', 'acss-build', 'build.ninja')));
-  fs.rmSync(srcDir, {recursive: true, force: true});
-  fs.rmSync(buildDir, {recursive: true, force: true});
-  fs.mkdirSync(srcDir, {recursive: true});
+  const snapshotSubmodule = snapshotDir ?
+    path.join(snapshotDir, ACSS_SUBMODULE) : null;
 
-  const head = run('git', ['--git-dir', moduleGitDir, 'rev-parse', 'HEAD']).trim();
-  const archive = execFileSync(
-      'git',
-      ['--git-dir', moduleGitDir, 'archive', '--format=tar', head],
-      {maxBuffer: 64 * 1024 * 1024},
-  );
-  execFileSync('tar', ['-x', '-C', srcDir], {input: archive});
+  let srcDir;
+  if (snapshotSubmodule &&
+      fs.existsSync(path.join(snapshotSubmodule, 'CMakeLists.txt'))) {
+    srcDir = snapshotSubmodule;
+  } else {
+    const moduleGitDir = path.join(
+        config.sourceRoot, '.git', 'modules', ACSS_SUBMODULE);
+    if (!fs.existsSync(moduleGitDir)) {
+      return null;
+    }
+
+    srcDir = path.dirname(boundary.resolveOutput(path.join(
+        config.generatedRoot, 'api-work', 'deps', 'acss-src',
+        'CMakeLists.txt')));
+    fs.rmSync(srcDir, {recursive: true, force: true});
+    fs.mkdirSync(srcDir, {recursive: true});
+
+    const head = run(
+        'git', ['--git-dir', moduleGitDir, 'rev-parse', 'HEAD']).trim();
+    const archive = execFileSync(
+        'git',
+        ['--git-dir', moduleGitDir, 'archive', '--format=tar', head],
+        {maxBuffer: 64 * 1024 * 1024},
+    );
+    execFileSync('tar', ['-x', '-C', srcDir], {input: archive});
+  }
+
+  fs.rmSync(buildDir, {recursive: true, force: true});
   run('cmake', [
     '-G', 'Ninja',
     '-S', srcDir,

@@ -12,7 +12,8 @@ export function apiVersionDir(config, versionId) {
 }
 
 /** Validates generated API manifests and verifies all route HTML files exist. */
-export function validateGeneratedApi(config) {
+export function validateGeneratedApi(config, options = {}) {
+  const requireLatest = Boolean(options.requireLatest);
   const boundary = createPathBoundary(config);
   const indexFile = boundary.resolveOutput(apiIndexPath(config));
   if (!fs.existsSync(indexFile)) {
@@ -22,6 +23,28 @@ export function validateGeneratedApi(config) {
   if (index.schemaVersion !== 1 || !index.versions ||
       typeof index.versions !== 'object') {
     throw new Error('Invalid generated API index schema.');
+  }
+
+  if (requireLatest) {
+    const latestEntry = index.versions.latest;
+    if (!latestEntry || latestEntry.status !== 'generated') {
+      throw new Error(
+          'Latest C++ Source Reference is missing or failed to generate.');
+    }
+    const versionsFile = boundary.resolveOutput(
+        path.join(config.generatedRoot, 'versions.json'));
+    if (fs.existsSync(versionsFile)) {
+      const versionsManifest = JSON.parse(
+          fs.readFileSync(versionsFile, 'utf8'));
+      const latestRecord = (versionsManifest.versions || []).find(
+          (v) => v.routeId === versionsManifest.latest);
+      if (latestRecord && latestEntry.commitSha !== latestRecord.commitSha) {
+        throw new Error(
+            `C++ Source Reference commit (${latestEntry.commitSha}) does not ` +
+            `match latest Markdown release commit (${latestRecord.commitSha}).`,
+        );
+      }
+    }
   }
 
   let totalPages = 0;
@@ -50,6 +73,10 @@ export function validateGeneratedApi(config) {
       totalPages++;
     }
     totalBytes += manifest.outputBytes ?? 0;
+  }
+
+  if (requireLatest && totalPages === 0) {
+    throw new Error('No generated C++ Source Reference pages were found.');
   }
 
   return {index, totalPages, totalBytes};
