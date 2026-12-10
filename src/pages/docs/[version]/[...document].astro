@@ -1,6 +1,7 @@
 ---
 import {ExternalLink} from 'lucide-react';
 
+import DocumentationBody from '../../../components/DocumentationBody.astro';
 import StaticRedirect from '../../../components/StaticRedirect.astro';
 import {
   groupDocumentsBySection,
@@ -103,7 +104,7 @@ const indexable = versionId !== versionIndex.latest;
         </>
       )}
       {document.showTitle && <h1>{document.title}</h1>}
-      <Fragment set:html={document.html} />
+      <DocumentationBody document={document} commitSha={commitSha} />
     </article>
   </DocumentationLayout>
 )}

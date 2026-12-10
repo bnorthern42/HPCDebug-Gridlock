@@ -1,0 +1,49 @@
+---
+import {screenshotRelease} from '../content/screenshots.js';
+import Screenshot from './Screenshot.astro';
+
+const {document, commitSha} = Astro.props;
+
+// Insert after the first paragraph of the relevant section in the release text.
+const placements = {
+  'user/memory-reverse-engineering-and-profiling': [
+    '1-hex-memory-view-cross-rank-diffing-and-matrix-export-memview', 'hex-memory',
+  ],
+  'user/plugins': [
+    '6-where-active-plugins-appear-in-the-workstation',
+    'workspace',
+    'The source editor and Variables dock are two surfaces that host plugin actions.',
+  ],
+  'user/view-modes-and-layout': [
+    'view-modes-and-central-workspace-layout', 'binary-analysis',
+  ],
+  'developer/developer-architecture-and-testing': [
+    'native-editor-engine-srccoreeditor-srcserviceseditor-srcuieditor',
+    'source-editor',
+  ],
+};
+const placement = commitSha === screenshotRelease && placements[document.route];
+let cut = 0;
+if (placement) {
+  const [heading] = placement;
+  const {html} = document;
+  const start = html.indexOf(`id="${heading}"`);
+  const paragraph = html.indexOf('</p>', start);
+  const nextHeading = html.indexOf('<h', html.indexOf('>', start) + 1);
+  if (start >= 0 && paragraph >= 0 &&
+      (nextHeading < 0 || paragraph < nextHeading)) {
+    cut = paragraph + '</p>'.length;
+  }
+}
+---
+{cut && placement ? (
+  <>
+    <Fragment set:html={document.html.slice(0, cut)} />
+    <Screenshot
+      id={placement[1]}
+      caption={placement[2]}
+      sizes="(max-width: 980px) 95vw, 67vw"
+    />
+    <Fragment set:html={document.html.slice(cut)} />
+  </>
+) : <Fragment set:html={document.html} />}

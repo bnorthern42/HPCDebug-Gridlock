@@ -65,14 +65,14 @@ export default function DocImageViewer() {
   const dragOriginRef = React.useRef(null);
   const pinchOriginRef = React.useRef(null);
 
-  const openViewer = React.useCallback((img, triggerEl) => {
+  const openViewer = React.useCallback((img, triggerEl, original) => {
     triggerRef.current = triggerEl || img;
     setActive({
-      src: img.currentSrc || img.src,
+      src: original || img.currentSrc || img.src,
       alt: img.getAttribute('alt') || 'Documentation screenshot',
       caption: extractCaption(img),
-      naturalWidth: img.naturalWidth || img.width || 0,
-      naturalHeight: img.naturalHeight || img.height || 0,
+      naturalWidth: original ? 0 : img.naturalWidth || img.width || 0,
+      naturalHeight: original ? 0 : img.naturalHeight || img.height || 0,
     });
     setZoom(1);
     setMode('fit');
@@ -92,15 +92,15 @@ export default function DocImageViewer() {
   const computeActualScale = React.useCallback(() => {
     const stage = stageRef.current;
     const imgEl = imgRef.current;
-    if (!stage || !imgEl || !active?.naturalWidth) {
+    if (!stage || !imgEl || !imgEl.naturalWidth) {
       return 1;
     }
-    const baseWidth = imgEl.clientWidth || active.naturalWidth;
+    const baseWidth = imgEl.clientWidth || imgEl.naturalWidth;
     if (!baseWidth) {
       return 1;
     }
-    return clampZoom(active.naturalWidth / baseWidth);
-  }, [active]);
+    return clampZoom(imgEl.naturalWidth / baseWidth);
+  }, []);
 
   const setFitMode = React.useCallback(() => {
     setMode('fit');
@@ -136,6 +136,23 @@ export default function DocImageViewer() {
       dialogRef.current.requestFullscreen().catch(() => {});
     }
   }, []);
+
+  React.useEffect(() => {
+    function inspectScreenshot(event) {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const link = event.target.closest('a[data-screenshot-original]');
+      const img = link?.querySelector('img');
+      if (img) {
+        event.preventDefault();
+        openViewer(img, link, link.href);
+      }
+    }
+    document.addEventListener('click', inspectScreenshot);
+    return () => document.removeEventListener('click', inspectScreenshot);
+  }, [openViewer]);
 
   // Progressively enhance documentation screenshots in .docs-article
   React.useEffect(() => {

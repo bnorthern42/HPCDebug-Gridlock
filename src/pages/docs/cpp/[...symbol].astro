@@ -1,10 +1,12 @@
 ---
+import Screenshot from '../../../components/Screenshot.astro';
 import {
   loadApiManifest,
   loadApiPageHtml,
   splitQualifiedSymbol,
 } from '../../../content/api.js';
 import {versionIndex} from '../../../content/documentation.js';
+import {cppScreenshots, screenshotRelease} from '../../../content/screenshots.js';
 import ApiLayout from '../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
@@ -29,6 +31,8 @@ const latestRelease = versionIndex.latestRelease;
 const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
 const versionFilter = latestRelease?.id ?? 'latest';
 const html = loadApiPageHtml('latest', entry.file);
+const screenshot = commitSha === screenshotRelease ?
+  cppScreenshots[entry.route] : undefined;
 const symbolParts = splitQualifiedSymbol(entry.title);
 ---
 <ApiLayout
@@ -38,6 +42,7 @@ const symbolParts = splitQualifiedSymbol(entry.title);
   versionLabel={versionLabel}
   namespaces={namespaces}
   commitSha={commitSha}
+  screenshot={screenshot}
 >
   <article class="docs-article api-article" data-pagefind-body>
     <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
@@ -51,6 +56,9 @@ const symbolParts = splitQualifiedSymbol(entry.title);
       ))}
       <span class="cpp-symbol-leaf">{symbolParts.leaf}</span>
     </h1>
+    {screenshot && (
+      <Screenshot id={screenshot} sizes="(max-width: 980px) 95vw, 67vw" />
+    )}
     <Fragment set:html={html} />
   </article>
 </ApiLayout>

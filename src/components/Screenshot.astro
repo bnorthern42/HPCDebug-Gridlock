@@ -1,8 +1,109 @@
 ---
-const {src, alt, width, height, caption, eager = false} = Astro.props;
+import {Maximize2} from 'lucide-react';
+
+import {screenshots, screenshotPath} from '../content/screenshots.js';
+
+const {
+  id,
+  sizes = '(max-width: 760px) 100vw, 50vw',
+  eager = false,
+  caption,
+} = Astro.props;
+const shot = screenshots[id];
+const variants = Object.entries(shot.variants);
 ---
-<figure class="screenshot">
-  <img src={src} alt={alt} width={width} height={height}
-    loading={eager ? 'eager' : 'lazy'} decoding={eager ? 'auto' : 'async'} />
-  <figcaption>{caption}</figcaption>
+<figure class="product-screenshot">
+  {variants.map(([theme, {width, height, widths}]) => (
+    <a
+      class="screenshot-frame"
+      data-screenshot-theme={variants.length > 1 ? theme : undefined}
+      data-screenshot-original
+      href={screenshotPath(id, theme)}
+      aria-label={`Inspect full screenshot: ${shot.alt}`}
+    >
+      <img
+        src={screenshotPath(id, theme, widths.at(-1))}
+        srcset={widths.map((size) =>
+          `${screenshotPath(id, theme, size)} ${size}w`).join(', ')}
+        sizes={sizes}
+        alt={shot.alt}
+        width={width}
+        height={height}
+        loading={eager && (theme === 'dark' || variants.length === 1) ? 'eager' : 'lazy'}
+        decoding="async"
+        data-no-lightbox="true"
+      />
+      <span class="inspect" aria-hidden="true"><Maximize2 size={13} /> Inspect</span>
+    </a>
+  ))}
+  <figcaption>{caption ?? shot.caption}</figcaption>
 </figure>
+
+<style>
+  .product-screenshot {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .screenshot-frame {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow-window);
+    cursor: zoom-in;
+  }
+
+  :global(html[data-theme='dark']) [data-screenshot-theme='light'],
+  :global(html[data-theme='light']) [data-screenshot-theme='dark'] {
+    display: none;
+  }
+
+  .screenshot-frame img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 0;
+    border-radius: 7px;
+    box-shadow: none;
+  }
+
+  .inspect {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid #ffffff45;
+    border-radius: 4px;
+    background: #14191e;
+    color: #fff;
+    font-size: 0.75rem;
+    opacity: 0;
+  }
+
+  .screenshot-frame:hover .inspect,
+  .screenshot-frame:focus-visible .inspect {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .inspect {
+      opacity: 1;
+    }
+  }
+
+  figcaption {
+    margin-top: 0.65rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    text-align: center;
+  }
+</style>

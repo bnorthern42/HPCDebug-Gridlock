@@ -1,3 +1,48 @@
+---
+import {ArrowRight, ArrowUpRight, Download} from 'lucide-react';
+
+import Screenshot from './Screenshot.astro';
+---
+<section class="hero">
+  <div class="ambientGlow" aria-hidden="true"></div>
+  <div class="ambientGrid" aria-hidden="true"></div>
+  <div class="shell-wide inner">
+    <div class="copy">
+      <h1 class="title">Debug parallel programs.</h1>
+      <p class="lead">
+        GridLock is a native Linux IDE and debugger for C, C++, and Fortran.
+        Step synchronized MPI ranks, inspect OpenMP thread teams, and move from
+        source to disassembly and memory in one workspace.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/download/">
+          <Download size={15} aria-hidden="true" />
+          Download GridLock
+        </a>
+        <a class="button" href="/docs/">
+          Documentation <ArrowRight size={15} aria-hidden="true" />
+        </a>
+        <a class="inlineLink" href="/docs/cpp/">
+          C++ Source Reference <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      </div>
+      <p class="meta">
+        <span>Linux x86_64</span>
+        <span aria-hidden="true">·</span>
+        <span>MPI &amp; OpenMP (OMPD)</span>
+        <span aria-hidden="true">·</span>
+        <span>MIT License</span>
+      </p>
+    </div>
+    <Screenshot
+      id="workspace"
+      eager
+      sizes="(min-width: 2440px) 1780px, (min-width: 1920px) calc(100vw - 650px), 95vw"
+    />
+  </div>
+</section>
+
+<style>
 .hero {
   position: relative;
   overflow: hidden;
@@ -22,7 +67,7 @@
   animation: ambientShift 14s ease-in-out infinite alternate;
 }
 
-html[data-theme='light'] .ambientGlow {
+:global(html[data-theme='light']) .ambientGlow {
   background: radial-gradient(
     ellipse 60% 55% at 50% 24%,
     rgba(13, 148, 136, 0.1),
@@ -53,7 +98,7 @@ html[data-theme='light'] .ambientGlow {
   z-index: 0;
 }
 
-html[data-theme='light'] .ambientGrid {
+:global(html[data-theme='light']) .ambientGrid {
   background-image: radial-gradient(
     rgba(15, 23, 42, 0.07) 1px,
     transparent 1px
@@ -132,120 +177,11 @@ html[data-theme='light'] .ambientGrid {
   color: var(--subtle);
 }
 
-.stagePerspective {
-  perspective: 1800px;
-  width: 100%;
-}
-
-.windowFrame {
-  position: relative;
-  margin: 0;
-  width: min(1760px, 100%);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface);
-  box-shadow: var(--shadow-window);
-  transform-origin: center top;
-}
-
-.topEdgeLight {
-  position: absolute;
-  top: 0;
-  left: 8%;
-  right: 8%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.28) 35%,
-    rgba(45, 212, 191, 0.5) 50%,
-    rgba(255, 255, 255, 0.28) 65%,
-    transparent
-  );
-  pointer-events: none;
-  z-index: 2;
-}
-
-.windowChrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-elevated);
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-
-.chromeDots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.chromeDots span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--border-strong);
-}
-
-.chromeTitle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chromeStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  color: var(--subtle);
-}
-
-.statusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.imageWrap {
-  background: #0b0d10;
-}
-
-.imageWrap img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-
-.caption a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--accent);
-}
-
-.caption a:hover {
-  color: var(--ink);
+@media (max-width: 640px) {
+  .meta {
+    gap: 4px 6px;
+    font-size: 0.71rem;
+  }
 }
 
 @media (min-width: 1920px) {
@@ -256,9 +192,4 @@ html[data-theme='light'] .ambientGrid {
     gap: clamp(2.5rem, 4vw, 5rem);
   }
 }
-
-@media (max-width: 640px) {
-  .chromeStatus {
-    display: none;
-  }
-}
+</style>

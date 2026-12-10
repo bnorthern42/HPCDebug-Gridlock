@@ -1,6 +1,7 @@
 ---
 import {ExternalLink} from 'lucide-react';
 
+import DocumentationBody from '../../components/DocumentationBody.astro';
 import StaticRedirect from '../../components/StaticRedirect.astro';
 import {
   developerDocumentGroups,
@@ -91,7 +92,7 @@ const source = document ?
       <span hidden data-pagefind-filter={`kind:${section}`}></span>
       <span hidden data-pagefind-meta={`title:${document.title}`}></span>
       {document.showTitle && <h1>{document.title}</h1>}
-      <Fragment set:html={document.html} />
+      <DocumentationBody document={document} commitSha={documentation.commitSha} />
     </article>
   </DocumentationLayout>
 )}

@@ -2,6 +2,7 @@
 import {Code2, Wrench} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import DocImageViewer from '../components/DocImageViewer.jsx';
 import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import VersionSelector from '../components/VersionSelector.jsx';
 import {versionIndex} from '../content/documentation.js';
@@ -17,6 +18,7 @@ const {
   versionLabel = `Latest (${latestTag})`,
   namespaces = [],
   commitSha = null,
+  screenshot,
 } = Astro.props;
 
 const cppVersions = [
@@ -113,6 +115,7 @@ const cppIndexHref = versionId === 'latest' ?
       )}
       <slot />
       <CodeCopyEnhancer client:idle />
+      {screenshot && <DocImageViewer client:load />}
     </div>
   </div>
 </SiteLayout>

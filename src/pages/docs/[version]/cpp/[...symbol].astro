@@ -1,10 +1,12 @@
 ---
+import Screenshot from '../../../../components/Screenshot.astro';
 import {
   loadApiManifest,
   loadApiPageHtml,
   splitQualifiedSymbol,
 } from '../../../../content/api.js';
 import {versionIndex} from '../../../../content/documentation.js';
+import {cppScreenshots, screenshotRelease} from '../../../../content/screenshots.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
@@ -37,6 +39,8 @@ export function getStaticPaths() {
 
 const {entry, versionId, versionLabel, namespaces, commitSha} = Astro.props;
 const html = loadApiPageHtml(versionId, entry.file);
+const screenshot = commitSha === screenshotRelease ?
+  cppScreenshots[entry.route] : undefined;
 const symbolParts = splitQualifiedSymbol(entry.title);
 const indexable = versionId !== versionIndex.latest;
 ---
@@ -47,6 +51,7 @@ const indexable = versionId !== versionIndex.latest;
   versionLabel={versionLabel}
   namespaces={namespaces}
   commitSha={commitSha}
+  screenshot={screenshot}
 >
   <article
     class="docs-article api-article"
@@ -67,6 +72,9 @@ const indexable = versionId !== versionIndex.latest;
       ))}
       <span class="cpp-symbol-leaf">{symbolParts.leaf}</span>
     </h1>
+    {screenshot && (
+      <Screenshot id={screenshot} sizes="(max-width: 980px) 95vw, 67vw" />
+    )}
     <Fragment set:html={html} />
   </article>
 </ApiLayout>

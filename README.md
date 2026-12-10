@@ -46,11 +46,15 @@ GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branc
 2. Once DNS propagation completes and GitHub issues the TLS certificate, enable **Enforce HTTPS**.
 3. **Rollback**: To roll back a production deployment, revert the commit on `master` (or re-run a prior passing **Deploy to GitHub Pages** workflow run from the Actions tab) so the static artifact is rebuilt and redeployed cleanly.
 
-Homepage feature copy and guide links are based on GridLock’s `v0.14.2` tree at `85430b7bdf852b4254cb39ecbae4efcd1a8bb275`. The three WebP screenshots derive from these paths in that tree.
-
-- `docs/screenshots/workspace_overview.png`
-- `docs/screenshots/server_rack_view_overview.png`
-- `docs/screenshots/v087_array_plotter_1d_2d.png`
+Homepage feature copy and guide links are based on GridLock v0.14.2.
+The [screenshot inventory](src/content/screenshots.js) maps logical IDs to
+theme variants, preview widths, pixel crop bounds, and editorial captions.
+The original PNGs come from the [upstream screenshot revision](https://github.com/bnorthern42/GridLock/tree/dd47504d0783d25356a6819bb19d090c854676d2/docs/screenshots)
+immediately after v0.14.2. The lossless WebP previews share the original image
+or crop pixels at their largest width. Smaller widths are downsampled for
+delivery. Clicking a preview opens the complete original PNG in the site
+image viewer. The user, developer, and C++ reference placements target the
+v0.14.2 documentation and API commit.
 
 The upstream MIT license is included under `public/images/`.
 
