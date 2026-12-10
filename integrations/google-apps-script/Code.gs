@@ -34,7 +34,8 @@ function doGet() {
     const retrievedAt = new Date().toISOString();
     const content = normalizeWorkbook(names.map((sheet, index) => ({
       sheet, data: valueRanges[index].values || [],
-    })), digest);
+    })), digest, (sheet) => console.warn(
+        'Unsupported public roadmap worksheet structure: ' + JSON.stringify(sheet)));
     const body = JSON.stringify({
       schemaVersion: 1, content, hash: digest(content), retrievedAt,
     });

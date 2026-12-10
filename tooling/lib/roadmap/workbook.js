@@ -7,19 +7,19 @@ import {normalizeWorkbook as normalize, summarize} from
 
 export {summarize};
 
-export function normalizeWorkbook(sheets) {
-  return normalize(sheets, contentHash);
+export function normalizeWorkbook(sheets, reportUnsupported) {
+  return normalize(sheets, contentHash, reportUnsupported);
 }
 
 export function contentHash(content) {
   return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
-export async function parseWorkbook(bytes) {
+export async function parseWorkbook(bytes, reportUnsupported) {
   if (bytes.length < 4 || bytes.readUInt32LE(0) !== 0x04034b50) {
     throw new Error('Roadmap response is empty or lacks an XLSX archive signature.');
   }
-  return normalizeWorkbook(await readWorkbook(bytes));
+  return normalizeWorkbook(await readWorkbook(bytes), reportUnsupported);
 }
 
 // Spreadsheet strings are plain text, including any Markdown and URLs.

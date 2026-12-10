@@ -21,6 +21,15 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
   const added = {...first, id: 'fixture-new-capability', name: 'Fixture new capability'};
   domain.features.splice(0, 3, updated, retained, added, {...added, id: 'fixture-2', name: 'Fixture two'});
   domain.summary = summarize(domain.features);
+  const newDomain = {
+    id: 'domain-fixture-extra-area',
+    sheet: 'Fixture Extra Area',
+    title: 'Fixture Extra Area',
+    description: 'A newly published engineering domain.',
+    category: 'Strategic expansion',
+    features: [{...added, id: 'domain-fixture-extra-area-capability'}],
+  };
+  content.domains.push({...newDomain, summary: summarize(newDomain.features)});
   content.summary = summarize(content.domains.flatMap(({features}) => features));
 
   let body = initial.content;
@@ -71,6 +80,8 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
     body = content;
     await page.clock.fastForward(61_000);
     await expect(page.locator('#fixture-new-capability')).toBeVisible();
+    await expect(page.getByRole('navigation', {name: 'Engineering domains'})
+        .locator(`a[href="#${newDomain.id}"]`)).toContainText(newDomain.title);
     await page.clock.runFor(800);
     await expect(page.locator(`#${removed.id}`)).toHaveCount(0);
     await expect(page.locator(`#${first.id} summary`)).toContainText('Fixture status');

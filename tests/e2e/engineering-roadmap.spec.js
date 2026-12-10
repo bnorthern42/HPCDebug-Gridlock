@@ -51,3 +51,25 @@ test('publishes feature navigation and keyboard disclosures without JavaScript',
     await page.close();
   }
 });
+
+test('includes all discovered domains and workbook priorities in navigation and filtering', async ({page}) => {
+  const {domains, summary} = snapshot.content;
+  await page.goto('/roadmap/');
+  const navigation = page.getByRole('navigation', {name: 'Engineering domains'});
+  await expect(navigation.getByRole('link')).toHaveCount(domains.length);
+  for (const {id, title, category} of domains) {
+    await expect(navigation.locator(`a[href="#${id}"]`)).toContainText(title);
+    const chapter = page.locator(`section#${id}`);
+    await expect(chapter.getByRole('heading', {name: title, exact: true})).toHaveCount(1);
+    if (category) {
+      await expect(chapter).toContainText(category);
+    }
+  }
+
+  const [priority] = summary.priorities;
+  if (priority) {
+    await page.getByRole('combobox', {name: 'Priority'}).selectOption(priority.label);
+    await expect(page.getByRole('status')).toHaveText(
+        `${priority.count} of ${summary.total} capabilities`);
+  }
+});

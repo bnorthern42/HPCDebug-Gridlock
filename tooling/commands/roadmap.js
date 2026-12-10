@@ -92,8 +92,10 @@ export async function syncRoadmap(config, {
   const writer = createOutputWriter(config);
   let content;
   let error;
+  const unsupported = [];
   try {
-    content = await parseWorkbook(await retrieve(url, fetchImpl, wait));
+    content = await parseWorkbook(await retrieve(url, fetchImpl, wait),
+        (sheet) => unsupported.push(sheet));
   } catch (failure) {
     error = [failure.message, failure.cause?.message].filter(Boolean).join(' ');
   }
@@ -127,14 +129,18 @@ export async function syncRoadmap(config, {
     writer.writeText(markdownPath, markdown);
   }
   writer.writeText(statePath, JSON.stringify({stale: Boolean(error)}) + '\n');
-  return {snapshot, changed, error};
+  return {snapshot, changed, error, unsupported};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     // Use the website itself as the read scope. This sync needs no upstream Git checkout.
     const config = createProjectConfig({sourceRoot: 'config'});
-    const {snapshot, changed, error} = await syncRoadmap(config);
+    const {snapshot, changed, error, unsupported} = await syncRoadmap(config);
+    for (const sheet of unsupported) {
+      console.warn('Roadmap worksheet excluded because it has no supported ' +
+        `public capability structure: ${JSON.stringify(sheet)}`);
+    }
     if (error) {
       const warning = `Roadmap sync failed; using the last validated snapshot. ${error}`;
       console.warn(process.env.GITHUB_ACTIONS ?

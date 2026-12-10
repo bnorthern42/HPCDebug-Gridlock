@@ -20,6 +20,10 @@ function cell(value) {
       .replace(/\s+/g, ' ').trim();
 }
 
+function domainKey(value) {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
 function anchor(prefix, value, digest) {
   const slug = value.toLowerCase().replace(/[^a-z0-9]+/g, '-')
       .slice(0, 65).replace(/^-|-$/g, '');
@@ -30,10 +34,10 @@ function dashboardDomains(sheets) {
   const rows = sheets.find(({sheet}) => sheet.toLowerCase() === 'dashboard')
       ?.data.map((row) => row.map(cell)) ?? [];
   const header = rows.find((row) => row.includes('Tab / Domain'));
-  if (!header) {return new Map();}
+  if (!header) {return {exact: new Map(), aliases: new Map()};}
 
-  const core = rows.flat().join(' ').match(/(\d+) core (?:implemented )?subsystems/i);
-  const expansion = rows.flat().join(' ').match(/(\d+) strategic expansion areas/i);
+  const core = rows.flat().join(' ').match(/(\d+) core (?:implemented )?subsystems?/i);
+  const expansion = rows.flat().join(' ').match(/(\d+) strategic expansion areas?/i);
   const name = header.indexOf('Tab / Domain');
   const description = header.indexOf('Description');
   const order = header.indexOf('#');
@@ -41,10 +45,13 @@ function dashboardDomains(sheets) {
   const entries = rows.slice(rows.indexOf(header) + 1)
       .filter((row) => row[name] && /^\d+$/.test(row[order]));
   const hasOrderedGroups = !!(core && expansion &&
-    Number(core[1]) + Number(expansion[1]) === entries.length &&
+    Number(core[1]) + Number(expansion[1]) <= entries.length &&
     entries.every((row, index) => Number(row[order]) === index + 1));
 
-  return new Map(entries.map((row, index) => [
+  if (new Set(entries.map((row) => row[name])).size !== entries.length) {
+    throw new Error('Dashboard contains duplicate domain entries.');
+  }
+  const exact = new Map(entries.map((row, index) => [
     row[name],
     {
       description: row[description] || '',
@@ -53,6 +60,12 @@ function dashboardDomains(sheets) {
         ''),
     },
   ]));
+  const aliases = new Map();
+  for (const [name, entry] of exact) {
+    const key = domainKey(name);
+    aliases.set(key, aliases.has(key) ? null : entry);
+  }
+  return {exact, aliases};
 }
 
 function fieldColumns(row) {
@@ -135,11 +148,18 @@ export function summarize(features) {
   };
 }
 
-export function normalizeWorkbook(sheets, digest) {
-  const metadata = dashboardDomains(sheets);
+export function normalizeWorkbook(sheets, digest, reportUnsupported = () => {}) {
+  const {exact, aliases} = dashboardDomains(sheets);
   const statuses = new Map();
   const domains = sheets.filter(({sheet}) => sheet.toLowerCase() !== 'dashboard')
-      .map((sheet) => normalizeDomain(sheet, metadata.get(sheet.sheet), statuses, digest))
+      .map((sheet) => {
+        const metadata = exact.get(sheet.sheet) || aliases.get(domainKey(sheet.sheet));
+        const domain = normalizeDomain(sheet, metadata, statuses, digest);
+        if (!domain && sheet.data.some((row) => row.some((value) => cell(value)))) {
+          reportUnsupported(sheet.sheet);
+        }
+        return domain;
+      })
       .filter(Boolean)
       .map((domain) => ({...domain, summary: summarize(domain.features)}));
   const features = domains.flatMap((domain) => domain.features);

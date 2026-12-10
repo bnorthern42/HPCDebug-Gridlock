@@ -15,10 +15,16 @@ The parser skips the Dashboard summaries and identifies public capability
 worksheets by their GridLock title or an entry in the Dashboard domain index,
 plus a matching capability header. A worksheet with the capability headers
 alone is insufficient. Add a new domain with the same title and header
-conventions or list it on the Dashboard. The Dashboard summary defines core
-and expansion grouping when its numbered domain list agrees with its group
-counts. An optional Dashboard Category column can specify a group directly.
+conventions or list it on the Dashboard.
+The Dashboard supplies the core/expansion split when it has a sequential
+index covering at least the counts in its summary. Added indexed domains
+after the core group are treated as expansion areas. Tab labels can vary in
+punctuation, and exact Dashboard labels take precedence. An optional
+Dashboard Category column can specify a group directly.
 Feature status and priority are independent row fields.
+Nonempty worksheets outside the public capability convention are reported
+and skipped. A public worksheet with a malformed capability table fails the
+refresh, preserving the last validated snapshot.
 
 The validated snapshot is stored in
 `.work/generated/engineering-roadmap.json`. Its hash covers normalized
