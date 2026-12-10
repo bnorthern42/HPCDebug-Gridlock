@@ -50,3 +50,55 @@ building and deploying, so the page shows the last successful synchronization
 captured by its published build. The more recent successful check is preserved
 in the cache. Manual and push runs still build and publish. Changes to fallback
 state trigger a scheduled deployment so the stale notice remains accurate.
+
+## Optional live feed
+
+The page always starts from the deployed XLSX snapshot. When configured, its
+React island retrieves the live feed after hydration, every minute while
+visible, and on return to the tab. Offline retries back off to ten minutes.
+The indicator displays the last verified source retrieval in UTC. The
+Markdown download, Pagefind index, and static source footer continue to
+reflect the deployed snapshot.
+
+### One-time Google Apps Script deployment
+
+1. Run `node integrations/google-apps-script/prepare.js`. This writes the
+   deployable `Code.gs` and `appsscript.json` to
+   `.work/generated/roadmap-apps-script/`. The generated script shares the
+   same public-field normalizer as the XLSX build.
+2. In the Google account authorized to read the workbook, create a standalone
+   Apps Script project. Paste the generated `Code.gs` into the editor. In
+   Project Settings, show the manifest and replace it with the generated
+   `appsscript.json`. If using a standard Google Cloud project, enable the
+   Google Sheets API for that project. Review the single
+   `spreadsheets.readonly` OAuth scope before authorizing.
+3. Choose **Deploy → New deployment → Web app**. Set **Execute as** to your
+   account and **Who has access** to **Anyone**. Workspace administrators can
+   restrict public web apps. Copy the deployed URL ending in `/exec`.
+4. Before enabling it, open `https://hpcdebug.com/roadmap/` in an incognito
+   browser without a Google sign-in. In DevTools on that page, run the
+   following with your URL. Check that the request follows Google's redirect,
+   that JavaScript can read the JSON response, and that the result includes
+   schema version 1, a content hash, and a retrieval timestamp.
+
+   ```js
+   const response = await fetch('PASTE_YOUR_EXEC_URL_HERE', {
+     credentials: 'omit',
+     redirect: 'follow',
+   });
+   console.log(response.ok, response.redirected, response.url);
+   console.log(await response.json());
+   ```
+
+5. Set `roadmapLiveEndpoint` in [config/roadmap.js](../config/roadmap.js) to the
+   tested URL and deploy the website once. Confirm the roadmap indicator
+   reaches **Live** on the production page. Subsequent workbook edits can
+   appear in open tabs without another site deployment. For Apps Script code
+   changes, update the existing Google deployment to a new script version.
+
+The public feed skips hidden worksheets, strips fields outside the public
+capability schema, and caches successful responses for 45 seconds. Requests
+from different visitors share that cache. The script only reads the fixed
+workbook. Keep sensitive material outside the publicly exportable workbook.
+If anonymous access or browser CORS fails, leave the endpoint setting empty
+until it passes the browser check.

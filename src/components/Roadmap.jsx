@@ -1,7 +1,10 @@
 import {ArrowDown, ArrowUpRight, Link2, Search} from 'lucide-react';
-import {motion, MotionConfig, useReducedMotion} from 'motion/react';
+import {
+  animate, AnimatePresence, motion, MotionConfig, usePresence, useReducedMotion,
+} from 'motion/react';
 import * as React from 'react';
 
+import {useLiveRoadmap} from './roadmap-live.js';
 import styles from './Roadmap.module.css';
 
 const views = [
@@ -22,6 +25,28 @@ const chapterTopics = [
   ['Backlog items include', ['backlog']],
 ];
 
+function Count({value}) {
+  const reduced = useReducedMotion();
+  const last = React.useRef(value);
+  const [shown, setShown] = React.useState(value);
+  React.useEffect(() => {
+    if (reduced || last.current === value) {
+      setShown(value);
+      last.current = value;
+      return;
+    }
+    const animation = animate(last.current, value, {
+      duration: 0.35,
+      onUpdate: (count) => {
+        last.current = count;
+        setShown(Math.round(count));
+      },
+    });
+    return () => animation.stop();
+  }, [value, reduced]);
+  return <dd aria-label={String(value)}><span aria-hidden="true">{shown}</span></dd>;
+}
+
 function Breakdown({statuses, total, large = false}) {
   const reduced = useReducedMotion();
   return (
@@ -35,10 +60,13 @@ function Breakdown({statuses, total, large = false}) {
         transition={{duration: 0.55}}
       >
         {statuses.map(({label, count}) => (
-          <span
+          <motion.span
             key={label}
             data-tone={tones.get(label.toLowerCase())}
             style={{flexGrow: count}}
+            initial={false}
+            animate={{flexGrow: count}}
+            transition={{duration: reduced ? 0 : 0.35}}
           />
         ))}
       </motion.div>
@@ -46,30 +74,63 @@ function Breakdown({statuses, total, large = false}) {
         {statuses.map(({label, count}) => (
           <div key={label} data-tone={tones.get(label.toLowerCase())}>
             <dt><span className={styles.dot} aria-hidden="true" />{label}</dt>
-            <dd>{count}</dd>
+            <Count value={count} />
           </div>
         ))}
-        {large && <div><dt>Tracked capabilities</dt><dd>{total}</dd></div>}
+        {large && <div><dt>Tracked capabilities</dt><Count value={total} /></div>}
       </dl>
     </div>
   );
 }
 
-function Feature({feature, references}) {
+const Feature = React.forwardRef(function Feature({
+  feature, references, openDetails, onToggle,
+}, ref) {
+  const reduced = useReducedMotion();
+  const [present, remove] = usePresence();
   const {id, name, description, execution, status, priority, notes} = feature;
+  React.useEffect(() => {
+    if (present) {
+      return;
+    }
+    const element = document.getElementById(id);
+    if (reduced || !element) {
+      remove?.();
+      return;
+    }
+    const animation = animate(1, 0, {
+      duration: 0.2,
+      onUpdate: (opacity) => {element.style.opacity = opacity;},
+      onComplete: remove,
+    });
+    return () => animation.stop();
+  }, [id, present, reduced, remove]);
   return (
-    <li
+    <motion.li
+      ref={ref}
+      layout={reduced ? false : 'position'}
+      initial={reduced ? false : {opacity: 0}}
+      animate={{opacity: 1}}
+      transition={{duration: reduced ? 0 : 0.2}}
       id={id}
+      data-roadmap-entry={present ? '' : undefined}
       className={styles.feature}
       data-pagefind-index-attrs="data-capability-search"
       data-capability-search={[name, status, description, execution, priority, notes].join(' ')}
     >
-      <details>
+      <details open={openDetails} onToggle={(event) => onToggle(id, event.currentTarget.open)}>
         <summary>
           <span className={styles.featureName}>{name}</span>
-          <span className={styles.status} data-tone={tones.get(status.toLowerCase())}>
+          <motion.span
+            key={status}
+            className={styles.status}
+            data-tone={tones.get(status.toLowerCase())}
+            initial={reduced ? false : {opacity: 0}}
+            animate={{opacity: 1}}
+            transition={{duration: reduced ? 0 : 0.2}}
+          >
             <span className={styles.dot} aria-hidden="true" />{status}
-          </span>
+          </motion.span>
           <ArrowDown size={15} className={styles.chevron} aria-hidden="true" />
         </summary>
         <div className={styles.detail}>
@@ -94,11 +155,11 @@ function Feature({feature, references}) {
           </a>
         </div>
       </details>
-    </li>
+    </motion.li>
   );
-}
+});
 
-function Chapter({domain, position, features, references}) {
+function Chapter({domain, position, features, references, expanded, onToggle}) {
   const reduced = useReducedMotion();
   const visible = new Set(features.map(({id}) => id));
   const topics = chapterTopics.flatMap(([label, statuses]) => {
@@ -107,7 +168,14 @@ function Chapter({domain, position, features, references}) {
     return feature ? [{label, feature}] : [];
   });
   return (
-    <section className={styles.chapter} id={domain.id} aria-labelledby={`${domain.id}-title`}>
+    <motion.section
+      layout={reduced ? false : 'position'}
+      transition={{duration: reduced ? 0 : 0.25}}
+      className={styles.chapter}
+      id={domain.id}
+      data-roadmap-entry
+      aria-labelledby={`${domain.id}-title`}
+    >
       <motion.header
         initial={false}
         whileInView={reduced ? undefined : {opacity: [0.75, 1], y: [8, 0]}}
@@ -132,22 +200,55 @@ function Chapter({domain, position, features, references}) {
         )}
       </motion.header>
       <div className={styles.inventory}>
-        {features.length ? (
-          <ul>
+        <ul>
+          <AnimatePresence initial={false} mode="popLayout">
             {features.map((feature) => (
-              <Feature key={feature.id} feature={feature} references={references[feature.id]} />
+              <Feature
+                key={feature.id}
+                feature={feature}
+                references={references[feature.id]}
+                openDetails={expanded.has(feature.id)}
+                onToggle={onToggle}
+              />
             ))}
-          </ul>
-        ) : (
+          </AnimatePresence>
+        </ul>
+        {!features.length && (
           <p className={styles.empty}>No matching capabilities in this domain.</p>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }
 
-export default function Roadmap({content, references = {}}) {
-  const {domains, summary} = content;
+export default function Roadmap({
+  content, hash, retrievedAt, liveEndpoint = '', references = {},
+}) {
+  const scrollAnchor = React.useRef(null);
+  const beforeChange = React.useCallback(() => {
+    scrollAnchor.current = [...document.querySelectorAll('[data-roadmap-entry]')]
+        .map((element) => ({id: element.id, top: element.getBoundingClientRect().top}))
+        .filter(({top}) => top >= 72 && top < window.innerHeight);
+  }, []);
+  const {snapshot, state, refresh} = useLiveRoadmap(
+      liveEndpoint, {content, hash, retrievedAt}, beforeChange);
+  const {domains, summary} = snapshot.content;
+  const domainsRef = React.useRef(domains);
+  const [expanded, setExpanded] = React.useState(new Set());
+  const onToggle = React.useCallback((id, open) => {
+    setExpanded((previous) => {
+      if (previous.has(id) === open) {
+        return previous;
+      }
+      const next = new Set(previous);
+      if (open) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+  }, []);
   const [query, setQuery] = React.useState('');
   const [stage, setStage] = React.useState('');
   const [priority, setPriority] = React.useState('');
@@ -156,10 +257,27 @@ export default function Roadmap({content, references = {}}) {
   const [anchor, setAnchor] = React.useState(null);
   const reduced = useReducedMotion();
 
+  React.useLayoutEffect(() => {
+    domainsRef.current = domains;
+    const anchors = scrollAnchor.current;
+    scrollAnchor.current = null;
+    for (const {id, top} of anchors ?? []) {
+      const target = document.getElementById(id);
+      if (target?.hasAttribute('data-roadmap-entry')) {
+        let offset = -window.scrollY;
+        for (let node = target; node; node = node.offsetParent) {
+          offset += node.offsetTop;
+        }
+        window.scrollBy({top: offset - top, behavior: 'instant'});
+        break;
+      }
+    }
+  }, [domains]);
+
   React.useEffect(() => {
     function followLink() {
       const id = window.location.hash.slice(1);
-      const domain = domains.find((entry) =>
+      const domain = domainsRef.current.find((entry) =>
         entry.id === id || entry.features.some((feature) => feature.id === id));
       setActiveDomain(domain?.id || '');
       if (!domain) {
@@ -177,7 +295,7 @@ export default function Roadmap({content, references = {}}) {
     followLink();
     window.addEventListener('hashchange', followLink);
     return () => window.removeEventListener('hashchange', followLink);
-  }, [domains]);
+  }, []);
 
   React.useEffect(() => {
     if (!anchor) {
@@ -206,6 +324,13 @@ export default function Roadmap({content, references = {}}) {
         terms.every((term) => searchable.includes(term));
     }),
   }));
+  const originalFeatures = React.useMemo(() => new Map(content.domains.flatMap(
+      (domain) => domain.features.map((feature) => [feature.id, feature]))), [content]);
+  const verifiedReferences = Object.fromEntries(domains.flatMap(({features}) =>
+    features.filter(({id, notes, status}) => references[id] &&
+      originalFeatures.get(id)?.notes === notes &&
+      originalFeatures.get(id)?.status === status)
+        .map(({id}) => [id, references[id]])));
   const results = chapters.reduce((total, chapter) => total + chapter.features.length, 0);
 
   return (
@@ -217,7 +342,24 @@ export default function Roadmap({content, references = {}}) {
             capabilities. The scope can grow as new items are recorded. See the{' '}
             <a href="/changelog/">changelog</a> for release availability.</p>
         </div>
-        <Breakdown {...summary} large />
+        <div>
+          <Breakdown {...summary} large />
+          <div className={styles.sync} data-pagefind-ignore>
+            <span aria-live="polite" data-sync-state={state}>{state}</span>
+            {snapshot.retrievedAt && (
+              <span>Last successful refresh{' '}
+                <time dateTime={snapshot.retrievedAt}>{snapshot.retrievedAt.slice(0, 10)}{' '}
+                  {snapshot.retrievedAt.slice(11, 16)} UTC</time>
+              </span>
+            )}
+            {liveEndpoint && ready && (
+              <button type="button" onClick={refresh}
+                disabled={state === 'Synchronizing' || state === 'Temporarily offline'}>
+                Refresh
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       <div className={styles.explorer}>
@@ -263,14 +405,19 @@ export default function Roadmap({content, references = {}}) {
                 >
                   <option value="">All capabilities</option>
                   {views.map(({label, statuses}, index) => summary.statuses.some(
-                      (entry) => statuses.includes(entry.label.toLowerCase())) &&
-                    <option key={label} value={`view:${index}`}>{label}</option>)}
+                      (entry) => statuses.includes(entry.label.toLowerCase())) ||
+                      stage === `view:${index}` ?
+                    <option key={label} value={`view:${index}`}>{label}</option>
+                    : null)}
+                  {stage && !stage.startsWith('view:') && !summary.statuses.some(
+                      ({label}) => label.toLowerCase() === stage) &&
+                    <option value={stage}>{stage}</option>}
                   {summary.statuses.map(({label}) => (
                     <option key={label} value={label.toLowerCase()}>{label}</option>
                   ))}
                 </select>
               </label>
-              {!!summary.priorities.length && (
+              {(priority || !!summary.priorities.length) && (
                 <label>
                   <span id="roadmap-priority-label">Priority</span>
                   <select
@@ -279,6 +426,8 @@ export default function Roadmap({content, references = {}}) {
                     onChange={(event) => setPriority(event.target.value)}
                   >
                     <option value="">All priorities</option>
+                    {priority && !summary.priorities.some(({label}) => label === priority) &&
+                      <option>{priority}</option>}
                     {summary.priorities.map(({label}) => <option key={label}>{label}</option>)}
                   </select>
                 </label>
@@ -296,7 +445,13 @@ export default function Roadmap({content, references = {}}) {
             transition={{duration: 0.2}}
           >
             {chapters.map((chapter) => (
-              <Chapter key={chapter.domain.id} {...chapter} references={references} />
+              <Chapter
+                key={chapter.domain.id}
+                {...chapter}
+                references={verifiedReferences}
+                expanded={expanded}
+                onToggle={onToggle}
+              />
             ))}
           </motion.div>
         </div>

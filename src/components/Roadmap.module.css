@@ -167,3 +167,29 @@
   .status { grid-column: 1; grid-row: 2; }
   .chevron { grid-column: 2; grid-row: 1; }
 }
+
+.inventory ul { position: relative; }
+.feature summary { position: relative; }
+
+.sync {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font: 0.75rem/1.4 var(--mono);
+}
+
+.sync [data-sync-state="Live"] { color: var(--accent); }
+
+.sync button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sync button:disabled { color: var(--muted); cursor: default; }

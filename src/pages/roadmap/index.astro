@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import {ArrowDown, ArrowUpRight} from 'lucide-react';
 
-import {roadmapSnapshotPath, roadmapSource, roadmapStatePath} from '../../../config/roadmap.js';
+import {roadmapLiveEndpoint, roadmapSnapshotPath, roadmapSource, roadmapStatePath} from '../../../config/roadmap.js';
 import {readRoadmapSnapshot} from '../../../tooling/commands/roadmap.js';
 import Roadmap from '../../components/Roadmap.jsx';
 import {loadApiManifest, splitQualifiedSymbol} from '../../content/api.js';
@@ -13,6 +13,9 @@ import '../../styles/roadmap.css';
 const snapshot = readRoadmapSnapshot(roadmapSnapshotPath);
 if (!snapshot) throw new Error('No validated engineering roadmap. Run pnpm roadmap:sync before building.');
 
+const liveEndpoint = snapshot.source?.url === roadmapSource.url &&
+  /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(roadmapLiveEndpoint) ?
+  roadmapLiveEndpoint : '';
 const {stale} = JSON.parse(fs.readFileSync(roadmapStatePath, 'utf8'));
 const api = loadApiManifest('latest');
 const symbols = new Map();
@@ -51,7 +54,14 @@ const format = new Intl.DateTimeFormat('en', {
         <a href="#tracked-heading">Explore capabilities <ArrowDown size={16} aria-hidden="true" /></a>
       </div>
     </header>
-    <Roadmap content={snapshot.content} references={references} client:load />
+    <Roadmap
+      content={snapshot.content}
+      hash={snapshot.hash}
+      retrievedAt={snapshot.syncedAt}
+      liveEndpoint={liveEndpoint}
+      references={references}
+      client:load
+    />
     <footer class="engineering-source" data-pagefind-ignore>
       <h2>Source and freshness</h2>
       {stale && <p role="status">Showing the last validated snapshot. The latest synchronization attempt failed.</p>}
