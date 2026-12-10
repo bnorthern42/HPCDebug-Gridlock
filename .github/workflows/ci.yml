@@ -42,11 +42,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Sync GitHub Releases and Issues
+      - name: Sync GitHub Releases, Issues, and Roadmap
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm releases:sync && pnpm issues:sync
+        run: pnpm releases:sync && pnpm issues:sync && pnpm roadmap:sync
 
       - name: Check GitHub Discussions credential availability
         env:

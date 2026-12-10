@@ -46,6 +46,7 @@ export function renderGitHubMarkdown(markdown, {
   ref = 'HEAD',
   anchorPrefix = '',
   linkIssues = true,
+  resolveRelative,
 } = {}) {
   const source = typeof markdown === 'string' ? markdown : '';
   if (!source.trim()) {
@@ -59,14 +60,21 @@ export function renderGitHubMarkdown(markdown, {
   ) : source;
 
   const parsed = parseMarkdown(linkedSource, fallbackTitle);
+  const resolve = (target, image) => {
+    const resolved = resolveGitHubRelative(target, repository, image, ref);
+    if (!resolved || !resolveRelative || target.startsWith('#') ||
+        /^[a-z][a-z\d+.-]*:/i.test(target) || target.startsWith('//')) {
+      return resolved;
+    }
+    return resolveRelative(target, image) ?? resolved;
+  };
   visitElements(parsed.tree, (node) => {
     if (anchorPrefix && node.properties?.id) {
       node.properties.id = `${anchorPrefix}${node.properties.id}`;
     }
 
     if (node.tagName === 'a' && typeof node.properties?.href === 'string') {
-      const resolved = resolveGitHubRelative(
-          node.properties.href, repository, false, ref);
+      const resolved = resolve(node.properties.href, false);
       if (resolved) {
         const anchor = resolved.slice(1);
         node.properties.href = resolved.startsWith('#') &&
@@ -79,8 +87,7 @@ export function renderGitHubMarkdown(markdown, {
       }
     }
     if (node.tagName === 'img' && typeof node.properties?.src === 'string') {
-      const resolved = resolveGitHubRelative(
-          node.properties.src, repository, true, ref);
+      const resolved = resolve(node.properties.src, true);
       if (resolved) {
         node.properties.src = resolved;
         node.properties.loading = 'lazy';

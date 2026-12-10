@@ -1,5 +1,7 @@
 import {expect, test} from '@playwright/test';
 
+import {readRoadmapSnapshot} from '../../tooling/commands/roadmap.js';
+import {structureRoadmap} from '../../tooling/lib/github/roadmap-editorial.js';
 import {loadReleasesCache} from '../../src/content/releases.js';
 import {renderGitHubMarkdown} from '../../tooling/lib/github/markdown.js';
 
@@ -70,6 +72,19 @@ test.describe('Downloads and project pages', () => {
     const latest = page.locator('[id="release-v0.14.2"]');
     await latest.getByText('Full release notes', {exact: true}).click();
     await expect(latest.locator('.release-original')).toBeVisible();
+  });
+
+  test('publishes the synchronized roadmap and its original details', async ({page}) => {
+    const snapshot = readRoadmapSnapshot('.work/generated/roadmap.json');
+    expect(snapshot).not.toBeNull();
+    const {sections} = structureRoadmap(snapshot.markdown);
+    await page.goto('/roadmap/');
+    await expect(page.locator('.release-provenance time'))
+        .toHaveAttribute('datetime', snapshot.syncedAt);
+    await expect(page.locator('.roadmap-section h2')).toHaveText(
+        sections.map(({title}) => title));
+    await page.getByText('Read the complete roadmap', {exact: true}).click();
+    await expect(page.locator('#original-roadmap .release-original')).toBeVisible();
   });
 
   test('renders imported roadmap, changelog, and contributing pages with provenance', async ({page}) => {

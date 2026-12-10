@@ -19,6 +19,7 @@
     "releases:sync": "node tooling/commands/releases.js",
     "issues:sync": "node tooling/commands/issues.js",
     "discussions:sync": "node tooling/commands/discussions.js",
+    "roadmap:sync": "node tooling/commands/roadmap.js",
     "github:sync": "node tooling/commands/github-sync.js",
     "dev": "pnpm docs:generate && astro dev",
     "build": "pnpm docs:generate && pnpm docs:validate && astro build && pagefind --site dist",

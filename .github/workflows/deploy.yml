@@ -71,6 +71,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm releases:sync --require-fresh && pnpm issues:sync
 
+      - name: Restore the last successful roadmap snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: .work/generated/roadmap.json
+          key: ${{ runner.os }}-roadmap-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-roadmap-v1-
+
+      - name: Synchronize the GridLock roadmap
+        env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm roadmap:sync
+
+      - name: Save the usable roadmap snapshot
+        if: hashFiles('.work/generated/roadmap.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .work/generated/roadmap.json
+          key: ${{ runner.os }}-roadmap-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       # Scheduled runs can share a commit SHA. Restore the newest saved
       # snapshot independently of the slower-moving documentation cache.
       - name: Restore the last GitHub Discussions snapshot
@@ -101,6 +121,22 @@ jobs:
         with:
           path: .work/generated/discussions.json
           key: ${{ steps.discussions-cache.outputs.cache-primary-key }}
+
+      - name: Identify versioned documentation inputs
+        id: docs-cache
+        run: |
+          tags=$(git -C .gridlock-source for-each-ref refs/tags | sha256sum | cut -d ' ' -f 1)
+          latest=$(node -p 'require("./.work/generated/versions.json").latest')
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Cache versioned documentation bundles
+        uses: actions/cache@v4
+        with:
+          path: |
+            .work/generated/documentation.json
+            .work/generated/versions
+          key: ${{ runner.os }}-docs-bundles-${{ steps.docs-cache.outputs.tags }}-${{ steps.docs-cache.outputs.latest }}-${{ hashFiles('tooling/lib/docs/**', 'tooling/commands/documentation.js', 'pnpm-lock.yaml') }}
 
       - name: Generate and validate documentation archive
         run: pnpm docs:generate:all && pnpm docs:validate
