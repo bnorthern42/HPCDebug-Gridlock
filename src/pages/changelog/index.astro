@@ -1,40 +1,130 @@
 ---
-import {ExternalLink} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, ChevronDown} from 'lucide-react';
 
-import {
-  documentation,
-  versionIndex,
-} from '../../content/documentation.js';
-import {repositoryUrl} from '../../content/gridlock.js';
+import {changelogEditorial} from '../../content/changelog-editorial.js';
+import {documentation, versionIndex} from '../../content/documentation.js';
+import {releasesUrl, repositoryUrl} from '../../content/gridlock.js';
+import {loadReleasesCache} from '../../content/releases.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import '../../styles/docs.css';
+import {renderGitHubMarkdown} from '../../../tooling/lib/github/markdown.js';
+import {summarizeRelease} from '../../../tooling/lib/github/release-editorial.js';
 
-const bundle = documentation;
-const versionLabel = versionIndex.latestRelease?.tag ?? 'Latest';
-const doc = bundle.documents.find((d) => d.sourcePath === 'CHANGELOG.md');
-const sourceUrl = doc ?
-  `${repositoryUrl}/blob/${bundle.commitSha}/${doc.sourcePath}` :
-  `${repositoryUrl}/tree/${bundle.commitSha}`;
+import '../../styles/docs.css';
+import '../../styles/changelog.css';
+
+// Render the synchronized notes on every build. The docs cache supplies only
+// the separately labeled committed changelog archive.
+const {releases, repository} = loadReleasesCache();
+const archive = documentation.documents.find((doc) => doc.sourcePath === 'CHANGELOG.md');
+const sourceUrl = `${repositoryUrl}/blob/${documentation.commitSha}/CHANGELOG.md`;
+const availableDocs = new Set(
+  versionIndex.versions.filter(({available}) => available).map(({id}) => id),
+);
+const dateFormat = new Intl.DateTimeFormat('en', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+const entries = [...releases]
+  .sort((first, second) =>
+    Date.parse(second.publishedAt || second.createdAt) -
+    Date.parse(first.publishedAt || first.createdAt))
+  .map((release) => {
+    const {tagName, publishedAt, createdAt, assets, htmlUrl, body} = release;
+    const date = publishedAt || createdAt;
+    const id = `release-${encodeURIComponent(tagName)}`;
+    const editorial = changelogEditorial[tagName];
+    const extracted = summarizeRelease(release);
+    const {html} = renderGitHubMarkdown(body, {
+      repository,
+      ref: encodeURIComponent(tagName),
+      anchorPrefix: `${id}-`,
+      linkIssues: false,
+    });
+    return {
+      ...release,
+      ...extracted,
+      ...editorial,
+      date,
+      displayDate: date && Number.isFinite(Date.parse(date)) ? dateFormat.format(new Date(date)) : null,
+      id,
+      html,
+      docsHref: availableDocs.has(tagName) ? `/docs/${encodeURIComponent(tagName)}/` : null,
+      downloadHref: assets?.length ? `${htmlUrl}#assets` : null,
+    };
+  });
 ---
 <SiteLayout
   title="GridLock Changelog — HPCDebug"
-  description="Imported upstream release history and changelog for GridLock."
+  description="Follow GridLock’s development through engineering updates and the original GitHub release notes."
 >
-  <section class="shell section" style="max-width: 82ch;" aria-labelledby="changelog-heading">
-    <p class="eyebrow"><span></span> CHANGELOG</p>
-    <div class="docs-provenance">
-      <span>
-        Imported from upstream ({versionLabel}) · <code>{bundle.commitSha.slice(0, 12)}</code>
-      </span>
-      <a href={sourceUrl}>View source <ExternalLink size={14} aria-hidden="true" /></a>
-    </div>
-    {doc ? (
-      <article class="docs-article">
-        {doc.showTitle && <h1 id="changelog-heading">{doc.title}</h1>}
-        <Fragment set:html={doc.html} />
+  <div class="release-shell">
+    <header class="release-hero docs-article" aria-labelledby="changelog-heading">
+      <p class="release-kicker">GridLock / Release history</p>
+      <h1 id="changelog-heading">Changelog</h1>
+      <p class="release-lead">Follow how GridLock’s debugger, editor, and scientific tools have evolved across releases.</p>
+      <div class="docs-provenance release-provenance">
+        <span>Imported from upstream GitHub Releases</span>
+        <a href={releasesUrl}>GitHub Releases <ArrowUpRight size={15} aria-hidden="true" /></a>
+        {archive && <a href="#upstream-changelog">Upstream changelog <ArrowDown size={15} aria-hidden="true" /></a>}
+      </div>
+    </header>
+
+    {entries.map((entry) => (
+      <article class="release-entry" id={entry.id} aria-labelledby={`${entry.id}-title`}>
+        <header class="release-meta">
+          <a class="release-version" href={`#${entry.id}`}>{entry.tagName}</a>
+          {entry.displayDate && <time datetime={entry.date}>{entry.displayDate}</time>}
+          {entry.prerelease && <span class="release-channel">Prerelease</span>}
+        </header>
+        <div class="release-content">
+          <h2 id={`${entry.id}-title`}>{entry.headline}</h2>
+          {entry.introduction && <p class="release-intro">{entry.introduction}</p>}
+          {entry.highlights && (
+            <ul class="release-highlights">
+              {entry.highlights.map((highlight) => <li>{highlight}</li>)}
+            </ul>
+          )}
+          {entry.groups.length > 0 && (
+            <dl class="release-changes">
+              {entry.groups.map(({label, entries}) => (
+                <div>
+                  <dt>{label}</dt>
+                  {entries.map((change) => <dd>{change}</dd>)}
+                </div>
+              ))}
+            </dl>
+          )}
+          <nav class="release-links" aria-label={`${entry.tagName} resources`}>
+            <a href={entry.htmlUrl}>GitHub release <ArrowUpRight size={14} aria-hidden="true" /></a>
+            {entry.downloadHref && <a href={entry.downloadHref}>Download assets <ArrowUpRight size={14} aria-hidden="true" /></a>}
+            {entry.docsHref && <a href={entry.docsHref}>Release docs <ArrowUpRight size={14} aria-hidden="true" /></a>}
+            {entry.tagName === 'v0.14.2' && archive && (
+              <a href={sourceUrl}>Committed changelog <ArrowUpRight size={14} aria-hidden="true" /></a>
+            )}
+          </nav>
+          {entry.html ? (
+            <details class="release-disclosure">
+              <summary>Full release notes <ChevronDown size={16} aria-hidden="true" /></summary>
+              <div class="docs-article release-original"><Fragment set:html={entry.html} /></div>
+            </details>
+          ) : (
+            <p class="release-empty">GitHub published this release without written notes.</p>
+          )}
+        </div>
       </article>
-    ) : (
-      <p class="intro">No committed changelog was found in this revision.</p>
+    ))}
+
+    {archive && (
+      <section id="upstream-changelog" class="release-archive" aria-labelledby="archive-heading">
+        <h2 id="archive-heading">Upstream changelog</h2>
+        <p>Source history committed with {versionIndex.latestRelease?.tag ?? 'the current documentation'}.</p>
+        <a href={sourceUrl}>View source <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <details class="release-disclosure" open={entries.length === 0}>
+          <summary>Read the committed CHANGELOG.md <ChevronDown size={16} aria-hidden="true" /></summary>
+          <div class="docs-article release-original"><Fragment set:html={archive.html} /></div>
+        </details>
+      </section>
     )}
-  </section>
+    {entries.length === 0 && !archive && <p>Release notes are available on GitHub Releases.</p>}
+  </div>
 </SiteLayout>

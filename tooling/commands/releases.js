@@ -59,6 +59,9 @@ export async function syncReleases(config, options = {}) {
       fetchImpl: options.fetchImpl,
       token: options.token,
     });
+    if (options.requireFresh && releases.length === 0) {
+      throw new Error('GitHub returned no published releases.');
+    }
     cache = validateReleasesCache({
       schemaVersion: 1,
       repository: REPOSITORY,
@@ -69,6 +72,9 @@ export async function syncReleases(config, options = {}) {
     writer.writeText(cacheDest, JSON.stringify(cache, null, 2) + '\n');
   } catch (error) {
     errorMessage = error.message;
+    if (options.requireFresh) {
+      throw error;
+    }
     const existing = readExistingCache(config);
     if (!existing) {
       throw error;
@@ -101,7 +107,12 @@ export async function syncReleases(config, options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) ===
     fileURLToPath(import.meta.url)) {
   try {
-    const {report} = await syncReleases(docsConfig());
+    const {report} = await syncReleases(docsConfig(), {
+      requireFresh: process.argv.includes('--require-fresh'),
+    });
+    if (report.source === 'cache-fallback') {
+      console.warn(`GitHub Releases unavailable: ${report.error}`);
+    }
     console.log(
         `Synced ${report.releasesCount} GitHub releases (${report.source}); ` +
         `${report.verifiedManifestTags} matched local tags; ` +

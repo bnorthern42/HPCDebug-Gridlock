@@ -55,11 +55,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Restore cached GitHub snapshots and deduplicated assets
+      - name: Restore cached issues and deduplicated assets
         uses: actions/cache@v4
         with:
           path: |
-            .work/generated/releases.json
             .work/generated/issues.json
             .work/assets
           key: ${{ runner.os }}-snapshots-${{ github.sha }}
@@ -70,7 +69,7 @@ jobs:
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm releases:sync && pnpm issues:sync
+        run: pnpm releases:sync --require-fresh && pnpm issues:sync
 
       # Scheduled runs can share a commit SHA. Restore the newest saved
       # snapshot independently of the slower-moving documentation cache.

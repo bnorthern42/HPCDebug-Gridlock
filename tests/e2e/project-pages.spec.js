@@ -1,5 +1,8 @@
 import {expect, test} from '@playwright/test';
 
+import {loadReleasesCache} from '../../src/content/releases.js';
+import {renderGitHubMarkdown} from '../../tooling/lib/github/markdown.js';
+
 test.describe('Downloads and project pages', () => {
   test('renders verified releases and interactive asset selection on /download/', async ({page}) => {
     await page.goto('/download/');
@@ -34,6 +37,39 @@ test.describe('Downloads and project pages', () => {
     await expect(page.getByRole('tab', {name: /Open/})).toBeVisible();
     await expect(page.getByRole('tab', {name: /Closed/})).toBeVisible();
     await expect(page.getByText(/Read-only mirror/)).toBeVisible();
+  });
+
+  test('publishes editorial entries from the synchronized release snapshot', async ({page}) => {
+    const {releases, repository} = loadReleasesCache();
+    expect(releases.length).toBeGreaterThan(0);
+    await page.goto('/changelog/');
+
+    const entries = page.locator('main article.release-entry');
+    await expect(entries).toHaveCount(releases.length);
+    await expect(page.getByRole('heading', {name: 'Timepoints survive a restart'})).toBeVisible();
+
+    for (const release of releases) {
+      const id = `release-${encodeURIComponent(release.tagName)}`;
+      const entry = page.locator(`article[id="${id}"]`);
+      const original = entry.locator('.release-original');
+      const {html} = renderGitHubMarkdown(release.body, {
+        repository,
+        ref: encodeURIComponent(release.tagName),
+        anchorPrefix: `${id}-`,
+        linkIssues: false,
+      });
+      if (html) {
+        expect(await original.evaluate((node, expected) => {
+          const document = new DOMParser().parseFromString(expected, 'text/html');
+          return node.innerHTML === document.body.innerHTML;
+        }, html), id).toBe(true);
+      } else {
+        await expect(entry).toContainText('without written notes');
+      }
+    }
+    const latest = page.locator('[id="release-v0.14.2"]');
+    await latest.getByText('Full release notes', {exact: true}).click();
+    await expect(latest.locator('.release-original')).toBeVisible();
   });
 
   test('renders imported roadmap, changelog, and contributing pages with provenance', async ({page}) => {

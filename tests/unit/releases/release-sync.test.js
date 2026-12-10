@@ -1,4 +1,9 @@
+import fs from 'node:fs';
+
 import {expect, test} from 'vitest';
+
+import {createProjectConfig} from '../../../config/project.js';
+import {releasesCachePath, syncReleases} from '../../../tooling/commands/releases.js';
 
 import {
   fetchGitHubReleases,
@@ -9,6 +14,7 @@ import {
   matchReleasesWithManifest,
   validateReleasesCache,
 } from '../../../tooling/lib/releases/release-cache.js';
+import {gitFixture} from '../../helpers/git-repository.js';
 import {
   manifestFixture,
   versionRecord,
@@ -138,4 +144,37 @@ test('validates release cache and matches only published releases to manifest', 
       .toBe('published');
   expect(updated.versions.find((v) => v.tag === 'v0.14.0-rc.1').releaseVerification.status)
       .toBe('verified');
+});
+
+test('production sync rejects a restored snapshot when GitHub is unavailable', async () => {
+  const {overrides} = gitFixture();
+  const config = createProjectConfig(overrides);
+  const release = {
+    tag_name: 'v0.14.9',
+    name: 'Initial headline',
+    html_url: 'https://github.com/bnorthern42/GridLock/releases/tag/v0.14.9',
+    body: 'Initial release notes.',
+  };
+  const sync = (record) => syncReleases(config, {
+    requireFresh: true,
+    fetchImpl: async () => Response.json([record]),
+  });
+  await sync(release);
+  const edited = await sync({
+    ...release,
+    name: 'Corrected headline',
+    body: 'Corrected release notes for the same tag.',
+  });
+  expect(edited.cache.releases).toMatchObject([{
+    tagName: release.tag_name,
+    name: 'Corrected headline',
+    body: 'Corrected release notes for the same tag.',
+  }]);
+  const stored = fs.readFileSync(releasesCachePath(config), 'utf8');
+  expect(JSON.parse(stored).releases[0].body).toContain('Corrected release notes');
+  await expect(syncReleases(config, {
+    requireFresh: true,
+    fetchImpl: async () => new Response('Unavailable', {status: 503}),
+  })).rejects.toThrow('HTTP 503');
+  expect(fs.readFileSync(releasesCachePath(config), 'utf8')).toBe(stored);
 });

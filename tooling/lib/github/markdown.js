@@ -22,7 +22,7 @@ function isSafeExternalUrl(value) {
   }
 }
 
-function resolveGitHubRelative(rawTarget, repository, isImage) {
+function resolveGitHubRelative(rawTarget, repository, isImage, ref) {
   if (!rawTarget || rawTarget.startsWith('#')) {
     return rawTarget;
   }
@@ -31,9 +31,9 @@ function resolveGitHubRelative(rawTarget, repository, isImage) {
   }
   const clean = rawTarget.replace(/^\.?\//, '');
   if (isImage) {
-    return `https://raw.githubusercontent.com/${repository}/HEAD/${clean}`;
+    return `https://raw.githubusercontent.com/${repository}/${ref}/${clean}`;
   }
-  return `https://github.com/${repository}/blob/HEAD/${clean}`;
+  return `https://github.com/${repository}/blob/${ref}/${clean}`;
 }
 
 /**
@@ -43,6 +43,9 @@ function resolveGitHubRelative(rawTarget, repository, isImage) {
 export function renderGitHubMarkdown(markdown, {
   repository = DEFAULT_REPO,
   fallbackTitle = '',
+  ref = 'HEAD',
+  anchorPrefix = '',
+  linkIssues = true,
 } = {}) {
   const source = typeof markdown === 'string' ? markdown : '';
   if (!source.trim()) {
@@ -50,18 +53,24 @@ export function renderGitHubMarkdown(markdown, {
   }
 
   // Convert standalone #123 references into links to the upstream issue/PR.
-  const linkedSource = source.replace(
+  const linkedSource = linkIssues ? source.replace(
       /(^|[\s(])#(\d+)\b/g,
       `$1[#$2](https://github.com/${repository}/issues/$2)`,
-  );
+  ) : source;
 
   const parsed = parseMarkdown(linkedSource, fallbackTitle);
   visitElements(parsed.tree, (node) => {
+    if (anchorPrefix && node.properties?.id) {
+      node.properties.id = `${anchorPrefix}${node.properties.id}`;
+    }
+
     if (node.tagName === 'a' && typeof node.properties?.href === 'string') {
       const resolved = resolveGitHubRelative(
-          node.properties.href, repository, false);
+          node.properties.href, repository, false, ref);
       if (resolved) {
-        node.properties.href = resolved;
+        const anchor = resolved.slice(1);
+        node.properties.href = resolved.startsWith('#') &&
+          parsed.anchors.has(anchor) ? `#${anchorPrefix}${anchor}` : resolved;
         if (!resolved.startsWith('#')) {
           node.properties.rel = 'noopener noreferrer';
         }
@@ -71,7 +80,7 @@ export function renderGitHubMarkdown(markdown, {
     }
     if (node.tagName === 'img' && typeof node.properties?.src === 'string') {
       const resolved = resolveGitHubRelative(
-          node.properties.src, repository, true);
+          node.properties.src, repository, true, ref);
       if (resolved) {
         node.properties.src = resolved;
         node.properties.loading = 'lazy';
@@ -98,7 +107,9 @@ export function renderGitHubMarkdown(markdown, {
 
   return {
     html,
-    headings: parsed.headings,
+    headings: parsed.headings.map((heading) => ({
+      ...heading, id: `${anchorPrefix}${heading.id}`,
+    })),
     excerpt,
   };
 }

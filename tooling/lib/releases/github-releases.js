@@ -75,6 +75,7 @@ export async function fetchGitHubReleases({
 } = {}) {
   const headers = {
     'Accept': 'application/vnd.github+json',
+    'Cache-Control': 'no-cache',
     'User-Agent': 'HPCDebug-GridLock-Sync',
   };
   if (token) {
