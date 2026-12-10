@@ -27,6 +27,7 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 | `pnpm versions:discover` | Discover local tags and write the validated version manifest |
 | `pnpm versions:validate` | Validate the generated manifest without launching Git |
 | `pnpm releases:sync` | Sync public GitHub Releases metadata and match verified tags |
+| `pnpm roadmap:sync` | Refresh the validated Google Sheets engineering roadmap before starting Astro |
 | `pnpm docs:generate` | Generate sanitized documentation HTML and content-addressed images |
 | `pnpm docs:generate:all` | Incrementally generate documentation for the latest stable release and all eligible historical releases |
 | `pnpm docs:validate` | Validate the generated routes and asset digests against the pinned manifest |
@@ -37,8 +38,14 @@ TMPDIR="$PWD/.work/tmp" XDG_CACHE_HOME="$PWD/.cache" pnpm install --frozen-lockf
 
 ## Deployment & custom domain (GitHub Pages + Squarespace DNS)
 
-GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branches) and `.github/workflows/deploy.yml` (`master` and manual dispatch) run frozen dependency installation, isolated upstream acquisition (`.gridlock-source`), release synchronization, documentation generation, optional MrDocs extraction, `pnpm check`, `pnpm build` (Astro + Pagefind), `pnpm site:size`, and `pnpm test:e2e` before uploading and deploying the static `dist/` artifact to GitHub Pages.
+GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branches) and `.github/workflows/deploy.yml` (`master` pushes, hourly schedule, and manual dispatch) run frozen dependency installation, isolated upstream acquisition (`.gridlock-source`), release synchronization, documentation generation, optional MrDocs extraction, `pnpm check`, `pnpm build` (Astro + Pagefind), `pnpm site:size`, and `pnpm test:e2e` before uploading and deploying the static `dist/` artifact to GitHub Pages.
 
+
+Run `pnpm roadmap:sync` before `pnpm dev` or `pnpm build` on a fresh checkout.
+The Google Sheets source is public and read-only to the site. The optional
+`GRIDLOCK_ROADMAP_URL` environment variable accepts an anonymous HTTPS XLSX
+export. Push, hourly, and manual deployments refresh the workbook without
+Google credentials. See [roadmap synchronization](tooling/ROADMAP.md).
 
 ### HTTPS enforcement & rollback
 

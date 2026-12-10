@@ -42,11 +42,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Sync GitHub Releases, Issues, and Roadmap
+      - name: Sync GitHub Releases and Issues
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm releases:sync && pnpm issues:sync && pnpm roadmap:sync
+        run: pnpm releases:sync && pnpm issues:sync
+
+      - name: Restore the last successful roadmap snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: .work/generated/engineering-roadmap.json
+          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-sheets-roadmap-v2-
+
+      - name: Synchronize the Google Sheets roadmap
+        run: pnpm roadmap:sync
 
       - name: Check GitHub Discussions credential availability
         env:

@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
 import {readRoadmapSnapshot} from '../../tooling/commands/roadmap.js';
-import {structureRoadmap} from '../../tooling/lib/github/roadmap-editorial.js';
+import {roadmapSnapshotPath} from '../../config/roadmap.js';
 import {loadReleasesCache} from '../../src/content/releases.js';
 import {renderGitHubMarkdown} from '../../tooling/lib/github/markdown.js';
 
@@ -74,22 +74,23 @@ test.describe('Downloads and project pages', () => {
     await expect(latest.locator('.release-original')).toBeVisible();
   });
 
-  test('publishes the synchronized roadmap and its original details', async ({page}) => {
-    const snapshot = readRoadmapSnapshot('.work/generated/roadmap.json');
+  test('publishes the synchronized workbook with provenance and its Markdown inventory', async ({page, request}) => {
+    const snapshot = readRoadmapSnapshot(roadmapSnapshotPath);
     expect(snapshot).not.toBeNull();
-    const {sections} = structureRoadmap(snapshot.markdown);
     await page.goto('/roadmap/');
-    await expect(page.locator('.release-provenance time'))
+    await expect(page.locator('.engineering-source time').first())
         .toHaveAttribute('datetime', snapshot.syncedAt);
-    await expect(page.locator('.roadmap-section h2')).toHaveText(
-        sections.map(({title}) => title));
-    await page.getByText('Read the complete roadmap', {exact: true}).click();
-    await expect(page.locator('#original-roadmap .release-original')).toBeVisible();
+    const source = page.getByRole('navigation', {name: 'Roadmap sources and documentation'});
+    await expect(source.getByRole('link', {name: 'Google Sheets workbook'}))
+        .toHaveAttribute('href', snapshot.source.url);
+    const response = await request.get('/roadmap/capabilities.md');
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain(
+        `${snapshot.content.summary.total} tracked capabilities`);
   });
 
-  test('renders imported roadmap, changelog, and contributing pages with provenance', async ({page}) => {
+  test('renders imported changelog and contributing pages with provenance', async ({page}) => {
     for (const [route, expectedHeading] of [
-      ['/roadmap/', /Roadmap/i],
       ['/changelog/', /Changelog/i],
       ['/contributing/', /Contributing/i],
     ]) {

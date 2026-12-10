@@ -1,21 +1,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
 
-import {docsConfig} from '../lib/docs/generated.js';
+import {createProjectConfig} from '../../config/project.js';
+import {roadmapSnapshotFile, roadmapSource, roadmapStateFile} from '../../config/roadmap.js';
 import {createOutputWriter} from '../lib/filesystem/output-writer.js';
 import {createPathBoundary} from '../lib/filesystem/path-boundary.js';
+import {contentHash, parseWorkbook, roadmapMarkdown} from '../lib/roadmap/workbook.js';
 
-const repository = 'bnorthern42/GridLock';
-const sourcePath = 'docs/ROADMAP.md';
-const objectId = /^[a-f\d]{40}$/;
+const byteLimit = 5 * 1024 * 1024;
 
 export function readRoadmapSnapshot(filename) {
   try {
     const snapshot = JSON.parse(fs.readFileSync(filename, 'utf8'));
-    if (snapshot.schemaVersion === 1 && objectId.test(snapshot.commit) &&
-        typeof snapshot.markdown === 'string' && snapshot.markdown.trim() &&
-        Number.isFinite(Date.parse(snapshot.syncedAt))) {
+    if (snapshot.schemaVersion === 2 &&
+        Number.isFinite(Date.parse(snapshot.syncedAt)) &&
+        Number.isFinite(Date.parse(snapshot.changedAt)) &&
+        Array.isArray(snapshot.content?.domains) &&
+        snapshot.content.domains.length && snapshot.content.summary?.total > 0 &&
+        contentHash(snapshot.content) === snapshot.hash) {
       return snapshot;
     }
   } catch {
@@ -24,75 +28,127 @@ export function readRoadmapSnapshot(filename) {
   return null;
 }
 
-/** Fetches the latest change to the roadmap, independently of release tags. */
+async function download(url, fetchImpl) {
+  const response = await fetchImpl(url, {
+    signal: AbortSignal.timeout(15_000),
+    headers: {'Accept': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Cache-Control': 'no-cache'},
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw Object.assign(new Error(`Workbook export returned HTTP ${response.status}.`),
+        {retryable: response.status === 429 || response.status >= 500});
+  }
+  if (/text\/html/i.test(response.headers.get('content-type') || '')) {
+    await response.body?.cancel();
+    throw Object.assign(new Error('Workbook export returned HTML.'), {retryable: false});
+  }
+  if (!response.body || Number(response.headers.get('content-length')) > byteLimit) {
+    await response.body?.cancel();
+    throw Object.assign(new Error('Workbook export is empty or exceeds 5 MiB.'),
+        {retryable: false});
+  }
+
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of response.body) {
+    size += chunk.length;
+    if (size > byteLimit) {
+      throw Object.assign(new Error('Workbook export exceeds 5 MiB.'), {retryable: false});
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, size);
+}
+
+async function retrieve(url, fetchImpl, wait) {
+  const address = new URL(url);
+  if (address.protocol !== 'https:' || address.username || address.password) {
+    throw new Error('Set GRIDLOCK_ROADMAP_URL to an anonymous HTTPS workbook export.');
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await download(address, fetchImpl);
+    } catch (error) {
+      if (error.retryable === false || attempt >= 2) {throw error;}
+      await wait(500 * 2 ** attempt);
+    }
+  }
+}
+
 export async function syncRoadmap(config, {
+  url = process.env.GRIDLOCK_ROADMAP_URL || roadmapSource.exportUrl,
   fetchImpl = globalThis.fetch,
-  token = process.env.GRIDLOCK_READ_TOKEN || process.env.GITHUB_TOKEN ||
-    process.env.GH_TOKEN || '',
+  now = () => new Date(),
+  wait = delay,
 } = {}) {
-  const destination = createPathBoundary(config).resolveOutput(
-      path.join(config.generatedRoot, 'roadmap.json'));
-  const base = `https://api.github.com/repos/${repository}`;
-  const headers = {
-    'Accept': 'application/vnd.github+json',
-    'Cache-Control': 'no-cache',
-    'User-Agent': 'HPCDebug-GridLock-Sync',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-  async function get(resource) {
-    const response = await fetchImpl(base + resource, {headers});
-    if (!response.ok) {
-      throw new Error(`GitHub roadmap request returned HTTP ${response.status}.`);
-    }
-    return response.json();
-  }
-
+  const boundary = createPathBoundary(config);
+  const destination = boundary.resolveOutput(
+      path.join(config.generatedRoot, roadmapSnapshotFile));
+  const statePath = boundary.resolveOutput(
+      path.join(config.generatedRoot, roadmapStateFile));
+  const markdownPath = boundary.resolveOutput(
+      path.join(config.generatedRoot, 'engineering-roadmap.md'));
+  const writer = createOutputWriter(config);
+  let content;
+  let error;
   try {
-    const commits = await get(
-        `/commits?path=${encodeURIComponent(sourcePath)}&per_page=1`);
-    const commit = commits[0]?.sha;
-    if (typeof commit !== 'string' || !objectId.test(commit)) {
-      throw new Error('GitHub did not return a valid roadmap commit.');
-    }
-    const content = await get(`/contents/${sourcePath}?ref=${commit}`);
-    if (content.type !== 'file' || content.encoding !== 'base64' ||
-        typeof content.content !== 'string') {
-      throw new Error('GitHub did not return a readable roadmap file.');
-    }
-    const markdown = Buffer.from(content.content, 'base64').toString('utf8');
-    if (!markdown.trim()) {
-      throw new Error('GitHub returned an empty roadmap.');
-    }
-    const snapshot = {
-      schemaVersion: 1,
-      commit,
-      syncedAt: new Date().toISOString(),
-      markdown,
+    content = await parseWorkbook(await retrieve(url, fetchImpl, wait));
+  } catch (failure) {
+    error = [failure.message, failure.cause?.message].filter(Boolean).join(' ');
+  }
+
+  const previous = readRoadmapSnapshot(destination);
+  if (!content && !previous) {
+    throw new Error(`${error} No validated roadmap snapshot is available.`);
+  }
+
+  let snapshot = previous;
+  let changed = false;
+  if (content) {
+    const hash = contentHash(content);
+    const syncedAt = now().toISOString();
+    changed = hash !== previous?.hash;
+    snapshot = {
+      schemaVersion: 2,
+      source: url === roadmapSource.exportUrl ? roadmapSource : {
+        name: 'Configured workbook export',
+      },
+      content, hash, syncedAt,
+      changedAt: changed ? syncedAt : previous.changedAt,
     };
-    createOutputWriter(config).writeText(
-        destination, JSON.stringify(snapshot) + '\n');
-    return {snapshot, source: 'github'};
+    writer.writeText(destination, JSON.stringify(snapshot, null, 2) + '\n');
+  }
+
+  // The JSON snapshot is authoritative. Repair missing or interrupted Markdown
+  // writes on the next run without rewriting an unchanged document.
+  const markdown = roadmapMarkdown(snapshot);
+  if (!fs.existsSync(markdownPath) || fs.readFileSync(markdownPath, 'utf8') !== markdown) {
+    writer.writeText(markdownPath, markdown);
+  }
+  writer.writeText(statePath, JSON.stringify({stale: Boolean(error)}) + '\n');
+  return {snapshot, changed, error};
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    // Use the website itself as the read scope. This sync needs no upstream Git checkout.
+    const config = createProjectConfig({sourceRoot: 'config'});
+    const {snapshot, changed, error} = await syncRoadmap(config);
+    if (error) {
+      const warning = `Roadmap sync failed; using the last validated snapshot. ${error}`;
+      console.warn(process.env.GITHUB_ACTIONS ?
+        `::warning::${warning.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}` :
+        warning);
+    }
+    console.log(`Roadmap: ${snapshot.content.summary.total} capabilities across ` +
+      `${snapshot.content.domains.length} domains; ${snapshot.hash} ` +
+      `(${error ? 'fallback' : changed ? 'changed' : 'unchanged'}).`);
+    if (process.env.GITHUB_OUTPUT) {
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, `fresh=${!error}\n`);
+    }
   } catch (error) {
-    const snapshot = readRoadmapSnapshot(destination);
-    return {
-      snapshot,
-      source: snapshot ? 'cache-fallback' : 'unavailable',
-      error: error.message,
-    };
+    console.error(error.message);
+    process.exitCode = 1;
   }
-}
-
-export function logRoadmapSync({snapshot, source, error}) {
-  console.log(`Roadmap: ${source}${snapshot ?
-    `, ${snapshot.commit.slice(0, 12)} at ${snapshot.syncedAt}` : ''}.`);
-  if (error) {
-    console.warn(`Roadmap sync warning: ${error}`);
-  }
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) ===
-    fileURLToPath(import.meta.url)) {
-  logRoadmapSync(await syncRoadmap(docsConfig()));
 }

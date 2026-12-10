@@ -18,6 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
+      publish: ${{ steps.content.outputs.publish }}
       site_version: ${{ steps.site-version.outputs.site_version }}
       deployed_at: ${{ steps.site-version.outputs.deployed_at }}
       gridlock_release: ${{ steps.release.outputs.tag }}
@@ -55,6 +56,24 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore the last successful roadmap snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: .work/generated/engineering-roadmap.json
+          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-sheets-roadmap-v2-
+
+      - name: Synchronize the Google Sheets roadmap
+        id: roadmap
+        run: pnpm roadmap:sync
+
+      - name: Save the usable roadmap snapshot
+        if: steps.roadmap.outputs.fresh == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .work/generated/engineering-roadmap.json
+          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Restore cached issues and deduplicated assets
         uses: actions/cache@v4
         with:
@@ -70,26 +89,6 @@ jobs:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm releases:sync --require-fresh && pnpm issues:sync
-
-      - name: Restore the last successful roadmap snapshot
-        uses: actions/cache/restore@v4
-        with:
-          path: .work/generated/roadmap.json
-          key: ${{ runner.os }}-roadmap-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ${{ runner.os }}-roadmap-v1-
-
-      - name: Synchronize the GridLock roadmap
-        env:
-          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm roadmap:sync
-
-      - name: Save the usable roadmap snapshot
-        if: hashFiles('.work/generated/roadmap.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .work/generated/roadmap.json
-          key: ${{ runner.os }}-roadmap-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Scheduled runs can share a commit SHA. Restore the newest saved
       # snapshot independently of the slower-moving documentation cache.
@@ -122,7 +121,12 @@ jobs:
           path: .work/generated/discussions.json
           key: ${{ steps.discussions-cache.outputs.cache-primary-key }}
 
+      - name: Compare synchronized content with production
+        id: content
+        run: node tooling/commands/deployment-inputs.js
+
       - name: Identify versioned documentation inputs
+        if: steps.content.outputs.publish == 'true'
         id: docs-cache
         run: |
           tags=$(git -C .gridlock-source for-each-ref refs/tags | sha256sum | cut -d ' ' -f 1)
@@ -131,6 +135,7 @@ jobs:
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
 
       - name: Cache versioned documentation bundles
+        if: steps.content.outputs.publish == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -139,9 +144,11 @@ jobs:
           key: ${{ runner.os }}-docs-bundles-${{ steps.docs-cache.outputs.tags }}-${{ steps.docs-cache.outputs.latest }}-${{ hashFiles('tooling/lib/docs/**', 'tooling/commands/documentation.js', 'pnpm-lock.yaml') }}
 
       - name: Generate and validate documentation archive
+        if: steps.content.outputs.publish == 'true'
         run: pnpm docs:generate:all && pnpm docs:validate
 
       - name: Resolve latest stable GridLock release commit
+        if: steps.content.outputs.publish == 'true'
         id: release
         run: |
           node -e '
@@ -165,6 +172,7 @@ jobs:
           '
 
       - name: Cache MrDocs C++ Source Reference
+        if: steps.content.outputs.publish == 'true'
         id: mrdocs-cache
         uses: actions/cache@v4
         with:
@@ -175,7 +183,7 @@ jobs:
             ${{ runner.os }}-mrdocs-${{ env.MRDOCS_VERSION }}-${{ steps.release.outputs.commit_sha }}-${{ hashFiles('tooling/lib/api/**', 'tooling/commands/api.js') }}
 
       - name: Install GridLock build dependencies and MrDocs
-        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        if: steps.content.outputs.publish == 'true' && steps.mrdocs-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -213,7 +221,7 @@ jobs:
           "${MRDOCS_BIN}" --version
 
       - name: Checkout isolated GridLock release snapshot with submodules
-        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        if: steps.content.outputs.publish == 'true' && steps.mrdocs-cache.outputs.cache-hit != 'true'
         env:
           COMMIT_SHA: ${{ steps.release.outputs.commit_sha }}
         run: |
@@ -227,16 +235,19 @@ jobs:
           printf '%s\n' "${COMMIT_SHA}" > "${SNAPSHOT_DIR}/.snapshot-commit"
 
       - name: Generate MrDocs C++ Source Reference
-        if: steps.mrdocs-cache.outputs.cache-hit != 'true'
+        if: steps.content.outputs.publish == 'true' && steps.mrdocs-cache.outputs.cache-hit != 'true'
         run: pnpm api:generate
 
       - name: Validate latest C++ Source Reference
+        if: steps.content.outputs.publish == 'true'
         run: pnpm api:validate -- --require-latest
 
       - name: Run lint and unit/integration tests
+        if: steps.content.outputs.publish == 'true'
         run: pnpm check
 
       - name: Resolve website deployment version
+        if: steps.content.outputs.publish == 'true'
         id: site-version
         run: |
           EXISTING_TAG="$(git tag --points-at "${GITHUB_SHA}" --list 'v*' | sort | tail -n 1)"
@@ -251,14 +262,18 @@ jobs:
           echo "Resolved website version: ${SITE_VERSION} (${NOW_UTC})"
 
       - name: Build static site and Pagefind index
+        if: steps.content.outputs.publish == 'true'
         env:
+          DEPLOYMENT_INPUT_HASH: ${{ steps.content.outputs.hash }}
           SITE_VERSION: ${{ steps.site-version.outputs.site_version }}
         run: pnpm build
 
       - name: Validate deployment artifact size
+        if: steps.content.outputs.publish == 'true'
         run: pnpm site:size
 
       - name: Cache Playwright browsers
+        if: steps.content.outputs.publish == 'true'
         id: playwright-cache
         uses: actions/cache@v4
         with:
@@ -266,19 +281,22 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Install Playwright Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: steps.content.outputs.publish == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium --with-deps
 
       - name: Run browser verification
+        if: steps.content.outputs.publish == 'true'
         run: pnpm test:e2e
 
       - name: Upload GitHub Pages artifact
+        if: steps.content.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

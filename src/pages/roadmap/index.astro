@@ -1,155 +1,75 @@
 ---
-import {ArrowDown, ArrowUpRight, ChevronDown} from 'lucide-react';
+import fs from 'node:fs';
+import {ArrowDown, ArrowUpRight} from 'lucide-react';
 
-import {documentation, versionIndex} from '../../content/documentation.js';
-import {repositoryUrl} from '../../content/gridlock.js';
-import {loadReleasesCache} from '../../content/releases.js';
-import SiteLayout from '../../layouts/SiteLayout.astro';
+import {roadmapSnapshotPath, roadmapSource, roadmapStatePath} from '../../../config/roadmap.js';
 import {readRoadmapSnapshot} from '../../../tooling/commands/roadmap.js';
-import {renderGitHubMarkdown} from '../../../tooling/lib/github/markdown.js';
-import {structureRoadmap} from '../../../tooling/lib/github/roadmap-editorial.js';
+import Roadmap from '../../components/Roadmap.jsx';
+import {loadApiManifest, splitQualifiedSymbol} from '../../content/api.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
 
-import '../../styles/docs.css';
-import '../../styles/changelog.css';
 import '../../styles/roadmap.css';
 
-const snapshot = readRoadmapSnapshot('.work/generated/roadmap.json');
-const archive = documentation.documents.find(({sourcePath}) =>
-  sourcePath === 'docs/ROADMAP.md' || sourcePath === 'ROADMAP.md');
-const source = snapshot ?
-  `${repositoryUrl}/blob/${snapshot.commit}/docs/ROADMAP.md` :
-  `${repositoryUrl}/blob/${documentation.commitSha}/${archive?.sourcePath ?? 'docs/ROADMAP.md'}`;
-const {releases} = loadReleasesCache();
-const published = new Set(releases.map(({tagName}) => tagName));
-const docs = new Map(documentation.documents.map(({sourcePath, href}) =>
-  [sourcePath.toLowerCase().replace(/\.md$/, ''), href],
+const snapshot = readRoadmapSnapshot(roadmapSnapshotPath);
+if (!snapshot) throw new Error('No validated engineering roadmap. Run pnpm roadmap:sync before building.');
+
+const {stale} = JSON.parse(fs.readFileSync(roadmapStatePath, 'utf8'));
+const api = loadApiManifest('latest');
+const symbols = new Map();
+if (api?.status === 'generated') {
+  for (const {route, title} of api.routes) {
+    if (!route || !title) continue;
+    for (const name of new Set([title, splitQualifiedSymbol(title).leaf])) {
+      symbols.set(name, symbols.has(name) ? null : {title, href: `/docs/cpp/${route}/`});
+    }
+  }
+}
+const references = Object.fromEntries(snapshot.content.domains.flatMap(({features}) =>
+  features.flatMap(({id, notes, status}) => {
+    if (!/^(done|completed)$/i.test(status)) return [];
+    const names = notes.match(/\b(?:[A-Za-z_]\w*::)*[A-Z][A-Za-z\d_]*\b/g) || [];
+    const matched = names.map((name) => symbols.get(name)).filter(Boolean);
+    const links = [...new Map(matched.map((link) => [link.href, link])).values()];
+    return links.length ? [[id, links]] : [];
+  }),
 ));
-
-function resolveRelative(target, image) {
-  const [file, fragment] = target.split('#', 2);
-  const relative = new URL(file, 'https://gridlock.invalid/docs/ROADMAP.md');
-  const resolved = relative.pathname.slice(1);
-  const doc = docs.get(resolved.toLowerCase().replace(/\.md$/, ''));
-  const anchor = fragment ? `#${fragment}` : '';
-  if (doc && !image) {
-    return doc + anchor;
-  }
-  if (!image && !file.includes('/') && !file.includes('.')) {
-    return `${repositoryUrl}/wiki/${file}${anchor}`;
-  }
-  const host = image ? 'https://raw.githubusercontent.com/bnorthern42/GridLock' :
-    `${repositoryUrl}/blob`;
-  return `${host}/${snapshot.commit}/${resolved}${anchor}`;
-}
-
-function render(markdown, prefix) {
-  return renderGitHubMarkdown(markdown, {
-    ref: snapshot.commit,
-    anchorPrefix: `${prefix}-`,
-    linkIssues: false,
-    resolveRelative,
-  }).html;
-}
-
-const {introduction, sections} = snapshot ?
-  structureRoadmap(snapshot.markdown) : {introduction: [], sections: []};
-const dateFormat = new Intl.DateTimeFormat('en', {
+const format = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
 });
 ---
 <SiteLayout
-  title="GridLock Roadmap — HPCDebug"
-  description="Explore GridLock’s current engineering direction, completed milestones, and areas under consideration."
+  title="GridLock Engineering Roadmap — HPCDebug"
+  description="Explore GridLock’s capabilities, current engineering work, and plans for parallel debugging."
 >
-  <div class="release-shell roadmap-shell">
-    <header class="release-hero docs-article" aria-labelledby="roadmap-heading">
-      <p class="release-kicker">GridLock / Engineering direction</p>
-      <h1 id="roadmap-heading">Roadmap</h1>
-      <p class="release-lead">What has landed, where work is headed, and which ideas are still being explored.</p>
-      <div class="docs-provenance release-provenance">
-        <span>Imported from upstream <code>{(snapshot?.commit ?? documentation.commitSha).slice(0, 12)}</code></span>
-        {snapshot && (
-          <span>Last synchronized <time datetime={snapshot.syncedAt}>{dateFormat.format(new Date(snapshot.syncedAt))} UTC</time></span>
-        )}
-        <a href={source}>View source <ArrowUpRight size={15} aria-hidden="true" /></a>
-        <a href="/changelog/">Changelog <ArrowUpRight size={15} aria-hidden="true" /></a>
-        {(snapshot || archive) && <a href="#original-roadmap">Original roadmap <ArrowDown size={15} aria-hidden="true" /></a>}
+  <div class="engineering-roadmap" data-pagefind-body data-roadmap-hash={snapshot.hash}>
+    <span hidden data-pagefind-filter="kind:roadmap"></span>
+    <header class="engineering-hero" aria-labelledby="roadmap-heading">
+      <p class="engineering-kicker">GridLock / Engineering</p>
+      <h1 id="roadmap-heading">Engineering<br />roadmap<span>.</span></h1>
+      <div class="engineering-intro">
+        <p>Explore the debugger, editor, and runtime tools behind GridLock, from core capabilities to expansion across parallel systems.</p>
+        <a href="#tracked-heading">Explore capabilities <ArrowDown size={16} aria-hidden="true" /></a>
       </div>
     </header>
-
-    {snapshot ? (
-      <>
-        {introduction.length > 0 && (
-          <section class="roadmap-intro" aria-labelledby="roadmap-current">
-            <h2 id="roadmap-current">Where GridLock stands</h2>
-            <div class="docs-article"><Fragment set:html={render(introduction.join('\n\n'), 'roadmap-intro')} /></div>
-          </section>
+    <Roadmap content={snapshot.content} references={references} client:load />
+    <footer class="engineering-source" data-pagefind-ignore>
+      <h2>Source and freshness</h2>
+      {stale && <p role="status">Showing the last validated snapshot. The latest synchronization attempt failed.</p>}
+      <dl>
+        <div><dt>Last successful synchronization</dt><dd><time datetime={snapshot.syncedAt}>{format.format(new Date(snapshot.syncedAt))} UTC</time></dd></div>
+        <div><dt>Last content change</dt><dd><time datetime={snapshot.changedAt}>{format.format(new Date(snapshot.changedAt))} UTC</time></dd></div>
+      </dl>
+      <nav aria-label="Roadmap sources and documentation">
+        {snapshot.source?.url === roadmapSource.url ? (
+          <a href={roadmapSource.url}>Google Sheets workbook <ArrowUpRight size={15} aria-hidden="true" /></a>
+        ) : (
+          <span>Configured workbook export</span>
         )}
-        {sections.map((section, index) => (
-          <section class="release-entry roadmap-section" aria-labelledby={`roadmap-section-${index + 1}`}>
-            <div class="release-meta">
-              <span class="release-version">{String(index + 1).padStart(2, '0')}</span>
-              {section.status && <span class="roadmap-status" data-status={section.status}>{section.status}</span>}
-            </div>
-            <div class="release-content">
-              <h2 id={`roadmap-section-${index + 1}`}>{section.title}</h2>
-              {section.introduction.length > 0 && (
-                <div class="docs-article"><Fragment set:html={render(section.introduction.join('\n\n'), `roadmap-context-${index}`)} /></div>
-              )}
-              {section.release && published.has(section.release) && (
-                <nav class="release-links" aria-label={`${section.release} release notes`}>
-                  <a href={`/changelog/#release-${encodeURIComponent(section.release)}`}>
-                    What shipped in {section.release} <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                </nav>
-              )}
-              {section.items.length > 0 && (
-                <ul class="roadmap-items">
-                  {section.items.map((item, itemIndex) => (
-                    <li>
-                      <h3>{item.title}</h3>
-                      {item.status && item.status !== section.status && (
-                        <span class="roadmap-status" data-status={item.status}>{item.status}</span>
-                      )}
-                      {item.summary && <p>{item.summary}</p>}
-                      {item.related.length > 0 && (
-                        <div class="roadmap-related docs-article">
-                          <Fragment set:html={render(item.related.join(' · '), `roadmap-related-${index}-${itemIndex}`)} />
-                        </div>
-                      )}
-                      <details class="release-disclosure">
-                        <summary>Implementation details <ChevronDown size={16} aria-hidden="true" /></summary>
-                        <div class="docs-article release-original">
-                          <Fragment set:html={render(item.markdown, `roadmap-item-${index}-${itemIndex}`)} />
-                        </div>
-                      </details>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-        ))}
-      </>
-    ) : (
-      <p class="roadmap-unavailable">
-        A synchronized roadmap is unavailable. {archive ?
-          `The archive below is from ${versionIndex.latestRelease?.tag ?? 'the latest stable release'}.` :
-          'Visit GitHub for the current roadmap.'}
-      </p>
-    )}
-
-    {(snapshot || archive) && (
-      <section id="original-roadmap" class="release-archive" aria-labelledby="roadmap-original-heading">
-        <h2 id="roadmap-original-heading">Original roadmap</h2>
-        <a href={source}>View Markdown on GitHub <ArrowUpRight size={15} aria-hidden="true" /></a>
-        <details class="release-disclosure" open={!snapshot}>
-          <summary>Read the complete roadmap <ChevronDown size={16} aria-hidden="true" /></summary>
-          <div class="docs-article release-original">
-            <Fragment set:html={snapshot ? render(snapshot.markdown, 'roadmap-original') : archive.html} />
-          </div>
-        </details>
-      </section>
-    )}
+        <a id="original-roadmap" href="/roadmap/capabilities.md">Markdown inventory</a>
+        <a href="/docs/user/">User documentation</a>
+        <a href="/docs/developer/">Developer documentation</a>
+        <a href="/docs/cpp/">C++ source reference</a>
+      </nav>
+    </footer>
   </div>
 </SiteLayout>

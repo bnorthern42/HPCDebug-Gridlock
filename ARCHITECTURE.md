@@ -55,3 +55,12 @@ Future ingestion should resolve committed inputs through this reader and use the
 Risks include Wiki routes and case collisions, historical content gaps, unstable anchors, outdated dependencies or screenshots, unverified release status, cross-version search confusion, and incomplete C++ coverage from Qt generation and optional/platform-specific code. Verify ownership and attribution for any bundled assets before publishing them.
 
 The next proposed milestone is an ingestion proof of concept with regression and integration coverage for a small pinned corpus. Approve the release manifest and select one independently verified stable release alongside the nightly SHA. Exercise a source link, screenshot, extensionless link with a fragment, callout and Mermaid diagram. Run a separately isolated MrDocs feasibility spike against representative Qt-free, Qt-heavy and SDK inputs once authorized. Use the results to settle route, rendering, provenance and coverage contracts before broad import or deployment.
+
+## Engineering roadmap
+
+The Google Sheets workbook is the source of the public `/roadmap/` capability
+inventory. A build-time JavaScript job validates the complete XLSX export and
+derives normalized JSON and Markdown from the same capability records. Astro
+prerenders the React explorer and Markdown download. Pagefind indexes the
+prerendered capability inventory. The roadmap data and cache have no release
+or upstream Git dependency. See [roadmap synchronization](tooling/ROADMAP.md).

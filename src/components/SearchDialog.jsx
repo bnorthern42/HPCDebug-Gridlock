@@ -9,12 +9,14 @@ const KIND_FILTERS = [
   {id: 'user', label: 'User Guide'},
   {id: 'developer', label: 'Developer Guide'},
   {id: 'cpp', label: 'C++ Reference'},
+  {id: 'roadmap', label: 'Roadmap'},
 ];
 
 const KIND_LABELS = {
   user: 'User Guide',
   developer: 'Developer Guide',
   cpp: 'C++ Reference',
+  roadmap: 'Roadmap',
 };
 
 export default function SearchDialog({
