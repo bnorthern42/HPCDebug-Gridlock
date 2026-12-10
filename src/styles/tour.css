@@ -1,0 +1,299 @@
+.chapter-nav {
+  position: sticky;
+  top: 56px;
+  z-index: 8;
+  border-block: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.chapter-nav .editorial-shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(0.75rem, 2.5vw, 2.5rem);
+}
+
+.chapter-nav a {
+  min-height: 41px;
+  align-content: center;
+  color: var(--muted);
+  font-size: var(--type-meta);
+  font-weight: 600;
+}
+
+.chapter-nav a:hover { color: var(--accent); }
+
+.chapter-nav .chapter-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-inline-start: auto;
+  color: var(--accent);
+}
+
+.chapter-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tour-chapter {
+  scroll-margin-top: 104px;
+  border-top: 1px solid var(--border-strong);
+}
+
+.tour-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 6rem);
+  padding-block: clamp(3rem, 5vw, 6.5rem);
+}
+
+.tour-copy h2 {
+  margin: 0 0 1.25rem;
+  color: var(--ink);
+  font-size: clamp(2.8rem, 4.8vw, 6.3rem);
+  font-weight: 650;
+  letter-spacing: -0.072em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.tour-copy > p:not(.editorial-index) {
+  max-width: 47ch;
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.18vw, 1.22rem);
+}
+
+.tour-copy .editorial-index span,
+.tour-diagnostics .editorial-index span {
+  display: inline-block;
+  border-bottom: 1px solid var(--accent);
+  min-width: 2.25ch;
+}
+
+.tour-figures {
+  display: grid;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  min-width: 0;
+}
+
+.tour-figures .product-screenshot figcaption {
+  width: min(100%, 63ch);
+  margin-inline: auto;
+}
+
+.tour-panorama {
+  background:
+    linear-gradient(90deg, transparent 49.95%, var(--border) 50%, transparent 50.05%),
+    radial-gradient(ellipse at 50% 78%, var(--accent-surface), transparent 68%),
+    var(--surface);
+}
+
+.tour-panorama .tour-inner {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.tour-panorama .tour-copy { max-width: 69rem; }
+.tour-panorama .tour-copy h2 { max-width: 16ch; }
+
+.tour-panorama .tour-figures {
+  width: min(100%, 1500px);
+  margin-inline: auto;
+  padding: clamp(1rem, 2vw, 2.5rem);
+  border: 1px solid var(--border-strong);
+  background: var(--canvas);
+}
+
+#arrays {
+  background:
+    radial-gradient(ellipse at 50% 80%, var(--accent-surface), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px),
+      var(--border) calc(25% - 1px) 25%),
+    var(--surface);
+}
+#arrays .tour-figures { width: min(100%, 1180px); }
+#arrays img { max-height: 660px; width: auto; }
+
+.tour-sticky .tour-inner {
+  align-items: start;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+}
+
+.tour-sticky .tour-figures {
+  position: sticky;
+  top: 122px;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(0.65rem, 2vw, 2rem);
+  align-items: end;
+  padding: clamp(1rem, 3vw, 3rem);
+  border: 1px solid var(--border-strong);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 35px, var(--border) 35px 36px),
+    var(--muted-surface);
+}
+
+.tour-notes { margin: clamp(1.5rem, 3vw, 3rem) 0 0; }
+.tour-notes > div { padding: clamp(1rem, 1.8vw, 2rem) 0; border-top: 1px solid var(--border-strong); }
+.tour-notes > div:last-child { border-bottom: 1px solid var(--border-strong); }
+.tour-notes dt { color: var(--accent); font: 600 var(--type-meta)/1.5 var(--mono); }
+.tour-notes dd { margin: 0.4rem 0 0; color: var(--muted); max-width: 46ch; }
+
+.tour-diagnostics {
+  background: var(--surface);
+}
+
+.tour-diagnostics .product-plate { height: clamp(15rem, 23vw, 26rem); }
+
+.tour-layered .tour-figures {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+  gap: 0;
+  padding: clamp(1rem, 2vw, 2.5rem);
+  background: radial-gradient(ellipse at 42% 30%, var(--accent-surface), transparent 75%), var(--muted-surface);
+  border-block: 1px solid var(--border-strong);
+}
+
+.tour-layered .tour-figures > .product-screenshot:last-child {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  margin-inline-start: -16%;
+  margin-bottom: 0.6rem;
+}
+
+.tour-layered .tour-figures > .product-screenshot:last-child figcaption {
+  background: var(--surface);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+}
+
+.tour-reverse { background: var(--surface); }
+.tour-reverse .tour-inner { grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr); }
+.tour-reverse .tour-copy { grid-column: 2; grid-row: 1; }
+.tour-reverse .tour-figures { grid-column: 1; grid-row: 1; }
+.tour-reverse .tour-figures-multiple { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.tour-gallery .tour-inner { align-items: start; }
+.tour-gallery .tour-figures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.tour-gallery .tour-figures > figure {
+  align-content: center;
+  padding: clamp(0.5rem, 1.1vw, 1rem);
+  border-top: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+#memory .tour-figures > figure:nth-child(2) img { max-height: 160px; width: auto; }
+#memory .tour-figures > figure:nth-child(3) { margin-top: 1rem; }
+
+.tour-text .tour-inner { align-items: start; }
+.tour-plugin-list { margin: 0; }
+.tour-plugin-list .product-link { min-height: 36px; }
+
+.tour-architecture {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--border) calc(25% - 1px) 25%),
+    var(--surface);
+}
+
+.tour-system {
+  text-align: center;
+  border-block: 1px solid var(--border-strong);
+  background: var(--canvas);
+}
+
+.architecture-diagram {
+  display: block;
+  width: min(100%, 710px);
+  margin-inline: auto;
+  color: var(--accent);
+}
+
+.architecture-diagram path,
+.architecture-diagram rect { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.architecture-diagram rect { fill: var(--accent-surface); }
+.architecture-diagram text {
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font: 600 20px var(--mono);
+}
+
+.tour-community-links { display: grid; }
+.tour-community-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 62px;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--border-strong);
+  font-size: clamp(1.1rem, 2vw, 1.65rem);
+  font-weight: 600;
+}
+.tour-community-links a:first-child { border-top: 1px solid var(--border-strong); }
+.tour-community-links a:hover,
+.tour-community-links svg { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tour-copy .editorial-index span,
+    .tour-diagnostics .editorial-index span {
+      animation: chapter-number linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+
+    .tour-layered .tour-figures > .product-screenshot:last-child {
+      animation: chapter-inset linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 43%;
+    }
+  }
+}
+
+@keyframes chapter-number {
+  from { opacity: 0.5; transform: translateY(8px); }
+}
+
+@keyframes chapter-inset {
+  from { transform: translate(10px, 24px); }
+}
+
+@media (max-width: 950px) {
+  .tour-inner,
+  .tour-sticky .tour-inner,
+  .tour-reverse .tour-inner { grid-template-columns: minmax(0, 1fr); }
+  .tour-reverse .tour-copy,
+  .tour-reverse .tour-figures { grid-area: auto; }
+  .tour-sticky .tour-figures { position: static; }
+}
+
+@media (max-width: 690px) {
+  .chapter-nav { position: relative; top: auto; }
+  .chapter-nav a { min-height: 38px; }
+  .chapter-progress { display: none; }
+  .tour-chapter { scroll-margin-top: 65px; }
+  .tour-gallery .tour-figures,
+  .tour-reverse .tour-figures-multiple { grid-template-columns: 1fr; }
+  .tour-sticky .tour-figures { align-items: start; }
+  .tour-layered .tour-figures {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 0.6rem;
+    align-items: start;
+  }
+  .tour-layered .tour-figures > .product-screenshot:last-child {
+    align-self: start;
+    margin: 1.4rem 0 0;
+  }
+  #memory .tour-figures > figure:nth-child(3) { margin-top: 0; }
+}

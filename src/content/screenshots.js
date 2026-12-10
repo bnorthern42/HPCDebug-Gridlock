@@ -159,11 +159,207 @@ export const screenshots = {
       },
     },
   },
+  'remote-attach': {
+    source: 'attach_remote',
+    feature: 'Remote attach',
+    alt: 'Remote target connection settings.',
+    caption: 'Remote target connection settings.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 1800, height: 1120, widths: [480, 960, 1600],
+        crop: [1800, 1120, 794, 461],
+      },
+      light: {
+        width: 1800, height: 1120, widths: [480, 960, 1600],
+        crop: [1800, 1120, 794, 461],
+      },
+    },
+  },
+  'breakpoint-conditions': {
+    source: 'breakpoint_popover',
+    feature: 'Breakpoint conditions',
+    alt: 'A source breakpoint with an editable condition.',
+    caption: 'A source breakpoint with an editable condition.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 1802, height: 1302, widths: [480, 960, 1600],
+      },
+      light: {
+        width: 1802, height: 1302, widths: [480, 960, 1600],
+      },
+    },
+  },
+  'build-diagnostics': {
+    source: 'build_diagnostics_splitter',
+    feature: 'Build diagnostics',
+    alt: 'Compiler diagnostics and build output in a split dock.',
+    caption: 'Compiler diagnostics and build output in a split dock.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2350, height: 550, widths: [480, 960, 1600],
+        crop: [2350, 550, 458, 1460],
+      },
+      light: {
+        width: 2350, height: 550, widths: [480, 960, 1600],
+        crop: [2350, 550, 458, 1460],
+      },
+    },
+  },
+  'struct-layout': {
+    source: 'dwarf_struct_layout_inspector',
+    feature: 'Struct layout',
+    alt: 'DWARF field offsets, padding, and cache-line boundaries.',
+    caption: 'DWARF field offsets, padding, and cache-line boundaries.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2072, height: 1352, widths: [480, 960, 1600],
+      },
+      light: {
+        width: 2072, height: 1352, widths: [480, 960, 1600],
+      },
+    },
+  },
+  'package-search': {
+    source: 'hpc_package_manager_search',
+    feature: 'HPC package search',
+    alt: 'Package Manager results for the active backend.',
+    caption: 'Package Manager results for the active backend.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2300, height: 600, widths: [480, 960, 1600],
+        crop: [2300, 600, 32, 452],
+      },
+      light: {
+        width: 2300, height: 600, widths: [480, 960, 1600],
+        crop: [2300, 600, 32, 452],
+      },
+    },
+  },
+  'editor-completion': {
+    source: 'lsp_autocomplete_popup',
+    feature: 'Code completion',
+    alt: 'The source editor offers MPI symbols at the cursor.',
+    caption: 'The source editor offers MPI symbols at the cursor.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 1802, height: 860, widths: [480, 960, 1600],
+      },
+      light: {
+        width: 1802, height: 860, widths: [480, 960, 1600],
+      },
+    },
+  },
+  'memory-profiler': {
+    source: 'memory_profiler',
+    feature: 'Memory profiler',
+    alt: 'A memory map with a region treemap and associated entries.',
+    caption: 'A memory map with a region treemap and associated entries.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2672, height: 1712, widths: [480, 960, 1600],
+      },
+      light: {
+        width: 2672, height: 1712, widths: [480, 960, 1600],
+      },
+    },
+  },
+  'parallel-stack': {
+    source: 'merged_parallel_stack_tree',
+    feature: 'Merged parallel stack',
+    alt: 'The merged call-stack tree for parallel execution.',
+    caption: 'The merged call-stack tree for parallel execution.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 650, height: 790, widths: [480, 650],
+        crop: [650, 790, 2690, 1220],
+      },
+      light: {
+        width: 650, height: 790, widths: [480, 650],
+        crop: [650, 790, 2690, 1220],
+      },
+    },
+  },
+  'collective-queue': {
+    source: 'mpi_collective_queue_inspector',
+    feature: 'MPI collectives',
+    alt: 'Collective calls and their rank participation in MPI Diagnostics.',
+    caption: 'Collective calls and their rank participation in MPI Diagnostics.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2350, height: 600, widths: [480, 960, 1600],
+        crop: [2350, 600, 455, 1418],
+      },
+      light: {
+        width: 2350, height: 600, widths: [480, 960, 1600],
+        crop: [2350, 600, 455, 1418],
+      },
+    },
+  },
+  'message-queue': {
+    source: 'mpi_message_queue_inspector',
+    feature: 'MPI message queues',
+    alt: 'Pending point-to-point operations in MPI Diagnostics.',
+    caption: 'Pending point-to-point operations in MPI Diagnostics.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2350, height: 600, widths: [480, 960, 1600],
+        crop: [2350, 600, 455, 1418],
+      },
+      light: {
+        width: 2350, height: 600, widths: [480, 960, 1600],
+        crop: [2350, 600, 455, 1418],
+      },
+    },
+  },
+  'slurm-preferences': {
+    source: 'preferences_slurm_autodetect',
+    feature: 'Slurm preferences',
+    alt: 'Slurm auto-detection and cluster settings.',
+    caption: 'Slurm auto-detection and cluster settings.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2230, height: 1450, widths: [480, 960, 1600],
+        crop: [2230, 1450, 570, 310],
+      },
+      light: {
+        width: 2230, height: 1450, widths: [480, 960, 1600],
+        crop: [2230, 1450, 570, 310],
+      },
+    },
+  },
+  'workspace-search': {
+    source: 'search_everywhere',
+    feature: 'Workspace search',
+    alt: 'Search Everywhere shows workspace results and a source preview.',
+    caption: 'Search Everywhere shows workspace results and a source preview.',
+    originalFormat: 'webp',
+    variants: {
+      dark: {
+        width: 2240, height: 1360, widths: [480, 960, 1600],
+      },
+      light: {
+        width: 2240, height: 1360, widths: [480, 960, 1600],
+      },
+    },
+  },
 };
 
-/** Returns the original PNG, or a lossless WebP preview at the given width. */
+/** Returns the original capture, or a lossless WebP preview at the given width. */
 export function screenshotPath(id, theme, width) {
-  const file = width ? `${id}-${theme}-${width}.webp` : `${id}-${theme}.png`;
+  const format = screenshots[id].originalFormat ?? 'png';
+  const file = width ? `${id}-${theme}-${width}.webp` :
+    `${id}-${theme}.${format}`;
   return `/images/gridlock/${file}`;
 }
 

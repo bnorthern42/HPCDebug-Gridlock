@@ -126,14 +126,7 @@
   gap: clamp(1.5rem, 4vw, 4.5rem);
   align-items: start;
 }
-.editorial-section.reverse > astro-island > div {
-  grid-template-columns: minmax(0, 2fr) minmax(220px, 0.8fr);
-}
-.editorial-section.reverse .editorial-heading { grid-column: 2; grid-row: 1; }
-.editorial-section.reverse .product-showcase { grid-column: 1; grid-row: 1; }
-
 .editorial-section, .editorial-cta { border-top: 1px solid var(--border-strong); }
-.editorial-tint { background: var(--surface); }
 .editorial-heading h2, .editorial-cta h2 {
   font-size: clamp(2.8rem, 4.45vw, 6.3rem);
   margin-bottom: 1rem;
@@ -182,10 +175,6 @@
   max-height: clamp(13rem, 25vw, 28rem);
 }
 .product-plate .product-screenshot figcaption { max-width: 55ch; margin-inline: auto; }
-.paired-figures { display: grid; gap: 1rem; align-items: center; }
-.rank-pair { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); }
-.array-pair { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
-.array-pair > :last-child { align-self: end; margin-inline-start: -10%; }
 .product-detail {
   min-height: 7rem;
   display: grid;
@@ -194,18 +183,6 @@
 }
 .product-detail p { margin: 0; color: var(--muted); max-width: 65ch; }
 
-.architecture-specs { margin: 0; }
-.architecture-specs > div {
-  display: grid;
-  grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 1.2fr) auto;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  border-top: 1px solid var(--border-strong);
-  padding: 0.75rem 0;
-}
-.architecture-specs > div:last-child { border-bottom: 1px solid var(--border-strong); }
-.architecture-specs dt { color: var(--muted); font: var(--type-meta)/1.5 var(--mono); }
-.architecture-specs dd { margin: 0; font-weight: 600; }
 .editorial-cta {
   display: flex;
   flex-wrap: wrap;
@@ -230,10 +207,7 @@
 
 @media (max-width: 860px) {
   .hero-heading,
-  .editorial-section > astro-island > div,
-  .editorial-section.reverse > astro-island > div { grid-template-columns: minmax(0, 1fr); }
-  .editorial-section.reverse .editorial-heading,
-  .editorial-section.reverse .product-showcase { grid-area: auto; }
+  .editorial-section > astro-island > div { grid-template-columns: minmax(0, 1fr); }
   .hero-heading h1 { font-size: clamp(4rem, 13vw, 7rem); }
   .product-detail { min-height: 6rem; }
   .hero-intro p { margin-bottom: 0.65rem; }
@@ -247,10 +221,6 @@
   .hero-inset { right: 0.35rem; bottom: 3.6rem; width: 32%; }
   .hero-inset > p { font-size: 0.7rem; letter-spacing: 0; }
   .product-tabs { gap: 0 0.8rem; }
-  .paired-figures { gap: 0.45rem; }
-  .paired-figures figcaption { text-align: left; }
-  .rank-pair { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .product-plate { height: 16rem; }
   .product-detail { min-height: 7rem; }
-  .architecture-specs > div { grid-template-columns: 1fr; gap: 0.15rem; }
 }

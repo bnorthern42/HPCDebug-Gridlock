@@ -3,14 +3,20 @@ import {ArrowUpRight, Download} from 'lucide-react';
 
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import HeroShowcase from '../components/HeroShowcase.astro';
-import {ProductReveal} from '../components/ProductMotion.jsx';
+import {
+  ArchitectureDiagram,
+  ChapterProgress,
+  ProductReveal,
+} from '../components/ProductMotion.jsx';
 import ProductShowcase from '../components/ProductShowcase.jsx';
 import Screenshot from '../components/Screenshot.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import TourChapter from '../components/TourChapter.astro';
 
 import '../styles/landing.css';
+import '../styles/tour.css';
 
-const parallel = [
+const diagnostics = [
   {
     label: 'Deadlock Analyzer', shot: 'deadlock',
     description: 'Trace blocked ranks to their MPI calls and wait locations.',
@@ -23,147 +29,203 @@ const parallel = [
     guide: 'Server Rack guide', href: '/docs/user/server-rack-view/',
   },
   {
-    label: 'Execution Control', shot: 'execution',
-    description: 'Review event points and edit their conditions in one place.',
-    guide: 'Execution Control reference',
-    href: '/docs/cpp/gridlock/ui/ExecutionControlDock/',
+    label: 'Message Queue', shot: 'messages',
+    description: 'Inspect pending sends and receives by rank, tag, and communicator.',
+    guide: 'Message Queue Inspector',
+    href: '/docs/user/mpi-message-queue-inspector/',
   },
   {
-    label: 'OpenMP', shot: 'openmp',
-    description: 'Inspect thread teams, parallel regions, and barrier state through OMPD.',
-    guide: 'OpenMP inspector guide', href: '/docs/user/openmp-ompd-inspector/',
-  },
-];
-
-const analysis = [
-  {
-    label: 'Array Plotter', shot: 'array',
-    description: 'Plot a numerical buffer as a two-dimensional heatmap next to rank-local variable values.',
-    guide: 'Memory and profiling guide',
-    href: '/docs/user/memory-reverse-engineering-and-profiling/',
-  },
-  {
-    label: 'Differential Grid', shot: 'grid',
-    description: 'Compare a variable across ranks to spot where values diverge.',
+    label: 'Collectives', shot: 'collectives',
+    description: 'Compare collective operations and their rank participation.',
     guide: 'MPI diagnostics',
     href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
   },
-  {
-    label: 'Hex Memory', shot: 'hex',
-    description: 'Inspect addresses, hexadecimal bytes, and decoded text in the Memory View.',
-    guide: 'Memory inspection guide',
-    href: '/docs/user/memory-reverse-engineering-and-profiling/',
-  },
 ];
 
-const native = [
-  {
-    label: 'Source editor', shot: 'editor',
-    description: 'Browse the project tree and keep related files open side by side.',
-    guide: 'Workspace guide', href: '/docs/user/quickstart-and-workflows/',
-  },
-  {
-    label: 'Binary analysis', shot: 'binary',
-    description: 'Read decompiled code alongside its control-flow graph.',
-    guide: 'Binary analysis guide',
-    href: '/docs/user/memory-reverse-engineering-and-profiling/',
-  },
+const chapters = [
+  ['Workspace', '#workspace'],
+  ['Parallel execution', '#mpi'],
+  ['Scientific analysis', '#arrays'],
+  ['Development', '#editor'],
+  ['Architecture', '#architecture'],
 ];
-
 const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
 ---
 <SiteLayout
   title="HPCDebug.com — GridLock Parallel Debugger & IDE"
-  description="GridLock is a native Linux IDE and parallel debugger for C, C++, and Fortran with synchronized MPI rank debugging, OpenMP (OMPD) inspection, and memory analysis."
+  description="GridLock is a native Linux IDE and parallel debugger for C, C++, and Fortran with synchronized MPI rank debugging, OpenMP inspection, and memory analysis."
 >
   <HeroShowcase />
   <DocImageViewer client:idle />
 
-  <section id="parallel" class="editorial-section editorial-shell">
-    <ProductReveal client:visible>
-      <header class="editorial-heading">
-        <p class="editorial-index">01 / Parallel execution</p>
-        <h2>Find where ranks stall.</h2>
-        <p>Follow execution across ranks, inspect pending messages, and diagnose circular waits from a single workspace.</p>
-      </header>
-      <ProductShowcase client:visible features={parallel}>
-        <div class="paired-figures rank-pair" slot="deadlock">
-          <Screenshot id="mpi-deadlock" sizes={figureSizes} />
-          <Screenshot id="mpi-ranks" sizes="(max-width: 860px) 45vw, 260px" />
-        </div>
-        <div slot="ranks"><Screenshot id="mpi-ranks" sizes="480px" /></div>
-        <div slot="execution"><Screenshot id="execution-control" sizes={figureSizes} /></div>
-        <div slot="openmp"><Screenshot id="openmp" sizes={figureSizes} /></div>
-      </ProductShowcase>
-    </ProductReveal>
-  </section>
+  <nav class="chapter-nav" aria-label="Homepage chapters">
+    <div class="editorial-shell">
+      {chapters.map(([label, href]) => <a href={href}>{label}</a>)}
+      <a class="chapter-download" href="/download/">Download <ArrowUpRight size={14} aria-hidden="true" /></a>
+    </div>
+    <ChapterProgress client:idle />
+  </nav>
 
-  <div class="editorial-tint">
-    <section id="analysis" class="editorial-section editorial-shell reverse">
+  <TourChapter
+    id="workspace" number="02" label="Native Linux IDE" layout="panorama" motion
+    title="One workspace. Every level of execution."
+    description="Keep source, disassembly, local variables, and memory in view as you debug. Dock the tools you use together and open related files side by side."
+    guide="Tour the workspace" href="/docs/user/user-manual-ui-and-debugging/"
+    shots={['source-editor']}
+  />
+
+  <TourChapter
+    id="mpi" number="03" label="MPI parallel debugging" layout="sticky" motion
+    title="Follow the ranks together."
+    description="The Server Rack shows the state of each MPI rank. Select a set of ranks to step together, then use the merged call-stack tree to see where their execution paths differ."
+    guide="Explore Server Rack" href="/docs/user/server-rack-view/"
+    shots={['parallel-stack', 'mpi-ranks']}
+  >
+    <dl class="tour-notes" slot="notes">
+      <div><dt>01 / Select</dt><dd>Filter ranks by execution state or inspect a single rank.</dd></div>
+      <div><dt>02 / Step</dt><dd>Apply execution controls to the selected ranks.</dd></div>
+      <div><dt>03 / Compare</dt><dd>Read the merged stack to locate common frames and see where ranks diverge.</dd></div>
+    </dl>
+  </TourChapter>
+
+  <section id="parallel" class="tour-chapter tour-diagnostics" aria-labelledby="parallel-title">
+    <div class="editorial-section editorial-shell">
       <ProductReveal client:visible>
         <header class="editorial-heading">
-          <p class="editorial-index">02 / Memory &amp; numerical analysis</p>
-          <h2>See where values diverge.</h2>
-          <p>Compare rank-local variables, inspect raw bytes, and visualize scientific arrays while execution is paused.</p>
+          <p class="editorial-index"><span>04</span> / MPI communication</p>
+          <h2 id="parallel-title">Find where ranks stall.</h2>
+          <p>Move between the deadlock analyzer, rank state, pending messages, and collective operations to narrow down a wait.</p>
         </header>
-        <ProductShowcase client:visible features={analysis}>
-          <div class="paired-figures array-pair" slot="array">
-            <Screenshot id="array-plotter" sizes={figureSizes} />
-            <Screenshot id="rank-variables" sizes="(max-width: 860px) 52vw, 360px" />
-          </div>
-          <div slot="grid"><Screenshot id="rank-variables" sizes="672px" /></div>
-          <div slot="hex"><Screenshot id="hex-memory" sizes={figureSizes} /></div>
+        <ProductShowcase client:visible features={diagnostics}>
+          <div slot="deadlock"><Screenshot id="mpi-deadlock" sizes={figureSizes} /></div>
+          <div slot="ranks"><Screenshot id="mpi-ranks" sizes="480px" /></div>
+          <div slot="messages"><Screenshot id="message-queue" sizes={figureSizes} /></div>
+          <div slot="collectives"><Screenshot id="collective-queue" sizes={figureSizes} /></div>
         </ProductShowcase>
       </ProductReveal>
-    </section>
-  </div>
-
-  <section id="native" class="editorial-section editorial-shell">
-    <ProductReveal client:visible>
-      <header class="editorial-heading">
-        <p class="editorial-index">03 / Native development</p>
-        <h2>Follow the code down.</h2>
-        <p>Move between source and machine code without leaving the debugger. Dock the tools you need alongside your editor.</p>
-      </header>
-      <ProductShowcase client:visible features={native}>
-        <div slot="editor"><Screenshot id="source-editor" sizes={figureSizes} /></div>
-        <div slot="binary"><Screenshot id="binary-analysis" sizes={figureSizes} /></div>
-      </ProductShowcase>
-    </ProductReveal>
+    </div>
   </section>
 
-  <div class="editorial-tint">
-    <section id="architecture" class="editorial-section editorial-shell">
-      <ProductReveal client:visible>
-        <header class="editorial-heading">
-          <p class="editorial-index">04 / Extensibility</p>
-          <h2>Build on GridLock.</h2>
-          <p>A native C++23 and Qt 6 workspace with documented extension points for domain-specific tooling.</p>
-        </header>
-        <dl class="architecture-specs">
-          <div>
-            <dt>Debugger backends</dt>
-            <dd>GDB/MI3 and LLDB-DAP</dd>
-            <a class="product-link" href="/docs/developer/">Developer documentation <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </div>
-          <div>
-            <dt>Plugin interfaces</dt>
-            <dd>C99 ABI and Lua / LuaJIT</dd>
-            <a class="product-link" href="/docs/developer/plugin-api-hub/">Plugin API <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </div>
-          <div>
-            <dt>Cluster workflows</dt>
-            <dd>Remote GDB and Slurm job scripts</dd>
-            <a class="product-link" href="/docs/user/quickstart-and-workflows/">Workflow guide <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </div>
-        </dl>
-      </ProductReveal>
-    </section>
-  </div>
+  <TourChapter
+    id="execution" number="05" label="Execution Control" layout="layered" motion
+    title="Choose exactly where to stop."
+    description="Set a breakpoint condition at the source line, then review event points and their conditions in the Execution Control Center."
+    guide="Execution Control reference" href="/docs/cpp/gridlock/ui/ExecutionControlDock/"
+    shots={['execution-control', 'breakpoint-conditions']}
+  />
 
-  <section class="editorial-shell editorial-cta">
+  <TourChapter
+    id="openmp" number="06" label="OpenMP inspection" layout="reverse"
+    title="Look inside a thread team."
+    description="Use the OMPD-backed inspector to read OpenMP thread teams, parallel regions, and barrier state while the program is stopped."
+    guide="OpenMP inspector guide" href="/docs/user/openmp-ompd-inspector/"
+    shots={['openmp']}
+  />
+
+  <TourChapter
+    id="arrays" number="07" label="Scientific array visualization" layout="panorama" motion
+    title="See the shape of a numerical buffer."
+    description="Plot one-dimensional data and inspect two-dimensional buffers as heatmaps. Look for patterns in paused program data before drilling into individual values."
+    guide="Array Plotter and memory guide"
+    href="/docs/user/memory-reverse-engineering-and-profiling/"
+    shots={['array-plotter']}
+  />
+
+  <TourChapter
+    id="memory" number="08" label="Cross-rank and memory inspection" layout="gallery"
+    title="From a divergent value to the byte."
+    description="Compare rank-local values in the Differential Grid. Use Memory View for addresses and raw bytes, and the DWARF struct inspector for field offsets, padding, and cache lines. The Memory Profiler maps larger regions as a treemap."
+    guide="Struct layout guide" href="/docs/user/struct-layout-and-cache-line-inspector/"
+    shots={['hex-memory', 'rank-variables', 'struct-layout', 'memory-profiler']}
+  />
+
+  <TourChapter
+    id="binary" number="09" label="Binary analysis" layout="reverse" motion
+    title="Read the branches."
+    description="Follow the instruction stream or compare a control-flow graph with the decompiled listing to understand execution beneath the source."
+    guide="Reverse-engineering guide" href="/docs/user/memory-reverse-engineering-and-profiling/"
+    shots={['binary-analysis']}
+  />
+
+  <TourChapter
+    id="editor" number="10" label="Native editor" layout="layered"
+    title="Keep the code in reach."
+    description="Search across the workspace and preview a result before jumping to it. The clangd integration supplies completions in supported C and C++ projects."
+    guide="Workspace workflows" href="/docs/user/quickstart-and-workflows/"
+    shots={['workspace-search', 'editor-completion']}
+  />
+
+  <TourChapter
+    id="build" number="11" label="Build and package tools" layout="gallery"
+    title="Build, inspect, repeat."
+    description="GridLock detects CMake, Meson, and Make projects. Read compiler diagnostics beside build output and search for packages through the configured package backend."
+    guide="Build systems and diagnostics" href="/docs/user/build-and-find-in-files/"
+    shots={['build-diagnostics', 'package-search']}
+  />
+
+  <TourChapter
+    id="remote" number="12" label="Remote debugging and clusters" layout="reverse"
+    title="Bring remote targets into view."
+    description="Connect to a compatible remote GDB stub. Experimental Slurm integration can import batch-script settings and surface cluster detection and launcher configuration."
+    guide="Remote and cluster workflows" href="/docs/user/quickstart-and-workflows/"
+    shots={['remote-attach', 'slurm-preferences']}
+  />
+
+  <section id="plugins" class="tour-chapter tour-text" aria-labelledby="plugins-title">
+    <div class="editorial-shell tour-inner">
+      <header class="tour-copy">
+        <p class="editorial-index"><span>13</span> / Plugin extensibility</p>
+        <h2 id="plugins-title">Add tools for your domain.</h2>
+        <p>Extend the debugger through the documented native plugin ABI or the optional Lua scripting host.</p>
+      </header>
+      <dl class="tour-notes tour-plugin-list">
+        <div>
+          <dt>Native / C99 ABI and C++23</dt>
+          <dd>Use the stable C-facing plugin boundary or the C++23 authoring API.</dd>
+          <dd><a class="product-link" href="/docs/developer/plugin-cpp23-api/">C++23 plugin API <ArrowUpRight size={16} aria-hidden="true" /></a></dd>
+        </div>
+        <div>
+          <dt>Scripting / Lua and LuaJIT</dt>
+          <dd>Register Lua commands and contribute UI surfaces through the optional scripting host.</dd>
+          <dd><a class="product-link" href="/docs/developer/plugin-lua-api/">Lua plugin API <ArrowUpRight size={16} aria-hidden="true" /></a></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="architecture" class="tour-chapter tour-architecture" aria-labelledby="architecture-title">
+    <div class="editorial-shell tour-inner">
+      <header class="tour-copy">
+        <p class="editorial-index"><span>14</span> / Engineering architecture</p>
+        <h2 id="architecture-title">A native debugger, with documented interfaces.</h2>
+        <p>GridLock is built in C++23 and Qt 6. The developer guide traces how the workspace, debugger backends, and plugin host fit together.</p>
+        <a class="product-link" href="/docs/developer/developer-architecture-and-testing/">Architecture guide <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </header>
+      <div class="tour-system">
+        <ArchitectureDiagram client:visible />
+        <a class="product-link" href="/docs/cpp/">C++ Source Reference <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="community" class="tour-chapter tour-text" aria-labelledby="community-title">
+    <div class="editorial-shell tour-inner">
+      <header class="tour-copy">
+        <p class="editorial-index"><span>15</span> / Open-source development</p>
+        <h2 id="community-title">Follow the work.</h2>
+        <p>GridLock is MIT-licensed. Follow the changelog for shipped work, browse open issues, or read the contribution guide to get involved.</p>
+      </header>
+      <div class="tour-community-links">
+        <a href="/changelog/">Changelog <ArrowUpRight size={21} aria-hidden="true" /></a>
+        <a href="/issues/">Issue tracker <ArrowUpRight size={21} aria-hidden="true" /></a>
+        <a href="/contributing/">Contributing <ArrowUpRight size={21} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="editorial-shell editorial-cta" id="get-gridlock">
     <div>
-      <p class="editorial-index">05 / Get GridLock</p>
+      <p class="editorial-index"><span>16</span> / Get GridLock</p>
       <h2>Ready to debug?</h2>
     </div>
     <div class="editorial-actions">
