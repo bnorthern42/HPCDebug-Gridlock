@@ -211,23 +211,6 @@
   background: var(--canvas);
 }
 
-.architecture-diagram {
-  display: block;
-  width: min(100%, 710px);
-  margin-inline: auto;
-  color: var(--accent);
-}
-
-.architecture-diagram path,
-.architecture-diagram rect { fill: none; stroke: currentColor; stroke-width: 1.5; }
-.architecture-diagram rect { fill: var(--accent-surface); }
-.architecture-diagram text {
-  fill: var(--ink);
-  text-anchor: middle;
-  dominant-baseline: middle;
-  font: 600 20px var(--mono);
-}
-
 .tour-community-links { display: grid; }
 .tour-community-links a {
   display: flex;

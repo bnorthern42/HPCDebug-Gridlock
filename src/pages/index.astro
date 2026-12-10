@@ -1,10 +1,10 @@
 ---
 import {ArrowUpRight, Download} from 'lucide-react';
 
+import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import HeroShowcase from '../components/HeroShowcase.astro';
 import {
-  ArchitectureDiagram,
   ChapterProgress,
   ProductReveal,
 } from '../components/ProductMotion.jsx';
@@ -198,7 +198,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
       <header class="tour-copy">
         <p class="editorial-index"><span>14</span> / Engineering architecture</p>
         <h2 id="architecture-title">A native debugger, with documented interfaces.</h2>
-        <p>GridLock is built in C++23 and Qt 6. The developer guide traces how the workspace, debugger backends, and plugin host fit together.</p>
+        <p>GridLock is built in C++23 and Qt 6. Explore how the workspace brings editing, parallel debugging, analysis, and native and Lua plugins together.</p>
         <a class="product-link" href="/docs/developer/developer-architecture-and-testing/">Architecture guide <ArrowUpRight size={16} aria-hidden="true" /></a>
       </header>
       <div class="tour-system">

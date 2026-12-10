@@ -68,33 +68,3 @@ export function ChapterImage({children}) {
     </div>
   );
 }
-
-export function ArchitectureDiagram() {
-  const reduced = useReducedMotion();
-  const routes = ['M260 82 V130 H111 V171', 'M260 82 V171',
-    'M260 130 H409 V171'];
-  const nodes = [
-    {x: 111, label: 'GDB/MI3'},
-    {x: 260, label: 'LLDB-DAP'},
-    {x: 409, label: 'Plugin host'},
-  ];
-  return (
-    <svg viewBox="0 0 520 256" className="architecture-diagram" role="img"
-      aria-label="GridLock’s Qt 6 workspace connects to GDB/MI3, LLDB-DAP, and the plugin host">
-      <rect x="154" y="24" width="212" height="58" rx="3" />
-      <text x="260" y="54">Qt 6 workspace</text>
-      {routes.map((route, index) => (
-        <motion.path key={route} d={route} initial={false}
-          whileInView={reduced ? undefined : {pathLength: [0, 1]}}
-          viewport={{once: true}}
-          transition={{duration: 0.76, delay: index * 0.08, ease: easing}} />
-      ))}
-      {nodes.map(({x, label}) => (
-        <g key={label}>
-          <rect x={x - 63} y="171" width="126" height="52" rx="3" />
-          <text x={x} y="198">{label}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
