@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+
 import {describe, expect, it} from 'vitest';
 
 import {createProjectConfig} from '../../../config/project.js';
-import {syncDiscussions} from '../../../tooling/commands/discussions.js';
+import {discussionsCachePath, syncDiscussions} from '../../../tooling/commands/discussions.js';
 import {syncIssues} from '../../../tooling/commands/issues.js';
+import {createOutputWriter} from '../../../tooling/lib/filesystem/output-writer.js';
 import {
   buildDiscussionSlug,
   fetchGitHubDiscussions,
@@ -241,6 +244,39 @@ describe('GitHub Issues and Discussions synchronization', () => {
     expect(rendered.html).not.toContain('javascript:');
     expect(rendered.html).not.toContain('<iframe');
     expect(rendered.html).toContain('Safe text.');
+  });
+
+  it('requires a usable discussion snapshot for deployment', async () => {
+    const {overrides} = fixture();
+    const config = createProjectConfig(overrides);
+    const options = {token: '', requireSnapshot: true};
+    const cachePath = discussionsCachePath(config);
+    const writer = createOutputWriter(config);
+
+    await expect(syncDiscussions(config, options)).rejects.toThrow(
+        /No valid GitHub Discussions snapshot/);
+    expect(fs.existsSync(cachePath)).toBe(false);
+
+    writer.writeText(cachePath, 'invalid snapshot');
+    await expect(syncDiscussions(config, options)).rejects.toThrow(
+        /No valid GitHub Discussions snapshot/);
+    expect(fs.readFileSync(cachePath, 'utf8')).toBe('invalid snapshot');
+
+    const snapshot = {
+      schemaVersion: 1,
+      repository: 'bnorthern42/GridLock',
+      syncedAt: '2026-12-01T00:00:00Z',
+      apiRequests: 1,
+      categories: [{name: 'Announcements'}],
+      selectedCategories: ['Announcements'],
+      discussions: [{number: 7, slug: '7-release', title: 'Release', commentCount: 0}],
+    };
+    const bytes = JSON.stringify(snapshot);
+    writer.writeText(cachePath, bytes);
+    const fallback = await syncDiscussions(config, options);
+    expect(fallback.report.source).toBe('cache-fallback');
+    expect(fallback.report.articleCount).toBe(1);
+    expect(fs.readFileSync(cachePath, 'utf8')).toBe(bytes);
   });
 
   it('falls back to cached snapshot when live sync fails and reports unavailable when empty', async () => {

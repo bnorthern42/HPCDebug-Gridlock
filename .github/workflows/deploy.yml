@@ -61,7 +61,6 @@ jobs:
           path: |
             .work/generated/releases.json
             .work/generated/issues.json
-            .work/generated/discussions.json
             .work/assets
           key: ${{ runner.os }}-snapshots-${{ github.sha }}
           restore-keys: |
@@ -73,10 +72,36 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm releases:sync && pnpm issues:sync
 
+      # Scheduled runs can share a commit SHA. Restore the newest saved
+      # snapshot independently of the slower-moving documentation cache.
+      - name: Restore the last GitHub Discussions snapshot
+        id: discussions-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .work/generated/discussions.json
+          key: ${{ runner.os }}-discussions-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-discussions-
+
+      - name: Check GitHub Discussions credential availability
+        env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
+        run: |
+          if [[ -n "$GRIDLOCK_READ_TOKEN" ]]; then
+            echo "GRIDLOCK_READ_TOKEN is available."
+          else
+            echo "::warning::GRIDLOCK_READ_TOKEN is unavailable. Check the website repository Actions secrets and the triggering event."
+          fi
+
       - name: Synchronize GitHub Discussions
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
         run: pnpm discussions:sync
+
+      - name: Save the usable GitHub Discussions snapshot
+        uses: actions/cache/save@v4
+        with:
+          path: .work/generated/discussions.json
+          key: ${{ steps.discussions-cache.outputs.cache-primary-key }}
 
       - name: Generate and validate documentation archive
         run: pnpm docs:generate:all && pnpm docs:validate

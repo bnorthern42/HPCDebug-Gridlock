@@ -42,6 +42,12 @@ GitHub Actions workflows in `.github/workflows/ci.yml` (PRs and non-master branc
 
 ### HTTPS enforcement & rollback
 
+Set `GRIDLOCK_READ_TOKEN` under **Settings → Secrets and variables → Actions**
+in the website repository. The token needs read access to Discussions on
+`bnorthern42/GridLock`. Push, scheduled, and manual deployments share the
+same build job. If sync fails, that job uses its last valid snapshot or
+fails before deploying when no valid snapshot can be restored.
+
 1. In the GitHub repository **Settings → Pages**, set **Source** to **GitHub Actions** and **Custom domain** to `hpcdebug.com`.
 2. Once DNS propagation completes and GitHub issues the TLS certificate, enable **Enforce HTTPS**.
 3. **Rollback**: To roll back a production deployment, revert the commit on `master` (or re-run a prior passing **Deploy to GitHub Pages** workflow run from the Actions tab) so the static artifact is rebuilt and redeployed cleanly.

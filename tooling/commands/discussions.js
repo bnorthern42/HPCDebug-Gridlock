@@ -75,6 +75,10 @@ export async function syncDiscussions(config, options = {}) {
         error: errorMessage,
       };
       writer.writeText(reportDest, JSON.stringify(report, null, 2) + '\n');
+      if (options.requireSnapshot) {
+        throw new Error(
+            `No valid GitHub Discussions snapshot: ${errorMessage}`, {cause: error});
+      }
       return {cache: null, report};
     }
     cache = existing;
@@ -101,7 +105,9 @@ export async function syncDiscussions(config, options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) ===
     fileURLToPath(import.meta.url)) {
   try {
-    const {report} = await syncDiscussions(docsConfig());
+    const {report} = await syncDiscussions(docsConfig(), {
+      requireSnapshot: true,
+    });
     console.log(
         `Synced ${report.articleCount} discussion blog articles ` +
         `(${report.commentCount} comments/replies, ` +

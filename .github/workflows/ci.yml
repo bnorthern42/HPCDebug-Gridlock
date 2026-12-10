@@ -48,7 +48,22 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm releases:sync && pnpm issues:sync
 
+      - name: Check GitHub Discussions credential availability
+        env:
+          GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
+        run: |
+          if [[ -n "$GRIDLOCK_READ_TOKEN" ]]; then
+            echo "GRIDLOCK_READ_TOKEN is available."
+          else
+            echo "::warning::GRIDLOCK_READ_TOKEN is unavailable. Check the website repository Actions secrets and the triggering event."
+          fi
+
+      # Fork PRs and Dependabot runs cannot access repository Actions secrets.
       - name: Synchronize GitHub Discussions
+        if: >-
+          github.actor != 'dependabot[bot]' &&
+          (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GRIDLOCK_READ_TOKEN: ${{ secrets.GRIDLOCK_READ_TOKEN }}
         run: pnpm discussions:sync
