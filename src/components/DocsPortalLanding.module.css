@@ -24,7 +24,7 @@
 
 .kicker {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -46,7 +46,7 @@
   border: 1px solid var(--border);
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   color: var(--ink);
 }
@@ -59,7 +59,7 @@
   border-radius: 6px;
   border: 1px solid transparent;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   color: var(--muted);
   transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
 }
@@ -127,7 +127,7 @@
   border: 1px solid var(--border);
   background: var(--muted-surface);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 
@@ -148,7 +148,7 @@
 }
 
 .statLabel {
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   color: var(--subtle);
 }
@@ -224,7 +224,7 @@
 
 .featuredBadge {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 
@@ -248,7 +248,7 @@
 
 .featuredDesc {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--type-secondary);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -259,7 +259,7 @@
   gap: 5px;
   margin-top: auto;
   padding-top: 8px;
-  font-size: 0.82rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   color: var(--accent);
 }
@@ -299,7 +299,7 @@
   gap: 8px;
   margin: 0;
   padding: 0 8px 6px;
-  font-size: 0.86rem;
+  font-size: var(--type-secondary);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -344,7 +344,7 @@
 }
 
 .docRowTitle {
-  font-size: 0.88rem;
+  font-size: var(--type-secondary);
   font-weight: 450;
   line-height: 1.35;
   overflow: hidden;
@@ -353,7 +353,7 @@
 
 .docRowMeta {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 
@@ -423,7 +423,7 @@
 }
 
 .relatedDesc {
-  font-size: 0.84rem;
+  font-size: var(--type-secondary);
   color: var(--muted);
 }
 

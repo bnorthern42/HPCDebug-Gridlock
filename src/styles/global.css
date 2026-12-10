@@ -9,8 +9,8 @@
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --ink: #f7f8f8;
-  --muted: #8a8f98;
-  --subtle: #62666d;
+  --muted: #aeb7bf;
+  --subtle: #9aa4ac;
   --accent: #2dd4bf;
   --accent-strong: #14b8a6;
   --accent-ink: #041311;
@@ -19,6 +19,13 @@
   --amber: #f59e0b;
   --rose: #f43f5e;
   --code-bg: #0c0e11;
+  --terminal-bg: #17212b;
+  --terminal-ink: #e6edf3;
+  --syntax-keyword: #ffa3af;
+  --syntax-string: #bdf5d3;
+  --syntax-comment: #aab7c7;
+  --syntax-number: #9ad9ff;
+  --syntax-title: #dfc2ff;
   --shadow-window:
     0 0 0 1px rgba(255, 255, 255, 0.08),
     0 24px 70px -12px rgba(0, 0, 0, 0.78),
@@ -30,6 +37,9 @@
     sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas,
     monospace;
+  --type-secondary: 0.9375rem;
+  --type-meta: 0.84375rem;
+  --type-code: clamp(0.875rem, 1.3vw, 0.96875rem);
   --radius: 8px;
   --small-radius: 6px;
   --gutter: clamp(1rem, 3.5vw, 4.5rem);
@@ -40,7 +50,7 @@
 
 html[data-theme='light'] {
   color-scheme: light;
-  --canvas: #fafafa;
+  --canvas: #f6f7f3;
   --surface: #ffffff;
   --surface-elevated: #f5f6f8;
   --surface-hover: #eceef2;
@@ -50,15 +60,22 @@ html[data-theme='light'] {
   --border-strong: rgba(15, 23, 42, 0.18);
   --ink: #0f1115;
   --muted: #525866;
-  --subtle: #788091;
-  --accent: #0d9488;
-  --accent-strong: #0f766e;
+  --subtle: #565f68;
+  --accent: #08695d;
+  --accent-strong: #07554a;
   --accent-ink: #ffffff;
   --accent-surface: rgba(13, 148, 136, 0.09);
   --accent-border: rgba(13, 148, 136, 0.3);
-  --amber: #d97706;
-  --rose: #e11d48;
-  --code-bg: #f3f5f8;
+  --amber: #905306;
+  --rose: #ab214b;
+  --code-bg: #edf1ef;
+  --terminal-bg: #ecf0ed;
+  --terminal-ink: #17221f;
+  --syntax-keyword: #8e193e;
+  --syntax-string: #14563d;
+  --syntax-comment: #495d61;
+  --syntax-number: #124679;
+  --syntax-title: #5c3284;
   --shadow-window:
     0 0 0 1px rgba(15, 23, 42, 0.08),
     0 24px 60px -16px rgba(15, 23, 42, 0.18),
@@ -215,7 +232,7 @@ kbd {
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--type-secondary);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -269,7 +286,7 @@ html[data-theme='light'] .button:hover {
 .button.compact {
   min-height: 32px;
   padding: 0 12px;
-  font-size: 0.8125rem;
+  font-size: var(--type-meta);
 }
 
 .icon-button {
@@ -374,7 +391,7 @@ html[data-theme='light'] .button:hover {
 .section-kicker {
   margin: 0 0 10px;
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -424,7 +441,7 @@ html[data-theme='light'] .button:hover {
   border-top: 1px solid var(--border);
   background: var(--canvas);
   padding: 28px 0;
-  font-size: 0.84rem;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 
@@ -461,7 +478,7 @@ html[data-theme='light'] .button:hover {
 
 .footer-site-version {
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 
@@ -483,7 +500,7 @@ html[data-theme='light'] .button:hover {
   padding: 10px 14px;
   border-top: 1px solid var(--border);
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
   color: var(--muted);
   background: var(--surface);
 }
@@ -536,7 +553,7 @@ html[data-theme='light'] .button:hover {
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font-size: 0.84rem;
+  font-size: var(--type-meta);
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--alert-accent);
@@ -627,7 +644,7 @@ html[data-theme='light'] .button:hover {
 }
 
 .yt-card-author {
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--accent);
@@ -643,7 +660,7 @@ html[data-theme='light'] .button:hover {
 
 .yt-card-desc {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--type-meta);
   line-height: 1.5;
   color: var(--muted);
   flex: 1;
@@ -654,7 +671,7 @@ html[data-theme='light'] .button:hover {
   align-items: center;
   gap: 4px;
   margin-top: 6px;
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   color: var(--muted);
 }
@@ -681,7 +698,7 @@ html[data-theme='light'] .button:hover {
   display: block;
   padding: 20px 12px;
   text-align: center;
-  font-size: 0.84rem;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 
@@ -693,7 +710,7 @@ html[data-theme='light'] .button:hover {
 
 .mermaid-fallback summary {
   cursor: pointer;
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   color: var(--muted);
   user-select: none;
@@ -709,7 +726,7 @@ html[data-theme='light'] .button:hover {
   border-radius: var(--small-radius);
   background: var(--surface-elevated);
   overflow-x: auto;
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
 }
 
 @media (max-width: 880px) {

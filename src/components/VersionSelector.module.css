@@ -11,7 +11,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: .76rem;
+  font-size: var(--type-meta);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;

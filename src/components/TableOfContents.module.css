@@ -1,11 +1,11 @@
 .toc {
-  font-size: .83rem;
+  font-size: var(--type-secondary);
   line-height: 1.4;
 }
 
 .heading {
   margin-bottom: 10px;
-  font-size: .8rem;
+  font-size: var(--type-meta);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;

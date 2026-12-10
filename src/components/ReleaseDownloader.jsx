@@ -2,8 +2,47 @@ import * as React from 'react';
 import * as Icons from 'lucide-react';
 import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 
+import {copyText} from '../lib/copy-text.js';
 import {classifyReleaseAssets} from '../lib/release-assets.js';
 import styles from './ReleaseDownloader.module.css';
+
+function InstallCommand({command}) {
+  const [feedback, setFeedback] = React.useState('');
+  const timer = React.useRef(null);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  async function copyCommand() {
+    window.clearTimeout(timer.current);
+    try {
+      await copyText(command);
+      setFeedback('Copied');
+    } catch {
+      setFeedback('Copy failed');
+    }
+    timer.current = window.setTimeout(() => setFeedback(''), 2200);
+  }
+
+  return (
+    <div className={styles.installPanel}>
+      <div className={styles.installHeader}>
+        <span>Install command</span>
+        <button
+          className={styles.copyCommand}
+          type="button"
+          aria-label="Copy install command"
+          data-copied={feedback === 'Copied'}
+          onClick={copyCommand}
+        >
+          {feedback === 'Copied' ?
+            <Icons.Check size={15} aria-hidden /> :
+            <Icons.Copy size={15} aria-hidden />}
+          <span aria-live="polite">{feedback || 'Copy'}</span>
+        </button>
+      </div>
+      <pre className={styles.installCmd}><code>{command}</code></pre>
+    </div>
+  );
+}
 
 function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) {
@@ -249,9 +288,7 @@ export default function ReleaseDownloader({
                       </div>
 
                       {pkg.installCommand && (
-                        <code className={styles.installCmd}>
-                          {pkg.installCommand}
-                        </code>
+                        <InstallCommand command={pkg.installCommand} />
                       )}
 
                       <span className={styles.rawFilename}>

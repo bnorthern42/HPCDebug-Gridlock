@@ -1,198 +1,178 @@
 ---
-import {ArrowRight, Download} from 'lucide-react';
+import {ArrowUpRight, Download} from 'lucide-react';
 
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import HeroShowcase from '../components/HeroShowcase.astro';
+import {ProductReveal} from '../components/ProductMotion.jsx';
+import ProductShowcase from '../components/ProductShowcase.jsx';
 import Screenshot from '../components/Screenshot.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
 import '../styles/landing.css';
 
-const capabilities = [
+const parallel = [
   {
-    title: 'MPI Server Rack & Queues',
-    description:
-      'Step multi-rank MPI jobs in lockstep, inspect message queues, and surface circular wait deadlocks.',
-    href: '/docs/user/server-rack-view/',
+    label: 'Deadlock Analyzer', shot: 'deadlock',
+    description: 'Trace blocked ranks to their MPI calls and wait locations.',
+    guide: 'MPI diagnostics',
+    href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
   },
   {
-    title: 'OpenMP (OMPD) Inspector',
-    description:
-      'Inspect OpenMP thread teams, parallel regions, and barrier states directly through OMPD.',
-    href: '/docs/user/openmp-ompd-inspector/',
+    label: 'Server Rack', shot: 'ranks',
+    description: 'Inspect rank state and step selected MPI ranks together.',
+    guide: 'Server Rack guide', href: '/docs/user/server-rack-view/',
   },
   {
-    title: 'Memory & Struct Layout',
-    description:
-      'Diff hex memory across ranks, inspect struct cache-line boundaries, and visualize 2D scientific arrays.',
-    href: '/docs/user/struct-layout-and-cache-line-inspector/',
+    label: 'Execution Control', shot: 'execution',
+    description: 'Review event points and edit their conditions in one place.',
+    guide: 'Execution Control reference',
+    href: '/docs/cpp/gridlock/ui/ExecutionControlDock/',
   },
   {
-    title: 'Registers & Disassembly',
-    description:
-      'Move seamlessly between source lines, x86_64 disassembly, SIMD vector registers, and control flow.',
-    href: '/docs/user/registers-and-simd-inspection/',
-  },
-  {
-    title: 'Remote GDB & HPC Clusters',
-    description:
-      'Attach to live /proc MPI jobs, connect to gdbserver or qemu-user stubs, and import #SBATCH scripts.',
-    href: '/docs/user/quickstart-and-workflows/',
-  },
-  {
-    title: 'C99, C++23 & Lua Plugins',
-    description:
-      'Build native extensions or live LuaJIT visualizers against GridLock’s documented plugin host.',
-    href: '/docs/developer/plugin-api-hub/',
+    label: 'OpenMP', shot: 'openmp',
+    description: 'Inspect thread teams, parallel regions, and barrier state through OMPD.',
+    guide: 'OpenMP inspector guide', href: '/docs/user/openmp-ompd-inspector/',
   },
 ];
+
+const analysis = [
+  {
+    label: 'Array Plotter', shot: 'array',
+    description: 'Plot a numerical buffer as a two-dimensional heatmap next to rank-local variable values.',
+    guide: 'Memory and profiling guide',
+    href: '/docs/user/memory-reverse-engineering-and-profiling/',
+  },
+  {
+    label: 'Differential Grid', shot: 'grid',
+    description: 'Compare a variable across ranks to spot where values diverge.',
+    guide: 'MPI diagnostics',
+    href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
+  },
+  {
+    label: 'Hex Memory', shot: 'hex',
+    description: 'Inspect addresses, hexadecimal bytes, and decoded text in the Memory View.',
+    guide: 'Memory inspection guide',
+    href: '/docs/user/memory-reverse-engineering-and-profiling/',
+  },
+];
+
+const native = [
+  {
+    label: 'Source editor', shot: 'editor',
+    description: 'Browse the project tree and keep related files open side by side.',
+    guide: 'Workspace guide', href: '/docs/user/quickstart-and-workflows/',
+  },
+  {
+    label: 'Binary analysis', shot: 'binary',
+    description: 'Read decompiled code alongside its control-flow graph.',
+    guide: 'Binary analysis guide',
+    href: '/docs/user/memory-reverse-engineering-and-profiling/',
+  },
+];
+
+const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
 ---
 <SiteLayout
   title="HPCDebug.com — GridLock Parallel Debugger & IDE"
   description="GridLock is a native Linux IDE and parallel debugger for C, C++, and Fortran with synchronized MPI rank debugging, OpenMP (OMPD) inspection, and memory analysis."
 >
   <HeroShowcase />
-  <DocImageViewer client:load />
+  <DocImageViewer client:idle />
 
-  <section class="spec-band" aria-label="Technical specifications">
-    <div class="shell-wide spec-grid">
-      <div class="spec-item">
-        <span class="spec-label">Languages</span>
-        <strong class="spec-value">C, C++, Fortran</strong>
-      </div>
-      <div class="spec-item">
-        <span class="spec-label">Parallel Runtimes</span>
-        <strong class="spec-value">MPI &amp; OpenMP (OMPD)</strong>
-      </div>
-      <div class="spec-item">
-        <span class="spec-label">Target Platform</span>
-        <strong class="spec-value">Linux x86_64 &amp; Remote GDB</strong>
-      </div>
-      <div class="spec-item">
-        <span class="spec-label">Extensibility</span>
-        <strong class="spec-value">C99 ABI, C++23, Lua / LuaJIT</strong>
-      </div>
-    </div>
-  </section>
-
-  <section class="landing-section">
-    <div class="shell-wide split-feature">
-      <div class="split-copy">
-        <p class="section-kicker">Parallel Execution</p>
-        <h2>Step every MPI rank in lockstep and surface deadlocks immediately.</h2>
-        <p>
-          Inspect multi-rank MPI jobs from a single native workspace. Attach to
-          live <code>mpirun</code> or SLURM processes, inspect message queues,
-          and isolate circular waits without juggling terminal sessions.
-        </p>
-        <div class="split-links">
-          <a class="text-link" href="/docs/user/mpi-diagnostics-and-hpc-analysis/">
-            MPI diagnostics guide <ArrowRight size={14} aria-hidden="true" />
-          </a>
-          <a class="text-link muted" href="/docs/user/mpi-message-queue-inspector/">
-            Message queue inspector
-          </a>
+  <section id="parallel" class="editorial-section editorial-shell">
+    <ProductReveal client:visible>
+      <header class="editorial-heading">
+        <p class="editorial-index">01 / Parallel execution</p>
+        <h2>Find where ranks stall.</h2>
+        <p>Follow execution across ranks, inspect pending messages, and diagnose circular waits from a single workspace.</p>
+      </header>
+      <ProductShowcase client:visible features={parallel}>
+        <div class="paired-figures rank-pair" slot="deadlock">
+          <Screenshot id="mpi-deadlock" sizes={figureSizes} />
+          <Screenshot id="mpi-ranks" sizes="(max-width: 860px) 45vw, 260px" />
         </div>
-      </div>
-      <div class="split-visual">
-        <div class="mpi-captures">
-          <Screenshot id="mpi-ranks" sizes="(max-width: 640px) 210px, 17vw" />
-          <Screenshot id="mpi-deadlock" sizes="(max-width: 640px) 95vw, (max-width: 1080px) 72vw, 55vw" />
-        </div>
-      </div>
-    </div>
+        <div slot="ranks"><Screenshot id="mpi-ranks" sizes="480px" /></div>
+        <div slot="execution"><Screenshot id="execution-control" sizes={figureSizes} /></div>
+        <div slot="openmp"><Screenshot id="openmp" sizes={figureSizes} /></div>
+      </ProductShowcase>
+    </ProductReveal>
   </section>
 
-  <section class="landing-section section-tinted">
-    <div class="shell-wide">
-      <div class="section-intro">
-        <p class="section-kicker">Workspace</p>
-        <h2>From high-level source to registers, disassembly, and raw arrays.</h2>
-        <p>
-          View source and decompiled code, manage event points, and inspect
-          OpenMP regions and barriers from the same workspace.
-        </p>
-      </div>
-      <div class="workspace-captures">
-        <Screenshot id="source-editor" />
-        <Screenshot id="binary-analysis" />
-        <Screenshot id="execution-control" />
-        <Screenshot id="openmp" />
-      </div>
-    </div>
+  <div class="editorial-tint">
+    <section id="analysis" class="editorial-section editorial-shell reverse">
+      <ProductReveal client:visible>
+        <header class="editorial-heading">
+          <p class="editorial-index">02 / Memory &amp; numerical analysis</p>
+          <h2>See where values diverge.</h2>
+          <p>Compare rank-local variables, inspect raw bytes, and visualize scientific arrays while execution is paused.</p>
+        </header>
+        <ProductShowcase client:visible features={analysis}>
+          <div class="paired-figures array-pair" slot="array">
+            <Screenshot id="array-plotter" sizes={figureSizes} />
+            <Screenshot id="rank-variables" sizes="(max-width: 860px) 52vw, 360px" />
+          </div>
+          <div slot="grid"><Screenshot id="rank-variables" sizes="672px" /></div>
+          <div slot="hex"><Screenshot id="hex-memory" sizes={figureSizes} /></div>
+        </ProductShowcase>
+      </ProductReveal>
+    </section>
+  </div>
+
+  <section id="native" class="editorial-section editorial-shell">
+    <ProductReveal client:visible>
+      <header class="editorial-heading">
+        <p class="editorial-index">03 / Native development</p>
+        <h2>Follow the code down.</h2>
+        <p>Move between source and machine code without leaving the debugger. Dock the tools you need alongside your editor.</p>
+      </header>
+      <ProductShowcase client:visible features={native}>
+        <div slot="editor"><Screenshot id="source-editor" sizes={figureSizes} /></div>
+        <div slot="binary"><Screenshot id="binary-analysis" sizes={figureSizes} /></div>
+      </ProductShowcase>
+    </ProductReveal>
   </section>
 
-  <section class="landing-section">
-    <div class="shell-wide split-feature split-reverse">
-      <div class="split-visual">
-        <div class="memory-captures">
-          <Screenshot id="array-plotter" sizes="(max-width: 640px) 95vw, (max-width: 1080px) 72vw, 55vw" />
-          <Screenshot id="rank-variables" sizes="(max-width: 640px) 210px, 17vw" />
-        </div>
-      </div>
-      <div class="split-copy">
-        <p class="section-kicker">Memory &amp; Numerical Analysis</p>
-        <h2>Compare rank memory and visualize scientific arrays in place.</h2>
-        <p>
-          Compare rank variables in the Differential Grid, inspect raw memory,
-          and plot numerical buffers as heatmaps.
-        </p>
-        <div class="split-links">
-          <a class="text-link" href="/docs/user/memory-reverse-engineering-and-profiling/">
-            Memory &amp; profiling guide <ArrowRight size={14} aria-hidden="true" />
-          </a>
-          <a class="text-link muted" href="/docs/user/openmp-ompd-inspector/">
-            OpenMP (OMPD) inspector
-          </a>
-        </div>
-      </div>
+  <div class="editorial-tint">
+    <section id="architecture" class="editorial-section editorial-shell">
+      <ProductReveal client:visible>
+        <header class="editorial-heading">
+          <p class="editorial-index">04 / Extensibility</p>
+          <h2>Build on GridLock.</h2>
+          <p>A native C++23 and Qt 6 workspace with documented extension points for domain-specific tooling.</p>
+        </header>
+        <dl class="architecture-specs">
+          <div>
+            <dt>Debugger backends</dt>
+            <dd>GDB/MI3 and LLDB-DAP</dd>
+            <a class="product-link" href="/docs/developer/">Developer documentation <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+          <div>
+            <dt>Plugin interfaces</dt>
+            <dd>C99 ABI and Lua / LuaJIT</dd>
+            <a class="product-link" href="/docs/developer/plugin-api-hub/">Plugin API <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+          <div>
+            <dt>Cluster workflows</dt>
+            <dd>Remote GDB and Slurm job scripts</dd>
+            <a class="product-link" href="/docs/user/quickstart-and-workflows/">Workflow guide <ArrowUpRight size={16} aria-hidden="true" /></a>
+          </div>
+        </dl>
+      </ProductReveal>
+    </section>
+  </div>
+
+  <section class="editorial-shell editorial-cta">
+    <div>
+      <p class="editorial-index">05 / Get GridLock</p>
+      <h2>Ready to debug?</h2>
     </div>
-  </section>
-
-  <section class="landing-section section-tinted">
-    <div class="shell-wide">
-      <div class="section-intro">
-        <p class="section-kicker">Architecture</p>
-        <h2>Built for native HPC workflows.</h2>
-        <p>
-          Engineered in C++23 and Qt 6 with direct GDB/MI integration, remote
-          target support, and zero cloud dependencies.
-        </p>
-      </div>
-
-      <div class="matrix-grid">
-        {capabilities.map((item) => (
-          <article class="matrix-item">
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            <a class="matrix-link" href={item.href}>
-              Read docs <ArrowRight size={13} aria-hidden="true" />
-            </a>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band">
-    <div class="shell-wide cta-inner">
-      <div>
-        <h2>Start debugging with GridLock.</h2>
-        <p>
-          Download verified Linux x86_64 releases from GitHub or explore the
-          versioned documentation and C++ API reference.
-        </p>
-      </div>
-      <div class="cta-actions">
-        <a class="button primary" href="/download/">
-          <Download size={15} aria-hidden="true" />
-          Download GridLock
-        </a>
-        <a class="button" href="/docs/">
-          Documentation
-          <ArrowRight size={15} aria-hidden="true" />
-        </a>
-      </div>
+    <div class="editorial-actions">
+      <a class="button primary" href="/download/">
+        <Download size={17} aria-hidden="true" /> Download for Linux
+      </a>
+      <a class="product-link" href="/docs/">
+        Browse documentation <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
     </div>
   </section>
 </SiteLayout>

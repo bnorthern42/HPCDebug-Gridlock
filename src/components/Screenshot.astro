@@ -33,7 +33,7 @@ const variants = Object.entries(shot.variants);
         decoding="async"
         data-no-lightbox="true"
       />
-      <span class="inspect" aria-hidden="true"><Maximize2 size={13} /> Inspect</span>
+      <span class="inspect" aria-hidden="true"><Maximize2 size={13} /> <span>Inspect</span></span>
     </a>
   ))}
   <figcaption>{caption ?? shot.caption}</figcaption>
@@ -84,7 +84,7 @@ const variants = Object.entries(shot.variants);
     border-radius: 4px;
     background: #14191e;
     color: #fff;
-    font-size: 0.75rem;
+    font-size: var(--type-meta);
     opacity: 0;
   }
 
@@ -102,7 +102,7 @@ const variants = Object.entries(shot.variants);
   figcaption {
     margin-top: 0.65rem;
     color: var(--muted);
-    font-size: 0.84rem;
+    font-size: var(--type-secondary);
     line-height: 1.45;
     text-align: center;
   }

@@ -1,195 +1,46 @@
 ---
-import {ArrowRight, ArrowUpRight, Download} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, Download} from 'lucide-react';
 
+import {HeroFigure} from './ProductMotion.jsx';
 import Screenshot from './Screenshot.astro';
 ---
-<section class="hero">
-  <div class="ambientGlow" aria-hidden="true"></div>
-  <div class="ambientGrid" aria-hidden="true"></div>
-  <div class="shell-wide inner">
-    <div class="copy">
-      <h1 class="title">Debug parallel programs.</h1>
-      <p class="lead">
-        GridLock is a native Linux IDE and debugger for C, C++, and Fortran.
-        Step synchronized MPI ranks, inspect OpenMP thread teams, and move from
-        source to disassembly and memory in one workspace.
-      </p>
-      <div class="actions">
-        <a class="button primary" href="/download/">
-          <Download size={15} aria-hidden="true" />
-          Download GridLock
-        </a>
-        <a class="button" href="/docs/">
-          Documentation <ArrowRight size={15} aria-hidden="true" />
-        </a>
-        <a class="inlineLink" href="/docs/cpp/">
-          C++ Source Reference <ArrowUpRight size={13} aria-hidden="true" />
-        </a>
+<section class="instrument-hero" aria-labelledby="hero-title">
+  <div class="editorial-shell">
+    <div class="hero-heading">
+      <div>
+        <p class="editorial-index">GridLock / Parallel debugger &amp; IDE</p>
+        <h1 id="hero-title">
+          <span><b>Debug in</b></span>
+          <span><b>parallel.</b></span>
+        </h1>
       </div>
-      <p class="meta">
-        <span>Linux x86_64</span>
-        <span aria-hidden="true">·</span>
-        <span>MPI &amp; OpenMP (OMPD)</span>
-        <span aria-hidden="true">·</span>
-        <span>MIT License</span>
-      </p>
+      <div class="hero-intro">
+        <p>Step MPI ranks together, inspect OpenMP threads, and follow execution from source to memory in a single native Linux workspace.</p>
+        <div class="editorial-actions">
+          <a class="button primary" href="/download/">
+            <Download size={17} aria-hidden="true" /> Download GridLock
+          </a>
+          <a class="product-link" href="/docs/">
+            Documentation <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
     </div>
-    <Screenshot
-      id="workspace"
-      eager
-      sizes="(min-width: 2440px) 1780px, (min-width: 1920px) calc(100vw - 650px), 95vw"
-    />
+    <div class="figure-rule">
+      <span>FIG. 01 / Debugger workspace</span>
+      <span>Linux x86_64 · C / C++ / Fortran</span>
+    </div>
+    <HeroFigure client:idle>
+      <div class="hero-composition">
+        <Screenshot id="workspace" eager sizes="(min-width: 1900px) 1440px, 90vw" />
+        <div class="hero-inset">
+          <p>DETAIL A / MPI ranks</p>
+          <Screenshot id="mpi-ranks" sizes="(min-width: 1400px) 260px, 17vw" />
+        </div>
+      </div>
+    </HeroFigure>
+    <a class="product-link hero-explore" href="#parallel">
+      <ArrowDown size={17} aria-hidden="true" /> Explore the debugger
+    </a>
   </div>
 </section>
-
-<style>
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(3rem, 6vw, 5.5rem) 0 clamp(3rem, 5vw, 4.75rem);
-  border-bottom: 1px solid var(--border);
-}
-
-.ambientGlow {
-  position: absolute;
-  inset: -140px 50% auto;
-  width: min(1400px, 120vw);
-  height: 540px;
-  transform: translateX(-50%);
-  background: radial-gradient(
-    ellipse 60% 55% at 50% 28%,
-    rgba(45, 212, 191, 0.13),
-    rgba(45, 212, 191, 0.03) 48%,
-    transparent 74%
-  );
-  pointer-events: none;
-  z-index: 0;
-  animation: ambientShift 14s ease-in-out infinite alternate;
-}
-
-:global(html[data-theme='light']) .ambientGlow {
-  background: radial-gradient(
-    ellipse 60% 55% at 50% 24%,
-    rgba(13, 148, 136, 0.1),
-    rgba(13, 148, 136, 0.02) 48%,
-    transparent 74%
-  );
-}
-
-.ambientGrid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.06) 1px,
-    transparent 1px
-  );
-  background-size: 28px 28px;
-  mask-image: radial-gradient(
-    ellipse 75% 55% at 50% 18%,
-    rgba(0, 0, 0, 0.7),
-    transparent 75%
-  );
-  -webkit-mask-image: radial-gradient(
-    ellipse 75% 55% at 50% 18%,
-    rgba(0, 0, 0, 0.7),
-    transparent 75%
-  );
-  pointer-events: none;
-  z-index: 0;
-}
-
-:global(html[data-theme='light']) .ambientGrid {
-  background-image: radial-gradient(
-    rgba(15, 23, 42, 0.07) 1px,
-    transparent 1px
-  );
-}
-
-@keyframes ambientShift {
-  from {
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-  to {
-    transform: translateX(-48%) translateY(14px) scale(1.04);
-  }
-}
-
-.inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2.25rem, 4vw, 3.5rem);
-}
-
-.copy {
-  max-width: 780px;
-}
-
-.title {
-  margin: 0 0 18px;
-  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.lead {
-  margin: 0 0 26px;
-  max-width: 58ch;
-  font-size: clamp(1rem, 1.35vw, 1.15rem);
-  line-height: 1.62;
-  color: var(--muted);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.inlineLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.inlineLink:hover {
-  color: var(--accent);
-}
-
-.meta {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--subtle);
-}
-
-@media (max-width: 640px) {
-  .meta {
-    gap: 4px 6px;
-    font-size: 0.71rem;
-  }
-}
-
-@media (min-width: 1920px) {
-  .inner {
-    display: grid;
-    grid-template-columns: minmax(420px, 540px) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2.5rem, 4vw, 5rem);
-  }
-}
-</style>

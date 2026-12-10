@@ -1,5 +1,5 @@
 .container {
-  font-size: .87rem;
+  font-size: var(--type-secondary);
   line-height: 1.4;
 }
 

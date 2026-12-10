@@ -32,7 +32,7 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: var(--type-secondary);
   font-weight: 500;
   cursor: pointer;
 }
@@ -44,7 +44,7 @@
 
 .countPill {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--muted-surface);
@@ -88,7 +88,7 @@
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.82rem;
+  font-size: var(--type-meta);
 }
 
 .select {
@@ -98,7 +98,7 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
   cursor: pointer;
 }
 
@@ -148,7 +148,7 @@
 
 .issueNum {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
   min-width: 44px;
 }
@@ -183,7 +183,7 @@
   border: 1px solid var(--border);
   background: var(--muted-surface);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 
@@ -199,7 +199,7 @@
   align-items: center;
   gap: 12px;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 
@@ -231,7 +231,7 @@
   border-top: 1px solid var(--border);
   background: var(--surface-elevated);
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: var(--type-meta);
   color: var(--subtle);
 }
 

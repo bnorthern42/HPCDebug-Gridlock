@@ -48,7 +48,7 @@
   background: rgba(255, 255, 255, 0.04);
   color: #d0d4dc;
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 140ms var(--ease-out),
@@ -85,7 +85,7 @@
   min-width: 48px;
   text-align: center;
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: var(--type-meta);
   color: #9ca3af;
 }
 
@@ -134,7 +134,7 @@
   padding: 10px 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.09);
   background: rgba(12, 14, 17, 0.9);
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
   flex-shrink: 0;
 }
 
@@ -149,7 +149,7 @@
   align-items: center;
   gap: 14px;
   font-family: var(--mono);
-  font-size: 0.73rem;
+  font-size: var(--type-meta);
   color: #8a8f98;
 }
 
