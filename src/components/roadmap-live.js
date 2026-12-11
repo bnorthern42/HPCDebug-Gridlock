@@ -57,6 +57,15 @@ export async function validateLiveRoadmap(payload) {
     throw new Error('Empty roadmap response.');
   }
   const content = {domains, summary};
+  const configured = payload.content.configuredStatuses;
+  if (configured !== undefined) {
+    if (!Array.isArray(configured) || configured.length > 1000 ||
+        configured.some((label) => typeof label !== 'string' ||
+          !label.trim() || label.length > 255 || /\p{Cc}/u.test(label))) {
+      throw new Error('Invalid configured roadmap status.');
+    }
+    content.configuredStatuses = configured;
+  }
   const bytes = new TextEncoder().encode(JSON.stringify(content));
   const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
   const hash = Array.from(new Uint8Array(digest), (byte) =>

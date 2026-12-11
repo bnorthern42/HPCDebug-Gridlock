@@ -36,6 +36,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "^1.65.2",
     "eslint": "10.16.0",
+    "fflate": "0.8.4",
     "github-slugger": "2.0.0",
     "globals": "17.15.0",
     "pagefind": "^1.6.0",
@@ -47,6 +48,7 @@
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
+    "saxen": "11.2.0",
     "unified": "11.0.5",
     "vitest": "5.1.2"
   },

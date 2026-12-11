@@ -21,7 +21,12 @@ index covering at least the counts in its summary. Added indexed domains
 after the core group are treated as expansion areas. Tab labels can vary in
 punctuation, and exact Dashboard labels take precedence. An optional
 Dashboard Category column can specify a group directly.
-Feature status and priority are independent row fields.
+Feature status and priority are independent row fields. Only Done contributes
+to completion. In Progress, Review, and QA Pending count as active work.
+The status picker combines the shared registry with actual capability statuses
+and inline XLSX dropdown options from public status columns. Range-based
+validations fall back to the registry and observed values. Unfamiliar labels
+remain visible and are reported as unclassified.
 Nonempty worksheets outside the public capability convention are reported
 and skipped. A public worksheet with a malformed capability table fails the
 refresh, preserving the last validated snapshot.
@@ -71,7 +76,9 @@ reflect the deployed snapshot.
 1. Run `node integrations/google-apps-script/prepare.js`. This writes the
    deployable `Code.gs` and `appsscript.json` to
    `.work/generated/roadmap-apps-script/`. The generated script shares the
-   same public-field normalizer as the XLSX build.
+   same public-field normalizer as the XLSX build. The browser retains configured
+   XLSX dropdown choices from the deployed snapshot and adds any newly observed
+   values from the live feed.
 2. In the Google account authorized to read the workbook, create a standalone
    Apps Script project. Paste the generated `Code.gs` into the editor. In
    Project Settings, show the manifest and replace it with the generated

@@ -60,8 +60,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .work/generated/engineering-roadmap.json
-          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ${{ runner.os }}-sheets-roadmap-v2-
+          key: ${{ runner.os }}-sheets-roadmap-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-sheets-roadmap-v3-
 
       - name: Synchronize the Google Sheets roadmap
         id: roadmap
@@ -72,7 +72,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .work/generated/engineering-roadmap.json
-          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ runner.os }}-sheets-roadmap-v3-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Restore cached issues and deduplicated assets
         uses: actions/cache@v4

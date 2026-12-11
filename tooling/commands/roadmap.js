@@ -14,7 +14,7 @@ const byteLimit = 5 * 1024 * 1024;
 export function readRoadmapSnapshot(filename) {
   try {
     const snapshot = JSON.parse(fs.readFileSync(filename, 'utf8'));
-    if (snapshot.schemaVersion === 2 &&
+    if (snapshot.schemaVersion === 3 &&
         Number.isFinite(Date.parse(snapshot.syncedAt)) &&
         Number.isFinite(Date.parse(snapshot.changedAt)) &&
         Array.isArray(snapshot.content?.domains) &&
@@ -112,7 +112,7 @@ export async function syncRoadmap(config, {
     const syncedAt = now().toISOString();
     changed = hash !== previous?.hash;
     snapshot = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       source: url === roadmapSource.exportUrl ? roadmapSource : {
         name: 'Configured workbook export',
       },

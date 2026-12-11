@@ -27,8 +27,13 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
     title: 'Fixture Extra Area',
     description: 'A newly published engineering domain.',
     category: 'Strategic expansion',
-    features: [{...added, id: 'domain-fixture-extra-area-capability'}],
+    features: [{...added, id: 'domain-fixture-extra-area-capability', status: 'Done'}],
   };
+  const extended = ['Done', 'In Progress', 'Review', 'QA Pending', 'QA Denied',
+    'Planned', 'Backlog', 'Plugin', 'Blocked', 'Deferred', 'Fixture status'];
+  newDomain.features.push(...extended.map((status, index) => ({
+    ...added, id: `fixture-status-${index}`, name: `Fixture status capability ${index}`, status,
+  })));
   content.domains.push({...newDomain, summary: summarize(newDomain.features)});
   content.summary = summarize(content.domains.flatMap(({features}) => features));
 
@@ -88,6 +93,13 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
     await expect(page.locator('.engineering-roadmap dd')
         .getByText(String(content.summary.total), {exact: true}).first()).toBeVisible();
     await expect(search).toHaveValue(domain.title);
+    const statusFilter = page.getByRole('combobox', {name: 'Status'});
+    for (const label of extended) {
+      await expect(statusFilter.getByRole('option', {name: label, exact: true})).toHaveCount(1);
+    }
+    const chapter = page.locator(`#${newDomain.id}`);
+    await expect(chapter.getByText('17% complete', {exact: true})).toBeVisible();
+    await expect(chapter.getByText('Fixture status (unclassified)', {exact: true})).toBeVisible();
     await expect(details).toHaveAttribute('open', '');
     await expect.poll(async () => Math.abs((await details.boundingBox()).y - top)).toBeLessThan(4);
 

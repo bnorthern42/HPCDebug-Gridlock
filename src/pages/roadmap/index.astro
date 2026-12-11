@@ -5,6 +5,7 @@ import {ArrowDown, ArrowUpRight} from 'lucide-react';
 import {roadmapLiveEndpoint, roadmapSnapshotPath, roadmapSource, roadmapStatePath} from '../../../config/roadmap.js';
 import {readRoadmapSnapshot} from '../../../tooling/commands/roadmap.js';
 import Roadmap from '../../components/Roadmap.jsx';
+import {statusPresentation} from '../../content/roadmap-status.js';
 import {loadApiManifest, splitQualifiedSymbol} from '../../content/api.js';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
@@ -29,7 +30,7 @@ if (api?.status === 'generated') {
 }
 const references = Object.fromEntries(snapshot.content.domains.flatMap(({features}) =>
   features.flatMap(({id, notes, status}) => {
-    if (!/^(done|completed)$/i.test(status)) return [];
+    if (statusPresentation(status).group !== 'complete') return [];
     const names = notes.match(/\b(?:[A-Za-z_]\w*::)*[A-Z][A-Za-z\d_]*\b/g) || [];
     const matched = names.map((name) => symbols.get(name)).filter(Boolean);
     const links = [...new Map(matched.map((link) => [link.href, link])).values()];

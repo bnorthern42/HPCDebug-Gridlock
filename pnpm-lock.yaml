@@ -45,6 +45,9 @@ importers:
       eslint:
         specifier: 10.16.0
         version: 10.16.0
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       github-slugger:
         specifier: 2.0.0
         version: 2.0.0
@@ -78,6 +81,9 @@ importers:
       remark-rehype:
         specifier: 11.1.2
         version: 11.1.2
+      saxen:
+        specifier: 11.2.0
+        version: 11.2.0
       unified:
         specifier: 11.0.5
         version: 11.0.5

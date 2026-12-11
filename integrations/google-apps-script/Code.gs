@@ -1,7 +1,7 @@
 /** Public GET endpoint. The build prepends the shared workbook normalizer. */
 function doGet() {
   const cache = CacheService.getScriptCache();
-  const key = 'roadmap-json-gzip-v1';
+  const key = 'roadmap-json-gzip-v2';
   const respond = (body) => ContentService.createTextOutput(body)
       .setMimeType(ContentService.MimeType.JSON);
   const unpack = (value) => Utilities.ungzip(

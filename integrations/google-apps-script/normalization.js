@@ -74,7 +74,7 @@ function fieldColumns(row) {
       ([field, label]) => [field, keys.indexOf(label)]));
 }
 
-function normalizeDomain({sheet, data}, metadata, statuses, digest) {
+function normalizeDomain({sheet, data}, metadata, digest) {
   const rows = data.map((row) => row.map(cell));
   const titles = rows.flatMap((row, index) => {
     const match = row.filter(Boolean).length === 1 ?
@@ -106,12 +106,9 @@ function normalizeDomain({sheet, data}, metadata, statuses, digest) {
       continue;
     }
     if (!feature.description && !feature.status && !feature.execution) {continue;}
-    if (!feature.description || !feature.status || !/[\p{L}]/u.test(feature.status)) {
+    if (!feature.description || !feature.status) {
       throw new Error(`Incomplete capability row on worksheet "${sheet}".`);
     }
-    const statusKey = feature.status.toLowerCase();
-    if (!statuses.has(statusKey)) {statuses.set(statusKey, feature.status);}
-    feature.status = statuses.get(statusKey);
     const identity = feature.key || feature.name;
     delete feature.key;
     feature.id = anchor(id, identity, digest);
@@ -150,11 +147,10 @@ export function summarize(features) {
 
 export function normalizeWorkbook(sheets, digest, reportUnsupported = () => {}) {
   const {exact, aliases} = dashboardDomains(sheets);
-  const statuses = new Map();
   const domains = sheets.filter(({sheet}) => sheet.toLowerCase() !== 'dashboard')
       .map((sheet) => {
         const metadata = exact.get(sheet.sheet) || aliases.get(domainKey(sheet.sheet));
-        const domain = normalizeDomain(sheet, metadata, statuses, digest);
+        const domain = normalizeDomain(sheet, metadata, digest);
         if (!domain && sheet.data.some((row) => row.some((value) => cell(value)))) {
           reportUnsupported(sheet.sheet);
         }

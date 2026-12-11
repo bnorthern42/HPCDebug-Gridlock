@@ -52,8 +52,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .work/generated/engineering-roadmap.json
-          key: ${{ runner.os }}-sheets-roadmap-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ${{ runner.os }}-sheets-roadmap-v2-
+          key: ${{ runner.os }}-sheets-roadmap-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-sheets-roadmap-v3-
 
       - name: Synchronize the Google Sheets roadmap
         run: pnpm roadmap:sync

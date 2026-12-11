@@ -4,25 +4,24 @@ import {
 } from 'motion/react';
 import * as React from 'react';
 
+import {knownStatuses, statusPresentation, statusTotals} from '../content/roadmap-status.js';
 import {useLiveRoadmap} from './roadmap-live.js';
 import styles from './Roadmap.module.css';
 
 const views = [
-  {label: 'Existing capabilities', statuses: ['done', 'completed']},
-  {label: 'Active development', statuses: ['in progress']},
-  {label: 'Planned and backlog', statuses: ['planned', 'backlog']},
+  {label: 'Existing capabilities', group: 'complete'},
+  {label: 'Active development and validation', group: 'active'},
+  {label: 'Planned and backlog', group: 'future'},
+  {label: 'Exceptions and alternatives', group: 'exceptional'},
+  {label: 'Unclassified', group: 'unclassified'},
 ];
 
-const tones = new Map([
-  ['done', 'done'], ['completed', 'done'], ['in progress', 'active'],
-  ['planned', 'planned'], ['backlog', 'backlog'],
-]);
-
 const chapterTopics = [
-  ['Implemented work includes', ['done', 'completed']],
-  ['Current work includes', ['in progress']],
-  ['Planned work includes', ['planned']],
-  ['Backlog items include', ['backlog']],
+  ['Implemented work includes', ({group}) => group === 'complete'],
+  ['Development and validation include', ({group}) => group === 'active'],
+  ['Planned work includes', ({label}) => label === 'Planned'],
+  ['Backlog items include', ({label}) => label === 'Backlog'],
+  ['Exceptions and alternatives include', ({group}) => group === 'exceptional'],
 ];
 
 function Count({value}) {
@@ -49,8 +48,18 @@ function Count({value}) {
 
 function Breakdown({statuses, total, large = false}) {
   const reduced = useReducedMotion();
+  const counts = statusTotals(statuses);
+  const percent = total ? Math.round(counts.complete / total * 100) : 0;
   return (
     <div className={styles.breakdown}>
+      {large && (
+        <dl className={styles.metrics}>
+          <div><dt>Completed</dt><Count value={counts.complete} /></div>
+          <div><dt>Active development and validation</dt><Count value={counts.active} /></div>
+          <div><dt>Tracked capabilities</dt><Count value={total} /></div>
+        </dl>
+      )}
+      <p className={styles.completion}>{percent}% complete</p>
       <motion.div
         className={styles.track}
         aria-hidden="true"
@@ -62,7 +71,7 @@ function Breakdown({statuses, total, large = false}) {
         {statuses.map(({label, count}) => (
           <motion.span
             key={label}
-            data-tone={tones.get(label.toLowerCase())}
+            data-tone={statusPresentation(label).tone}
             style={{flexGrow: count}}
             initial={false}
             animate={{flexGrow: count}}
@@ -70,14 +79,16 @@ function Breakdown({statuses, total, large = false}) {
           />
         ))}
       </motion.div>
-      <dl className={large ? styles.metrics : styles.legend}>
+      <dl className={styles.legend}>
         {statuses.map(({label, count}) => (
-          <div key={label} data-tone={tones.get(label.toLowerCase())}>
-            <dt><span className={styles.dot} aria-hidden="true" />{label}</dt>
+          <div key={label} data-tone={statusPresentation(label).tone}>
+            <dt>
+              <span className={styles.dot} aria-hidden="true" />{label}
+              {statusPresentation(label).group === 'unclassified' && ' (unclassified)'}
+            </dt>
             <Count value={count} />
           </div>
         ))}
-        {large && <div><dt>Tracked capabilities</dt><Count value={total} /></div>}
       </dl>
     </div>
   );
@@ -124,7 +135,7 @@ const Feature = React.forwardRef(function Feature({
           <motion.span
             key={status}
             className={styles.status}
-            data-tone={tones.get(status.toLowerCase())}
+            data-tone={statusPresentation(status).tone}
             initial={reduced ? false : {opacity: 0}}
             animate={{opacity: 1}}
             transition={{duration: reduced ? 0 : 0.2}}
@@ -135,21 +146,23 @@ const Feature = React.forwardRef(function Feature({
         </summary>
         <div className={styles.detail}>
           <p>{description}</p>
-          {(execution || priority || notes) && (
-            <dl>
-              {execution && <div><dt>Execution model / target</dt><dd>{execution}</dd></div>}
-              {priority && <div><dt>Priority</dt><dd>{priority}</dd></div>}
-              {notes && <div><dt>Technical integration notes</dt><dd>{notes}</dd></div>}
-              {references?.length > 0 && (
-                <div>
-                  <dt>C++ source reference</dt>
-                  <dd className={styles.references}>
-                    {references.map(({href, title}) => <a key={href} href={href}>{title}</a>)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          )}
+          <dl>
+            <div>
+              <dt>Status</dt>
+              <dd>{status}{statusPresentation(status).group === 'unclassified' && ' (unclassified)'}</dd>
+            </div>
+            {execution && <div><dt>Execution model / target</dt><dd>{execution}</dd></div>}
+            {priority && <div><dt>Priority</dt><dd>{priority}</dd></div>}
+            {notes && <div><dt>Technical integration notes</dt><dd>{notes}</dd></div>}
+            {references?.length > 0 && (
+              <div>
+                <dt>C++ source reference</dt>
+                <dd className={styles.references}>
+                  {references.map(({href, title}) => <a key={href} href={href}>{title}</a>)}
+                </dd>
+              </div>
+            )}
+          </dl>
           <a href={`#${id}`} className={styles.permalink}>
             <Link2 size={15} aria-hidden="true" /> Link to this capability
           </a>
@@ -162,9 +175,9 @@ const Feature = React.forwardRef(function Feature({
 function Chapter({domain, position, features, references, expanded, onToggle}) {
   const reduced = useReducedMotion();
   const visible = new Set(features.map(({id}) => id));
-  const topics = chapterTopics.flatMap(([label, statuses]) => {
+  const topics = chapterTopics.flatMap(([label, matchesStatus]) => {
     const feature = domain.features.find(({id, status}) =>
-      visible.has(id) && statuses.includes(status.toLowerCase()));
+      visible.has(id) && matchesStatus(statusPresentation(status)));
     return feature ? [{label, feature}] : [];
   });
   return (
@@ -312,13 +325,21 @@ export default function Roadmap({
   }, [anchor]);
 
   const terms = query.toLowerCase().trim().split(/\s+/);
+  const observed = summary.statuses.map(({label}) => label);
+  const offered = [
+    ...knownStatuses,
+    ...(content.configuredStatuses ?? []),
+    ...(snapshot.content.configuredStatuses ?? []),
+    ...observed,
+  ];
+  const statusOptions = new Map(offered.map((label) => [label.toLowerCase(), label]));
+  const activeView = views.find((_, index) => stage === `View:${index}`);
   const chapters = domains.map((domain, position) => ({
     domain, position,
     features: domain.features.filter((feature) => {
-      const status = feature.status.toLowerCase();
-      const matches = stage.startsWith('view:') ?
-        views[Number(stage.slice(5))].statuses.includes(status) :
-        !stage || stage === status;
+      const matches = activeView ?
+        activeView.group === statusPresentation(feature.status).group :
+        !stage || stage === feature.status.toLowerCase();
       const searchable = [domain.title, ...Object.values(feature)].join(' ').toLowerCase();
       return matches && (!priority || feature.priority === priority) &&
         terms.every((term) => searchable.includes(term));
@@ -338,8 +359,8 @@ export default function Roadmap({
       <section aria-labelledby="tracked-heading" className={styles.overview}>
         <div>
           <h2 id="tracked-heading">Development at a glance</h2>
-          <p>{domains.length} engineering domains. These counts describe currently tracked
-            capabilities. The scope can grow as new items are recorded. See the{' '}
+          <p>{domains.length} engineering domains. Completion counts capabilities marked Done.
+            Active work includes development, review, and QA pending. See the{' '}
             <a href="/changelog/">changelog</a> for release availability.</p>
         </div>
         <div>
@@ -373,7 +394,7 @@ export default function Roadmap({
                 aria-current={activeDomain === domain.id ? 'location' : undefined}
               >
                 <span>{String(position + 1).padStart(2, '0')}</span>
-                {domain.title}
+                <span className={styles.navTitle}>{domain.title}</span>
                 <span className={styles.navCount}>{features.length}</span>
               </a>
             ))}
@@ -404,16 +425,15 @@ export default function Roadmap({
                   onChange={(event) => setStage(event.target.value)}
                 >
                   <option value="">All capabilities</option>
-                  {views.map(({label, statuses}, index) => summary.statuses.some(
-                      (entry) => statuses.includes(entry.label.toLowerCase())) ||
-                      stage === `view:${index}` ?
-                    <option key={label} value={`view:${index}`}>{label}</option>
+                  {views.map(({label, group}, index) => summary.statuses.some(
+                      (entry) => statusPresentation(entry.label).group === group) ||
+                      stage === `View:${index}` ?
+                    <option key={label} value={`View:${index}`}>{label}</option>
                     : null)}
-                  {stage && !stage.startsWith('view:') && !summary.statuses.some(
-                      ({label}) => label.toLowerCase() === stage) &&
+                  {stage && !activeView && !statusOptions.has(stage) &&
                     <option value={stage}>{stage}</option>}
-                  {summary.statuses.map(({label}) => (
-                    <option key={label} value={label.toLowerCase()}>{label}</option>
+                  {Array.from(statusOptions, ([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
                   ))}
                 </select>
               </label>
