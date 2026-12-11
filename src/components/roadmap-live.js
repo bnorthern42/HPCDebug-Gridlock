@@ -1,11 +1,11 @@
 /* global document, window */
 import * as React from 'react';
 
-import {summarize} from '../../integrations/google-apps-script/normalization.js';
+import {normalizeClassification, summarize} from '../../integrations/google-apps-script/normalization.js';
 
 const period = 60_000;
 const limit = 750_000;
-const featureFields = ['name', 'description', 'execution', 'status', 'priority', 'notes', 'id'];
+const featureFields = ['name', 'description', 'execution', 'status', 'classification', 'notes', 'id'];
 const idPattern = /^[a-z0-9-]{1,170}$/;
 
 function textFields(record, fields) {
@@ -47,6 +47,9 @@ export async function validateLiveRoadmap(payload) {
       checkId(feature.id);
       if (!feature.name.trim() || !feature.description.trim() || !feature.status.trim()) {
         throw new Error('Invalid roadmap capability.');
+      }
+      if (feature.classification !== normalizeClassification(feature.classification)) {
+        throw new Error('Invalid roadmap feature classification.');
       }
       return feature;
     });

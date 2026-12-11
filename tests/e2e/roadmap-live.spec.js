@@ -17,7 +17,11 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
   const content = structuredClone(initial.content);
   const domain = content.domains.find(({features}) => features.length >= 3);
   const [first, retained, removed] = domain.features;
-  const updated = {...first, status: 'Fixture status'};
+  const updated = {
+    ...first,
+    status: 'Fixture status',
+    classification: first.classification === 'Hybrid' ? 'Plugin' : 'Hybrid',
+  };
   const added = {...first, id: 'fixture-new-capability', name: 'Fixture new capability'};
   domain.features.splice(0, 3, updated, retained, added, {...added, id: 'fixture-2', name: 'Fixture two'});
   domain.summary = summarize(domain.features);
@@ -90,6 +94,8 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
     await page.clock.runFor(800);
     await expect(page.locator(`#${removed.id}`)).toHaveCount(0);
     await expect(page.locator(`#${first.id} summary`)).toContainText('Fixture status');
+    await expect(page.locator(`#${first.id} summary .roadmap-classification`))
+        .toHaveText(updated.classification);
     await expect(page.locator('.engineering-roadmap dd')
         .getByText(String(content.summary.total), {exact: true}).first()).toBeVisible();
     await expect(search).toHaveValue(domain.title);

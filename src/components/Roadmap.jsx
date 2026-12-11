@@ -4,6 +4,7 @@ import {
 } from 'motion/react';
 import * as React from 'react';
 
+import {classifications} from '../../integrations/google-apps-script/normalization.js';
 import {knownStatuses, statusPresentation, statusTotals} from '../content/roadmap-status.js';
 import {useLiveRoadmap} from './roadmap-live.js';
 import styles from './Roadmap.module.css';
@@ -94,12 +95,47 @@ function Breakdown({statuses, total, large = false}) {
   );
 }
 
+function DeliveryMix({classifications: counts, total}) {
+  const reduced = useReducedMotion();
+  return (
+    <section className={styles.deliveryMix} aria-labelledby="delivery-mix-heading">
+      <h3 id="delivery-mix-heading">Feature Classification</h3>
+      <p>Share of all tracked capabilities</p>
+      <dl className={styles.deliveryBars}>
+        {classifications.map((label) => {
+          const count = counts.find((entry) => entry.label === label)?.count ?? 0;
+          const share = total ? 100 * count / total : 0;
+          const percentage = Math.round(share);
+          return (
+            <div key={label} data-classification={label}>
+              <dt>{label}</dt>
+              <dd>
+                <strong>{percentage}%</strong>{' '}
+                <span>{count} {count === 1 ? 'capability' : 'capabilities'}</span>
+                <span className={styles.deliveryTrack} aria-hidden="true">
+                  <motion.span
+                    style={{width: `${share}%`}}
+                    initial={false}
+                    whileInView={reduced ? undefined : {scaleX: [0, 1]}}
+                    viewport={{once: true}}
+                    transition={{duration: reduced ? 0 : 0.65, ease: 'easeOut'}}
+                  />
+                </span>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
 const Feature = React.forwardRef(function Feature({
   feature, references, openDetails, onToggle,
 }, ref) {
   const reduced = useReducedMotion();
   const [present, remove] = usePresence();
-  const {id, name, description, execution, status, priority, notes} = feature;
+  const {id, name, description, execution, status, classification, notes} = feature;
   React.useEffect(() => {
     if (present) {
       return;
@@ -127,11 +163,18 @@ const Feature = React.forwardRef(function Feature({
       data-roadmap-entry={present ? '' : undefined}
       className={styles.feature}
       data-pagefind-index-attrs="data-capability-search"
-      data-capability-search={[name, status, description, execution, priority, notes].join(' ')}
+      data-capability-search={[name, status, description, execution, classification, notes].join(' ')}
     >
       <details open={openDetails} onToggle={(event) => onToggle(id, event.currentTarget.open)}>
         <summary>
-          <span className={styles.featureName}>{name}</span>
+          <span className={styles.featureName}>
+            {name}
+            {classification && (
+              <span className={styles.featureClassification}>
+                <span className="roadmap-classification">{classification}</span>
+              </span>
+            )}
+          </span>
           <motion.span
             key={status}
             className={styles.status}
@@ -152,7 +195,7 @@ const Feature = React.forwardRef(function Feature({
               <dd>{status}{statusPresentation(status).group === 'unclassified' && ' (unclassified)'}</dd>
             </div>
             {execution && <div><dt>Execution model / target</dt><dd>{execution}</dd></div>}
-            {priority && <div><dt>Priority</dt><dd>{priority}</dd></div>}
+            {classification && <div><dt>Feature Classification</dt><dd>{classification}</dd></div>}
             {notes && <div><dt>Technical integration notes</dt><dd>{notes}</dd></div>}
             {references?.length > 0 && (
               <div>
@@ -204,6 +247,15 @@ function Chapter({domain, position, features, references, expanded, onToggle}) {
         <h2 id={`${domain.id}-title`}>{domain.title}</h2>
         {domain.description && <p>{domain.description}</p>}
         <Breakdown {...domain.summary} />
+        {!!domain.summary.classifications.length && (
+          <dl className={styles.classificationCounts} aria-label="Feature Classification counts">
+            {domain.summary.classifications.map(({label, count}) => (
+              <div key={label}>
+                <dt className="roadmap-classification">{label}</dt><Count value={count} />
+              </div>
+            ))}
+          </dl>
+        )}
         {!!topics.length && (
           <ul className={styles.topics} data-pagefind-ignore>
             {topics.map(({label, feature}) => (
@@ -264,7 +316,7 @@ export default function Roadmap({
   }, []);
   const [query, setQuery] = React.useState('');
   const [stage, setStage] = React.useState('');
-  const [priority, setPriority] = React.useState('');
+  const [classification, setClassification] = React.useState('');
   const [ready, setReady] = React.useState(false);
   const [activeDomain, setActiveDomain] = React.useState('');
   const [anchor, setAnchor] = React.useState(null);
@@ -300,7 +352,7 @@ export default function Roadmap({
       if (hiddenByFilters) {
         setQuery('');
         setStage('');
-        setPriority('');
+        setClassification('');
       }
       setAnchor({id, hiddenByFilters});
     }
@@ -341,7 +393,7 @@ export default function Roadmap({
         activeView.group === statusPresentation(feature.status).group :
         !stage || stage === feature.status.toLowerCase();
       const searchable = [domain.title, ...Object.values(feature)].join(' ').toLowerCase();
-      return matches && (!priority || feature.priority === priority) &&
+      return matches && (!classification || feature.classification === classification) &&
         terms.every((term) => searchable.includes(term));
     }),
   }));
@@ -362,6 +414,7 @@ export default function Roadmap({
           <p>{domains.length} engineering domains. Completion counts capabilities marked Done.
             Active work includes development, review, and QA pending. See the{' '}
             <a href="/changelog/">changelog</a> for release availability.</p>
+          <DeliveryMix {...summary} />
         </div>
         <div>
           <Breakdown {...summary} large />
@@ -437,21 +490,14 @@ export default function Roadmap({
                   ))}
                 </select>
               </label>
-              {(priority || !!summary.priorities.length) && (
-                <label>
-                  <span id="roadmap-priority-label">Priority</span>
-                  <select
-                    aria-labelledby="roadmap-priority-label"
-                    value={priority}
-                    onChange={(event) => setPriority(event.target.value)}
-                  >
-                    <option value="">All priorities</option>
-                    {priority && !summary.priorities.some(({label}) => label === priority) &&
-                      <option>{priority}</option>}
-                    {summary.priorities.map(({label}) => <option key={label}>{label}</option>)}
-                  </select>
-                </label>
-              )}
+              <label>
+                <span>Feature Classification</span>
+                <select value={classification}
+                  onChange={(event) => setClassification(event.target.value)}>
+                  <option value="">All classifications</option>
+                  {classifications.map((label) => <option key={label}>{label}</option>)}
+                </select>
+              </label>
               <p role="status" className={styles.results}>
                 {results ? `${results} of ${summary.total} capabilities` :
                   'No capabilities match. Try a different search or clear the filters.'}
@@ -459,7 +505,7 @@ export default function Roadmap({
             </div>
           )}
           <motion.div
-            key={`${stage}|${priority}`}
+            key={`${stage}|${classification}`}
             initial={false}
             animate={reduced ? undefined : {opacity: [0.65, 1]}}
             transition={{duration: 0.2}}

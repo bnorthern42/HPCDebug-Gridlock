@@ -21,7 +21,9 @@ index covering at least the counts in its summary. Added indexed domains
 after the core group are treated as expansion areas. Tab labels can vary in
 punctuation, and exact Dashboard labels take precedence. An optional
 Dashboard Category column can specify a group directly.
-Feature status and priority are independent row fields. Only Done contributes
+The workbook's Priority column (also accepted as Priority / Backlog Tier)
+supplies feature classification. Core, Hybrid, and Plugin are delivery models.
+Blank and legacy priority values are omitted. Only Done contributes
 to completion. In Progress, Review, and QA Pending count as active work.
 The status picker combines the shared registry with actual capability statuses
 and inline XLSX dropdown options from public status columns. Range-based

@@ -52,7 +52,7 @@ test('publishes feature navigation and keyboard disclosures without JavaScript',
   }
 });
 
-test('includes all discovered domains and workbook priorities in navigation and filtering', async ({page}) => {
+test('includes all discovered domains and workbook classifications in navigation and filtering', async ({page}) => {
   const {domains, summary} = snapshot.content;
   await page.goto('/roadmap/');
   const navigation = page.getByRole('navigation', {name: 'Engineering domains'});
@@ -66,10 +66,61 @@ test('includes all discovered domains and workbook priorities in navigation and 
     }
   }
 
-  const [priority] = summary.priorities;
-  if (priority) {
-    await page.getByRole('combobox', {name: 'Priority'}).selectOption(priority.label);
+  const [classification] = summary.classifications;
+  if (classification) {
+    await page.getByRole('combobox', {name: 'Feature Classification'}).selectOption(classification.label);
     await expect(page.getByRole('status')).toHaveText(
-        `${priority.count} of ${summary.total} capabilities`);
+        `${classification.count} of ${summary.total} capabilities`);
   }
+});
+
+test('combines delivery classification and status without changing development totals', async ({page}) => {
+  const {domains, summary} = snapshot.content;
+  const features = domains.flatMap((domain) => domain.features);
+  await page.goto('/roadmap/');
+  const classification = page.getByRole('combobox', {name: 'Feature Classification'});
+  const status = page.getByRole('combobox', {name: 'Status'});
+  const results = page.locator('[role="status"]').filter({hasText: /capabilities match|of .* capabilities/});
+  const deliveryMix = page.getByRole('region', {name: 'Feature Classification'});
+  await expect(page.getByRole('combobox', {name: 'Priority', exact: true})).toHaveCount(0);
+  for (const label of ['Core', 'Hybrid', 'Plugin']) {
+    await classification.selectOption(label);
+    const matching = features.filter((feature) => feature.classification === label);
+    const share = Math.round(100 * matching.length / summary.total);
+    await expect(deliveryMix.locator(`[data-classification="${label}"] strong`))
+        .toHaveText(`${share}%`);
+    if (!matching.length) {
+      await expect(results).toHaveText(/No capabilities match/);
+      continue;
+    }
+    await expect(results).toHaveText(`${matching.length} of ${summary.total} capabilities`);
+    const feature = matching[0];
+    await status.selectOption(feature.status.toLowerCase());
+    const intersection = matching.filter((entry) => entry.status === feature.status).length;
+    await expect(results).toHaveText(`${intersection} of ${summary.total} capabilities`);
+    await expect(page.locator(`#${feature.id} summary .roadmap-classification`)).toHaveText(label);
+    await expect(classification).toHaveValue(label);
+    await status.selectOption('');
+  }
+  const total = page.getByText('Tracked capabilities', {exact: true}).locator('..');
+  await expect(total.locator('dd')).toHaveAttribute('aria-label', String(summary.total));
+});
+
+test('keeps the development editorial readable at narrow and ultrawide sizes in both themes', async ({page}) => {
+  await page.goto('/roadmap/');
+  const editorial = page.getByRole('region', {
+    name: 'Development Priorities & Community Contributions',
+  });
+  const deliveryMix = page.getByRole('region', {name: 'Feature Classification'});
+  for (const theme of ['light', 'dark']) {
+    await page.locator('html').evaluate((root, theme) => {root.dataset.theme = theme;}, theme);
+    for (const width of [320, 3440]) {
+      await page.setViewportSize({width, height: 900});
+      await expect(editorial).toBeVisible();
+      await expect(editorial.getByText(/During GridLock's beta phase/)).toBeVisible();
+      await expect(deliveryMix.locator('[data-classification]')).toHaveCount(3);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+  await expect(editorial.getByRole('navigation').getByRole('link')).toHaveCount(4);
 });

@@ -5,6 +5,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 import {createProjectConfig} from '../../config/project.js';
 import {roadmapSnapshotFile, roadmapSource, roadmapStateFile} from '../../config/roadmap.js';
+import {normalizeClassification, summarize} from '../../integrations/google-apps-script/normalization.js';
 import {createOutputWriter} from '../lib/filesystem/output-writer.js';
 import {createPathBoundary} from '../lib/filesystem/path-boundary.js';
 import {contentHash, parseWorkbook, roadmapMarkdown} from '../lib/roadmap/workbook.js';
@@ -20,6 +21,18 @@ export function readRoadmapSnapshot(filename) {
         Array.isArray(snapshot.content?.domains) &&
         snapshot.content.domains.length && snapshot.content.summary?.total > 0 &&
         contentHash(snapshot.content) === snapshot.hash) {
+      if (snapshot.content.summary.priorities) {
+        // Project older validated snapshots without rewriting a failed sync's cache.
+        const domains = snapshot.content.domains.map((domain) => {
+          const features = domain.features.map(({priority, id, notes, ...feature}) => ({
+            ...feature, classification: normalizeClassification(priority), notes, id,
+          }));
+          return {...domain, features, summary: summarize(features)};
+        });
+        const content = {...snapshot.content, domains,
+          summary: summarize(domains.flatMap(({features}) => features))};
+        return {...snapshot, content, hash: contentHash(content)};
+      }
       return snapshot;
     }
   } catch {

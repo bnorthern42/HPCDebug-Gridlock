@@ -3,7 +3,7 @@ const headers = {
   description: 'description',
   execution: 'execution model / target',
   status: 'status',
-  priority: 'priority / backlog tier',
+  classification: 'priority',
   notes: 'integration hook / notes',
   key: 'feature id',
 };
@@ -11,6 +11,13 @@ const headers = {
 const titlePattern = /^GridLock Parallel IDE\s*[—–-]\s*(.+)$/i;
 const summaryLabel = /^(?:grand total|total(?:\s+(?:features|capabilities|across.*))?|summary)$/i;
 const required = ['name', 'description', 'execution', 'status', 'notes'];
+
+export const classifications = Object.freeze(['Core', 'Hybrid', 'Plugin']);
+
+export function normalizeClassification(value) {
+  const key = cell(value).toLowerCase();
+  return classifications.find((label) => label.toLowerCase() === key) || '';
+}
 
 function cell(value) {
   if (typeof value !== 'string' && typeof value !== 'number') {
@@ -70,8 +77,12 @@ function dashboardDomains(sheets) {
 
 function fieldColumns(row) {
   const keys = row.map((value) => value.toLowerCase());
-  return Object.fromEntries(Object.entries(headers).map(
+  const columns = Object.fromEntries(Object.entries(headers).map(
       ([field, label]) => [field, keys.indexOf(label)]));
+  if (columns.classification === -1) {
+    columns.classification = keys.indexOf('priority / backlog tier');
+  }
+  return columns;
 }
 
 function normalizeDomain({sheet, data}, metadata, digest) {
@@ -111,6 +122,7 @@ function normalizeDomain({sheet, data}, metadata, digest) {
     }
     const identity = feature.key || feature.name;
     delete feature.key;
+    feature.classification = normalizeClassification(feature.classification);
     feature.id = anchor(id, identity, digest);
     if (used.has(feature.id)) {
       throw new Error(`Duplicate capability identity on worksheet "${sheet}".`);
@@ -140,7 +152,7 @@ export function summarize(features) {
   return {
     total: features.length,
     statuses: breakdown(features, 'status'),
-    priorities: breakdown(features, 'priority'),
+    classifications: breakdown(features, 'classification'),
     executionModels: breakdown(features, 'execution'),
   };
 }

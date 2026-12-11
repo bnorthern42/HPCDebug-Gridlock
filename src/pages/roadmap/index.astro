@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import {ArrowDown, ArrowUpRight} from 'lucide-react';
 
 import {roadmapLiveEndpoint, roadmapSnapshotPath, roadmapSource, roadmapStatePath} from '../../../config/roadmap.js';
+import {classifications} from '../../../integrations/google-apps-script/normalization.js';
 import {readRoadmapSnapshot} from '../../../tooling/commands/roadmap.js';
 import Roadmap from '../../components/Roadmap.jsx';
 import {statusPresentation} from '../../content/roadmap-status.js';
@@ -40,6 +41,11 @@ const references = Object.fromEntries(snapshot.content.domains.flatMap(({feature
 const format = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
 });
+const classificationDescriptions = {
+  Core: 'Functionality prioritized for native, first-party implementation within GridLock.',
+  Hybrid: 'Functionality that may require native infrastructure alongside independently developed, domain-specific plugins.',
+  Plugin: "Functionality primarily intended for implementation through GridLock's plugin ecosystem, including community-developed extensions.",
+};
 ---
 <SiteLayout
   title="GridLock Engineering Roadmap — HPCDebug"
@@ -55,6 +61,36 @@ const format = new Intl.DateTimeFormat('en', {
         <a href="#tracked-heading">Explore capabilities <ArrowDown size={16} aria-hidden="true" /></a>
       </div>
     </header>
+    <section class="engineering-direction" aria-labelledby="direction-heading">
+      <div class="engineering-direction-copy">
+        <h2 id="direction-heading">Development Priorities &amp; Community Contributions</h2>
+        <p>During GridLock's beta phase, development will primarily focus on core functionality, stability, and making the existing development and debugging experience as reliable as possible.</p>
+        <p>Features classified as Core take precedence in first-party development. The immediate goal is to establish a dependable foundation before expanding into every specialized computing domain represented on the roadmap.</p>
+        <p>Hybrid features may require some level of native integration while leaving domain-specific functionality to plugins. Where community members are actively developing plugins, the necessary interfaces and core support will be developed on an as-needed basis.</p>
+        <p>Features classified as Plugin represent opportunities for extending GridLock beyond its core functionality. These are not necessarily planned as first-party implementations, and community members interested in developing them are encouraged to do so.</p>
+        <p>The same applies to the plugin-facing portions of Hybrid features. Their inclusion on the roadmap reflects areas where GridLock could grow, rather than a commitment that every capability will be implemented by the core project.</p>
+        <p>For now, the priority is a stable and extensible IDE that provides a solid foundation for both its users and the developers building on top of it.</p>
+      </div>
+      <div class="engineering-direction-guide">
+        <h3>Feature Classification</h3>
+        <dl>
+          {classifications.map((label) => (
+            <div>
+              <dt><span class="roadmap-classification">{label}</span></dt>
+              <dd>{classificationDescriptions[label]}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3>Contribute specialized functionality</h3>
+        <p>Use the plugin development documentation and C++ source reference to see where a plugin could fit. Bring proposed integrations and domain-specific requirements to GitHub Discussions, and report missing plugin interfaces in GitHub Issues.</p>
+        <nav aria-label="Roadmap contribution resources">
+          <a href="/docs/developer/plugin-authoring/">Plugin development documentation</a>
+          <a href="/docs/cpp/">C++ source reference</a>
+          <a href="https://github.com/bnorthern42/GridLock/discussions">GitHub Discussions</a>
+          <a href="https://github.com/bnorthern42/GridLock/issues">GitHub Issues</a>
+        </nav>
+      </div>
+    </section>
     <Roadmap
       content={snapshot.content}
       hash={snapshot.hash}

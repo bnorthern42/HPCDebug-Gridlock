@@ -21,7 +21,7 @@ function worksheet(sheet, title, feature, status, priority = '') {
 test('retains dashboard groupings as indexed domains grow, even with different punctuation', () => {
   const core = worksheet('Core area', 'Core area', 'Inspect ranks', 'Done');
   const expansion = worksheet('Expansion area', 'Expansion area', 'Inspect clusters', 'Planned');
-  const added = worksheet('Data IO', 'Parallel data transfer', 'Queue transfers', 'Backlog', 'P1');
+  const added = worksheet('Data IO', 'Parallel data transfer', 'Queue transfers', 'Backlog', 'Hybrid');
   const dashboard = {sheet: 'Dashboard', data: [
     ['Overview of 1 core subsystem and 1 strategic expansion area'],
     ['#', 'Tab / Domain', 'Description', 'Total'],
@@ -45,7 +45,7 @@ test('retains dashboard groupings as indexed domains grow, even with different p
     statuses: [
       {label: 'Done', count: 1}, {label: 'Planned', count: 1}, {label: 'Backlog', count: 1},
     ],
-    priorities: [{label: 'P1', count: 1}],
+    classifications: [{label: 'Hybrid', count: 1}],
   });
   expect(diagnostics).toEqual(['Notes']);
 
@@ -59,4 +59,22 @@ test('reports a malformed public worksheet explicitly', () => {
   expect(() => normalizeWorkbook([
     supported, {sheet: 'Broken', data: [['GridLock Parallel IDE — Broken'], ['Notes only']]},
   ])).toThrow(/Expected one capability table on worksheet "Broken"/);
+});
+
+test('reads delivery models from Priority without changing status or capability identity', () => {
+  const domain = worksheet('Tracing', 'Tracing', 'Inspect ranks', 'Done', ' core ');
+  domain.data[4] = headers.map((header) => header === 'Priority / Backlog Tier' ?
+    'Priority' : header);
+  const normalized = () => normalizeWorkbook([domain]).domains[0];
+  const original = normalized().features[0];
+  expect(original.classification).toBe('Core');
+  for (const [value, classification] of [
+    ['HYBRID', 'Hybrid'], ['plugin', 'Plugin'], ['High', ''], [1, ''],
+  ]) {
+    domain.data[5][4] = value;
+    const {features, summary} = normalized();
+    expect(features[0]).toEqual({...original, classification});
+    expect(summary.statuses).toEqual([{label: 'Done', count: 1}]);
+    expect(summary.classifications).toEqual(classification ? [{label: classification, count: 1}] : []);
+  }
 });

@@ -45,6 +45,7 @@ export function roadmapMarkdown({content}) {
     `${summary.total} tracked capabilities across ${domains.length} engineering domains.`,
     '',
     'Development status covers tracked items. See the changelog for published releases.',
+    'Feature classification describes intended delivery: Core, Hybrid, or Plugin.',
     '',
     `${completed} completed (${Math.round(completed / summary.total * 100)}%).`,
     '',
@@ -59,12 +60,16 @@ export function roadmapMarkdown({content}) {
     if (domain.description) {
       lines.push(escapeMarkdown(domain.description), '');
     }
+    if (domain.summary.classifications.length) {
+      const counts = domain.summary.classifications.map(({label, count}) => `${label} ${count}`);
+      lines.push(`**Feature classification:** ${counts.join(', ')}`, '');
+    }
     for (const feature of domain.features) {
       lines.push(`### ${escapeMarkdown(feature.name)}`, '',
           `**Status:** ${statusText(feature.status)}`, '',
           escapeMarkdown(feature.description), '');
       for (const [field, label] of [
-        ['execution', 'Execution model / target'], ['priority', 'Priority'],
+        ['execution', 'Execution model / target'], ['classification', 'Feature Classification'],
         ['notes', 'Technical integration notes'],
       ]) {
         if (feature[field]) {

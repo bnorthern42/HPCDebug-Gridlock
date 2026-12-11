@@ -9,6 +9,7 @@ import {createProjectConfig} from '../../../config/project.js';
 import {roadmapSnapshotFile} from '../../../config/roadmap.js';
 import Roadmap from '../../../src/components/Roadmap.jsx';
 import {syncRoadmap} from '../../../tooling/commands/roadmap.js';
+import {contentHash} from '../../../tooling/lib/roadmap/workbook.js';
 import {fixture} from '../../helpers/workspace.js';
 
 const baseline = fs.readFileSync(new URL('../../fixtures/roadmap/baseline.xlsx', import.meta.url));
@@ -41,7 +42,7 @@ test('reflects workbook edits and preserves stable identities across refreshes',
   expect(snapshot.content.domains[0].features[0]).toMatchObject({
     id: first.content.domains[0].features[0].id,
     description: '<script>unsafe()</script> Inspect devices.',
-    priority: 'P2',
+    classification: '',
     notes: 'Device hook',
   });
   expect(snapshot.content.summary.statuses.map(({label}) => label)).toEqual([
@@ -100,4 +101,38 @@ test('rejects bad exports and falls back without updating the successful synchro
     expect(fs.readFileSync(saved, 'utf8')).toBe(raw);
   }
   expect(attempts).toBe(3);
+});
+
+test('renders classifications from a validated older cache during a failed sync', async () => {
+  const config = createProjectConfig(fixture().overrides);
+  const {snapshot} = await syncRoadmap(config, {
+    fetchImpl: async () => new Response(baseline),
+  });
+  const {content} = snapshot;
+  for (const domain of content.domains) {
+    domain.features = domain.features.map(({classification, notes, id, ...feature}) =>
+      ({...feature, priority: classification || 'P2', notes, id}));
+    domain.summary.priorities = [];
+    delete domain.summary.classifications;
+  }
+  content.domains[0].features[0].priority = 'hybrid';
+  content.summary.priorities = [];
+  delete content.summary.classifications;
+  snapshot.hash = contentHash(content);
+  const saved = path.join(config.generatedRoot, roadmapSnapshotFile);
+  const raw = JSON.stringify(snapshot);
+  fs.writeFileSync(saved, raw);
+
+  const fallback = await syncRoadmap(config, {
+    fetchImpl: async () => new Response('Unavailable', {status: 503}),
+    wait: async () => {},
+  });
+  expect(fallback.error).toMatch(/HTTP 503/);
+  expect(fallback.snapshot).toMatchObject({
+    syncedAt: snapshot.syncedAt,
+    changedAt: snapshot.changedAt,
+  });
+  expect(fallback.snapshot.content.summary.statuses).toEqual(content.summary.statuses);
+  expect(fallback.snapshot.content.summary.classifications).toEqual([{label: 'Hybrid', count: 1}]);
+  expect(fs.readFileSync(saved, 'utf8')).toBe(raw);
 });
