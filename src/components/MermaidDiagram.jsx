@@ -39,7 +39,17 @@ function sanitizeSvgMarkup(rawSvg) {
 }
 
 function mermaidThemeConfig(theme) {
-  const isDark = theme !== 'light';
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name) => styles.getPropertyValue(name).trim();
+  const surface = token('--surface');
+  const elevated = token('--surface-elevated');
+  const canvas = token('--canvas');
+  const alternate = token('--canvas-alt');
+  const text = token('--ink');
+  const muted = token('--muted');
+  const line = token('--cyan');
+  const note = token('--violet');
+  const border = token('--subtle');
   return {
     startOnLoad: false,
     securityLevel: 'strict',
@@ -55,68 +65,37 @@ function mermaidThemeConfig(theme) {
       useMaxWidth: true,
       wrap: true,
     },
-    themeVariables: isDark ? {
-      darkMode: true,
-      background: '#0f1014',
-      primaryColor: '#1b1d26',
-      primaryTextColor: '#f7f8f8',
-      primaryBorderColor: '#3a3f55',
-      secondaryColor: '#161820',
-      secondaryTextColor: '#d0d6e0',
-      secondaryBorderColor: '#2d3142',
-      tertiaryColor: '#13151c',
-      lineColor: '#7b87a8',
-      textColor: '#e6eaf2',
-      mainBkg: '#1b1d26',
-      nodeBorder: '#3a3f55',
-      clusterBkg: '#12141b',
-      clusterBorder: '#2a2e3e',
-      edgeLabelBackground: '#13151c',
-      actorBkg: '#1b1d26',
-      actorBorder: '#4c5473',
-      actorTextColor: '#f7f8f8',
-      actorLineColor: '#5d6784',
-      signalColor: '#9aa5c4',
-      signalTextColor: '#e6eaf2',
-      labelBoxBkgColor: '#161822',
-      labelBoxBorderColor: '#3a3f55',
-      labelTextColor: '#e6eaf2',
-      noteBkgColor: '#1e2230',
-      noteBorderColor: '#5e6ad2',
-      noteTextColor: '#f7f8f8',
-      fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
-      fontSize: '13px',
-    } : {
-      darkMode: false,
-      background: '#ffffff',
-      primaryColor: '#f4f5f8',
-      primaryTextColor: '#111318',
-      primaryBorderColor: '#c9cfdd',
-      secondaryColor: '#eceff5',
-      secondaryTextColor: '#1f232b',
-      secondaryBorderColor: '#d4d9e5',
-      tertiaryColor: '#f9fafc',
-      lineColor: '#525b70',
-      textColor: '#111318',
-      mainBkg: '#f4f5f8',
-      nodeBorder: '#c9cfdd',
-      clusterBkg: '#f8f9fb',
-      clusterBorder: '#d7dce6',
-      edgeLabelBackground: '#ffffff',
-      actorBkg: '#f4f5f8',
-      actorBorder: '#9aa3b8',
-      actorTextColor: '#111318',
-      actorLineColor: '#697388',
-      signalColor: '#3b4354',
-      signalTextColor: '#111318',
-      labelBoxBkgColor: '#f4f5f8',
-      labelBoxBorderColor: '#c9cfdd',
-      labelTextColor: '#111318',
-      noteBkgColor: '#eef0fb',
-      noteBorderColor: '#5e6ad2',
-      noteTextColor: '#111318',
-      fontFamily: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
-      fontSize: '13px',
+    themeVariables: {
+      darkMode: theme !== 'light',
+      background: canvas,
+      primaryColor: elevated,
+      primaryTextColor: text,
+      primaryBorderColor: border,
+      secondaryColor: alternate,
+      secondaryTextColor: text,
+      secondaryBorderColor: border,
+      tertiaryColor: surface,
+      lineColor: line,
+      textColor: text,
+      mainBkg: elevated,
+      nodeBorder: border,
+      clusterBkg: alternate,
+      clusterBorder: border,
+      edgeLabelBackground: canvas,
+      actorBkg: elevated,
+      actorBorder: border,
+      actorTextColor: text,
+      actorLineColor: muted,
+      signalColor: line,
+      signalTextColor: text,
+      labelBoxBkgColor: surface,
+      labelBoxBorderColor: border,
+      labelTextColor: text,
+      noteBkgColor: elevated,
+      noteBorderColor: note,
+      noteTextColor: text,
+      fontFamily: token('--mono'),
+      fontSize: '14px',
     },
   };
 }

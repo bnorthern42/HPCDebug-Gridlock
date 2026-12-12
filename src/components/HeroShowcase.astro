@@ -2,6 +2,7 @@
 import {ArrowDown, ArrowUpRight, Download} from 'lucide-react';
 
 import {HeroFigure} from './ProductMotion.jsx';
+import ParallelTrace from './ParallelTrace.astro';
 import Screenshot from './Screenshot.astro';
 ---
 <section class="instrument-hero" aria-labelledby="hero-title">
@@ -10,12 +11,12 @@ import Screenshot from './Screenshot.astro';
       <div>
         <p class="editorial-index">01 / GridLock / Parallel debugger &amp; IDE</p>
         <h1 id="hero-title">
-          <span><b>Debug in</b></span>
+          <span><b>Develop in</b></span>{' '}
           <span><b>parallel.</b></span>
         </h1>
       </div>
       <div class="hero-intro">
-        <p>Step MPI ranks together, inspect OpenMP threads, and follow execution from source to memory in a single native Linux workspace.</p>
+        <p>GridLock is a native Linux development environment for C, C++, and Fortran. Edit and build projects, step MPI ranks together, inspect OpenMP threads, and analyze memory and numerical data from one workspace.</p>
         <div class="editorial-actions">
           <a class="button primary" href="/download/">
             <Download size={17} aria-hidden="true" /> Download GridLock
@@ -26,21 +27,24 @@ import Screenshot from './Screenshot.astro';
         </div>
       </div>
     </div>
-    <div class="figure-rule">
-      <span>FIG. 01 / Debugger workspace</span>
-      <span>Linux x86_64 · C / C++ / Fortran</span>
-    </div>
-    <HeroFigure client:idle>
-      <div class="hero-composition">
-        <Screenshot id="workspace" eager sizes="(min-width: 1900px) 1440px, 90vw" />
-        <div class="hero-inset">
-          <p>DETAIL A / MPI ranks</p>
-          <Screenshot id="mpi-ranks" sizes="(min-width: 1400px) 260px, 17vw" />
-        </div>
+    <div class="hero-figure-stage">
+      <ParallelTrace placement="hero" intensity="standard" />
+      <div class="figure-rule">
+        <span>FIG. 01 / Debugger workspace</span>
+        <span>Linux x86_64 · C / C++ / Fortran</span>
       </div>
-    </HeroFigure>
+      <HeroFigure client:idle>
+        <div class="hero-composition">
+          <Screenshot id="workspace" eager sizes="(min-width: 1900px) 1440px, 90vw" />
+          <div class="hero-inset">
+            <p>DETAIL A / MPI ranks</p>
+            <Screenshot id="mpi-ranks" sizes="(min-width: 1400px) 260px, 17vw" />
+          </div>
+        </div>
+      </HeroFigure>
+    </div>
     <a class="product-link hero-explore" href="#workspace">
-      <ArrowDown size={17} aria-hidden="true" /> Explore the debugger
+      <ArrowDown size={17} aria-hidden="true" /> Explore the workspace
     </a>
   </div>
 </section>

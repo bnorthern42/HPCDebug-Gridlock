@@ -73,6 +73,7 @@ export default function ArchitectureDiagram() {
           <motion.path
             key={path}
             d={path}
+            data-tone={architecture[index - 1]?.tone}
             vectorEffect="non-scaling-stroke"
             initial={false}
             whileInView={reduced ? undefined : {pathLength: [0, 1]}}
@@ -82,10 +83,11 @@ export default function ArchitectureDiagram() {
         ))}
       </svg>
       <div className={styles.groups}>
-        {architecture.map(({name, nodes}, index) => (
+        {architecture.map(({name, nodes, tone}, index) => (
           <motion.section
             key={name}
             className={styles.group}
+            data-tone={tone}
             data-active={nodes.some(({name}) => name === selected)}
             aria-label={name}
             initial={false}

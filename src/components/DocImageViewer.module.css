@@ -1,4 +1,5 @@
 .backdrop {
+  --accent: var(--accent-on-dark);
   position: fixed;
   inset: 0;
   z-index: 140;
@@ -76,9 +77,9 @@
 }
 
 .toolBtnActive {
-  background: rgba(45, 212, 191, 0.14);
-  border-color: rgba(45, 212, 191, 0.45);
-  color: #2dd4bf;
+  background: var(--accent-surface);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
 .zoomReadout {

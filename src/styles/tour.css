@@ -22,13 +22,10 @@
 }
 
 .chapter-nav a:hover { color: var(--accent); }
+.chapter-nav a:focus-visible { outline-offset: -2px; }
 
-.chapter-nav .chapter-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-inline-start: auto;
-  color: var(--accent);
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.chapter-nav) { scroll-behavior: smooth; }
 }
 
 .chapter-progress {
@@ -84,6 +81,13 @@
   min-width: 0;
 }
 
+.tour-trace {
+  width: min(100%, 28rem);
+  height: 3rem;
+  margin-top: 0.9rem;
+  mask-image: linear-gradient(90deg, #000 78%, transparent);
+}
+
 .tour-figures .product-screenshot figcaption {
   width: min(100%, 63ch);
   margin-inline: auto;
@@ -113,14 +117,21 @@
 }
 
 #arrays {
+  --array-wash: color-mix(in srgb, var(--violet) 9%, transparent);
+  --array-grid: color-mix(in srgb, var(--cyan) 15%, transparent);
   background:
-    radial-gradient(ellipse at 50% 80%, var(--accent-surface), transparent 70%),
+    radial-gradient(ellipse at 50% 80%, var(--array-wash), transparent 70%),
     repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px),
-      var(--border) calc(25% - 1px) 25%),
+      var(--array-grid) calc(25% - 1px) 25%),
     var(--surface);
 }
-#arrays .tour-figures { width: min(100%, 1180px); }
-#arrays img { max-height: 660px; width: auto; }
+#arrays .tour-figures {
+  width: min(100%, 1180px);
+  border-color: color-mix(in srgb, var(--violet) 34%, var(--border));
+}
+#arrays .screenshot-frame { width: min(100%, calc(660px * var(--capture-ratio))); }
+#arrays img { width: 100%; }
+#arrays .product-screenshot figcaption { color: var(--cyan); }
 
 .tour-sticky .tour-inner {
   align-items: start;
@@ -145,6 +156,22 @@
 .tour-notes > div:last-child { border-bottom: 1px solid var(--border-strong); }
 .tour-notes dt { color: var(--accent); font: 600 var(--type-meta)/1.5 var(--mono); }
 .tour-notes dd { margin: 0.4rem 0 0; color: var(--muted); max-width: 46ch; }
+
+#mpi .tour-notes dt { color: var(--cyan); }
+#mpi .tour-notes dt::before,
+#execution .tour-figures figcaption::before {
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-inline-end: 0.5rem;
+  border-radius: 50%;
+  background: var(--indicator, var(--cyan));
+  content: '';
+  vertical-align: 0.12em;
+}
+#execution .tour-figures figcaption::before { --indicator: var(--rose); }
+#execution .screenshot-frame { transition: border-color var(--interaction-fast) var(--ease-out); }
+#execution .screenshot-frame:is(:hover, :focus-visible) { border-color: var(--rose); }
 
 .tour-diagnostics {
   background: var(--surface);
@@ -192,12 +219,59 @@
   background: var(--surface);
 }
 
-#memory .tour-figures > figure:nth-child(2) img { max-height: 160px; width: auto; }
+#memory .tour-figures > figure:nth-child(2) .screenshot-frame {
+  width: min(100%, calc(160px * var(--capture-ratio)));
+}
+#memory .tour-figures > figure:nth-child(2) img { width: 100%; }
 #memory .tour-figures > figure:nth-child(3) { margin-top: 1rem; }
 
 .tour-text .tour-inner { align-items: start; }
 .tour-plugin-list { margin: 0; }
 .tour-plugin-list .product-link { min-height: 36px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Separate the timelines from the shorthands in the minified build. */
+    .product-screenshot[data-reveal], .tour-reveal[data-reveal] {
+      animation: capture-entrance linear both;
+    }
+    figure.product-screenshot[data-reveal], div.tour-reveal[data-reveal] {
+      animation-timeline: view();
+      animation-range: entry 5% cover 33%;
+    }
+    .product-screenshot[data-reveal]:nth-child(2) { animation-range: entry 10% cover 37%; }
+    .tour-trace .trace-lane {
+      animation: trace-draw linear both;
+    }
+    .tour-trace path.trace-lane {
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    #mpi .tour-notes dt::before {
+      animation: indicator-entrance linear both;
+    }
+    #mpi dl.tour-notes dt::before {
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .product-screenshot[data-revealed], .tour-reveal[data-revealed] {
+      animation: capture-entrance 500ms var(--ease-out) both;
+    }
+    .product-screenshot[data-revealed]:nth-child(2) { animation-delay: 45ms; }
+    [data-revealed] .trace-lane {
+      animation: trace-draw 420ms calc(24ms * var(--trace-order)) var(--ease-out) both;
+    }
+  }
+}
+
+@keyframes capture-entrance {
+  from { transform: translateY(12px); opacity: 0.84; }
+}
+@keyframes indicator-entrance {
+  from { opacity: 0.45; transform: scale(0.7); }
+}
 
 .tour-architecture {
   background:
@@ -232,24 +306,17 @@
     .tour-copy .editorial-index span,
     .tour-diagnostics .editorial-index span {
       animation: chapter-number linear both;
+    }
+    .tour-copy p.editorial-index span,
+    .tour-diagnostics p.editorial-index span {
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
-    }
-
-    .tour-layered .tour-figures > .product-screenshot:last-child {
-      animation: chapter-inset linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 43%;
     }
   }
 }
 
 @keyframes chapter-number {
   from { opacity: 0.5; transform: translateY(8px); }
-}
-
-@keyframes chapter-inset {
-  from { transform: translate(10px, 24px); }
 }
 
 @media (max-width: 950px) {
@@ -262,10 +329,13 @@
 }
 
 @media (max-width: 690px) {
-  .chapter-nav { position: relative; top: auto; }
-  .chapter-nav a { min-height: 38px; }
+  .chapter-nav .editorial-shell {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .chapter-nav a { flex: none; min-height: 40px; }
   .chapter-progress { display: none; }
-  .tour-chapter { scroll-margin-top: 65px; }
   .tour-gallery .tour-figures,
   .tour-reverse .tour-figures-multiple { grid-template-columns: 1fr; }
   .tour-sticky .tour-figures { align-items: start; }

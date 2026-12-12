@@ -4,10 +4,8 @@ import {ArrowUpRight, Download} from 'lucide-react';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import HeroShowcase from '../components/HeroShowcase.astro';
-import {
-  ChapterProgress,
-  ProductReveal,
-} from '../components/ProductMotion.jsx';
+import ParallelTrace from '../components/ParallelTrace.astro';
+import {ChapterProgress} from '../components/ProductMotion.jsx';
 import ProductShowcase from '../components/ProductShowcase.jsx';
 import Screenshot from '../components/Screenshot.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -45,8 +43,10 @@ const diagnostics = [
 const chapters = [
   ['Workspace', '#workspace'],
   ['Parallel execution', '#mpi'],
+  ['Execution control', '#execution'],
   ['Scientific analysis', '#arrays'],
   ['Development', '#editor'],
+  ['Plugins', '#plugins'],
   ['Architecture', '#architecture'],
 ];
 const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
@@ -61,13 +61,12 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   <nav class="chapter-nav" aria-label="Homepage chapters">
     <div class="editorial-shell">
       {chapters.map(([label, href]) => <a href={href}>{label}</a>)}
-      <a class="chapter-download" href="/download/">Download <ArrowUpRight size={14} aria-hidden="true" /></a>
     </div>
     <ChapterProgress client:idle />
   </nav>
 
   <TourChapter
-    id="workspace" number="02" label="Native Linux IDE" layout="panorama" motion
+    id="workspace" number="02" label="Native Linux IDE" layout="panorama"
     title="One workspace. Every level of execution."
     description="Keep source, disassembly, local variables, and memory in view as you debug. Dock the tools you use together and open related files side by side."
     guide="Tour the workspace" href="/docs/user/user-manual-ui-and-debugging/"
@@ -75,7 +74,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   />
 
   <TourChapter
-    id="mpi" number="03" label="MPI parallel debugging" layout="sticky" motion
+    id="mpi" number="03" label="MPI parallel debugging" layout="sticky" trace
     title="Follow the ranks together."
     description="The Server Rack shows the state of each MPI rank. Select a set of ranks to step together, then use the merged call-stack tree to see where their execution paths differ."
     guide="Explore Server Rack" href="/docs/user/server-rack-view/"
@@ -90,7 +89,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
 
   <section id="parallel" class="tour-chapter tour-diagnostics" aria-labelledby="parallel-title">
     <div class="editorial-section editorial-shell">
-      <ProductReveal client:visible>
+      <div class="diagnostics-layout tour-reveal" data-reveal>
         <header class="editorial-heading">
           <p class="editorial-index"><span>04</span> / MPI communication</p>
           <h2 id="parallel-title">Find where ranks stall.</h2>
@@ -102,12 +101,12 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
           <div slot="messages"><Screenshot id="message-queue" sizes={figureSizes} /></div>
           <div slot="collectives"><Screenshot id="collective-queue" sizes={figureSizes} /></div>
         </ProductShowcase>
-      </ProductReveal>
+      </div>
     </div>
   </section>
 
   <TourChapter
-    id="execution" number="05" label="Execution Control" layout="layered" motion
+    id="execution" number="05" label="Execution Control" layout="layered"
     title="Choose exactly where to stop."
     description="Set a breakpoint condition at the source line, then review event points and their conditions in the Execution Control Center."
     guide="Execution Control reference" href="/docs/cpp/gridlock/ui/ExecutionControlDock/"
@@ -123,7 +122,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   />
 
   <TourChapter
-    id="arrays" number="07" label="Scientific array visualization" layout="panorama" motion
+    id="arrays" number="07" label="Scientific array visualization" layout="panorama"
     title="See the shape of a numerical buffer."
     description="Plot one-dimensional data and inspect two-dimensional buffers as heatmaps. Look for patterns in paused program data before drilling into individual values."
     guide="Array Plotter and memory guide"
@@ -140,7 +139,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   />
 
   <TourChapter
-    id="binary" number="09" label="Binary analysis" layout="reverse" motion
+    id="binary" number="09" label="Binary analysis" layout="reverse"
     title="Read the branches."
     description="Follow the instruction stream or compare a control-flow graph with the decompiled listing to understand execution beneath the source."
     guide="Reverse-engineering guide" href="/docs/user/memory-reverse-engineering-and-profiling/"
@@ -177,6 +176,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
         <p class="editorial-index"><span>13</span> / Plugin extensibility</p>
         <h2 id="plugins-title">Add tools for your domain.</h2>
         <p>Extend the debugger through the documented native plugin ABI or the optional Lua scripting host.</p>
+        <div class="tour-trace" data-reveal><ParallelTrace tone="violet" /></div>
       </header>
       <dl class="tour-notes tour-plugin-list">
         <div>
@@ -238,3 +238,78 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
     </div>
   </section>
 </SiteLayout>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  let currentJump;
+  document.querySelector('.chapter-nav')?.addEventListener('click', (event) => {
+    if (!(event instanceof MouseEvent) || !(event.target instanceof Element) ||
+        event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || !motion.matches) {
+      return;
+    }
+    const link = event.target.closest('a[href^="#"]');
+    const section = link && document.getElementById(link.hash.slice(1));
+    currentJump?.abort();
+    if (!section || Math.abs(section.getBoundingClientRect().top) <= window.innerHeight * 2) {
+      return;
+    }
+
+    event.preventDefault();
+    if (window.location.hash !== link.hash) {
+      window.history.pushState(null, '', link.hash);
+    }
+    const origin = window.scrollY;
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    const destination = () => window.scrollY + section.getBoundingClientRect().top - margin;
+    let end = destination();
+    const viewports = Math.abs(end - origin) / window.innerHeight;
+    const duration = Math.min(4400, 450 + viewports * 440);
+    const start = performance.now();
+    const jump = new AbortController();
+    currentJump = jump;
+
+    const cancel = () => jump.abort();
+    const options = {signal: jump.signal, passive: true};
+    const layout = new ResizeObserver(() => {end = destination();});
+    layout.observe(document.querySelector('main'));
+    jump.signal.addEventListener('abort', () => layout.disconnect(), {once: true});
+    window.addEventListener('wheel', cancel, options);
+    window.addEventListener('touchstart', cancel, options);
+    window.addEventListener('popstate', cancel, options);
+    window.addEventListener('keydown', (key) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Escape']
+          .includes(key.key)) {
+        cancel();
+      }
+    }, options);
+
+    function step(now) {
+      if (jump.signal.aborted) return;
+      const progress = motion.matches ? Math.max(0, Math.min(1, (now - start) / duration)) : 1;
+      const eased = progress * progress * (3 - 2 * progress);
+      window.scrollTo({top: origin + (end - origin) * eased, behavior: 'instant'});
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+        return;
+      }
+      section.scrollIntoView({behavior: 'instant'});
+      section.tabIndex = -1;
+      section.focus({preventScroll: true});
+      jump.abort();
+    }
+    window.requestAnimationFrame(step);
+  });
+
+  if (motion.matches && !CSS.supports('animation-timeline: view()') &&
+      'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute('data-revealed', entry.isIntersecting);
+      }
+    }, {threshold: 0.1});
+    for (const element of document.querySelectorAll('[data-reveal]')) {
+      observer.observe(element);
+    }
+  }
+</script>

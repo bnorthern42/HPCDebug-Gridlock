@@ -1,11 +1,13 @@
 .diagram {
-  --diagram-line: var(--accent-border);
+  --connection: var(--accent);
   margin: 0;
   width: 100%;
   padding: clamp(0.8rem, 2vw, 2rem);
-  background: var(--canvas);
+  background: var(--canvas-alt);
   text-align: left;
 }
+.diagram [data-tone='cyan'] { --connection: var(--cyan); }
+.diagram [data-tone='violet'] { --connection: var(--violet); }
 
 .root {
   width: min(100%, 34rem);
@@ -29,7 +31,7 @@
 .branches path,
 .mobileBranch path {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--connection);
   opacity: 0.66;
   stroke-width: 1.4;
 }
@@ -45,15 +47,18 @@
   padding: 0.6rem;
   border: 1px solid var(--border-strong);
   background: var(--surface);
+  transition: border-color var(--interaction-fast) var(--ease-out);
 }
 
-.group[data-active='true'] { border-color: var(--accent-border); }
+.group[data-active='true'] {
+  border-color: color-mix(in srgb, var(--connection) 48%, var(--border));
+}
 
 .group h3 {
   margin: 0 0 0.8rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--border-strong);
-  color: var(--accent);
+  color: var(--connection);
   font: 600 var(--type-meta)/1.45 var(--mono);
   text-align: center;
   text-transform: uppercase;
@@ -79,13 +84,17 @@
   transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
+.button > span { min-width: 0; }
 .button strong,
 .button code { display: block; overflow-wrap: anywhere; }
 .button strong { font-size: var(--type-secondary); line-height: 1.35; }
 .button code { color: var(--muted); font-size: var(--type-meta); line-height: 1.45; }
-.button svg { flex: none; color: var(--accent); transition: transform 180ms var(--ease-out); }
+.button svg { flex: none; color: var(--connection); transition: transform 180ms var(--ease-out); }
 .button:hover,
-.button[aria-expanded='true'] { background: var(--accent-surface); border-color: var(--accent); }
+.button[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--connection) 8%, var(--canvas));
+  border-color: var(--connection);
+}
 .button[aria-expanded='true'] svg { transform: rotate(45deg); }
 
 .details { padding: 0.3rem 0.6rem 0.65rem; color: var(--muted); }
@@ -98,11 +107,12 @@
   gap: 0.35rem;
   min-height: 36px;
   border-top: 1px solid var(--border);
-  color: var(--accent);
+  color: var(--connection);
   font-size: var(--type-meta);
   overflow-wrap: anywhere;
 }
 .details a:hover { text-decoration: underline; }
+.details a code { min-width: 0; }
 .details a svg { flex: none; }
 .diagram figcaption {
   margin-top: 1rem;
@@ -121,7 +131,7 @@
     grid-template-columns: minmax(0, 1fr);
     margin: 0.8rem 0 0 0.6rem;
     padding-inline-start: 0.65rem;
-    border-inline-start: 1px solid var(--diagram-line);
+    border-inline-start: 1px solid var(--accent-border);
   }
   .group { position: relative; }
   .mobileBranch {

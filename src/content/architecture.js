@@ -32,6 +32,7 @@ export const architecture = [
   },
   {
     name: 'Control execution',
+    tone: 'cyan',
     nodes: [
       {
         name: 'GDB/MI3 & LLDB-DAP',
@@ -62,6 +63,7 @@ export const architecture = [
   },
   {
     name: 'Inspect & extend',
+    tone: 'violet',
     nodes: [
       {
         name: 'Binary analysis',

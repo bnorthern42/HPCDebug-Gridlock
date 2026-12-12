@@ -1,0 +1,24 @@
+---
+const {placement = 'chapter', intensity = 'quiet', tone = 'cyan'} = Astro.props;
+const paths = [
+  'M0 38 H174 C239 38 244 89 311 89 H562 C648 89 649 24 728 24 H960',
+  'M0 71 H156 C222 71 241 103 304 103 H571 C652 103 665 62 743 62 H960',
+  'M0 106 H139 C211 106 236 117 292 117 H584 C672 117 696 101 752 101 H960',
+  'M0 132 H960',
+  'M0 157 H139 C211 157 236 145 292 145 H584 C672 145 696 166 752 166 H960',
+  'M0 192 H156 C222 192 241 160 304 160 H571 C652 160 665 203 743 203 H960',
+  'M0 225 H174 C239 225 244 174 311 174 H562 C648 174 649 241 728 241 H960',
+];
+const nodes = [[156, 71], [311, 89], [486, 132], [584, 145], [743, 203], [822, 101]];
+---
+<svg class="parallel-trace" data-trace-placement={placement}
+  data-trace-intensity={intensity} data-trace-tone={tone}
+  viewBox="0 0 960 264" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  {paths.map((path, index) => (
+    <path d={path} pathLength="1" vector-effect="non-scaling-stroke"
+      class:list={['trace-lane', {'trace-peripheral': index === 0 || index === 6}]}
+      style={`--trace-order: ${index}`} />
+  ))}
+  {nodes.map(([x, y]) => <circle class="trace-node" cx={x} cy={y} r="2.5" />)}
+  <path class="trace-pulse" d={paths[2]} pathLength="1" vector-effect="non-scaling-stroke" />
+</svg>

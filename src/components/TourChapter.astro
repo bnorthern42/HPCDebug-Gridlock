@@ -1,11 +1,11 @@
 ---
 import {ArrowUpRight} from 'lucide-react';
-import {ChapterImage} from './ProductMotion.jsx';
+import ParallelTrace from './ParallelTrace.astro';
 import Screenshot from './Screenshot.astro';
 
 const {id, number, label, title, description, guide, href, shots, layout = 'split'} =
   Astro.props;
-const {motion = false} = Astro.props;
+const {trace = false} = Astro.props;
 const sizes = layout === 'panorama' ?
   '(max-width: 850px) 92vw, (max-width: 1800px) 86vw, 1600px' :
   '(max-width: 850px) 92vw, (max-width: 1800px) 57vw, 1150px';
@@ -18,17 +18,12 @@ const sizes = layout === 'panorama' ?
       <p>{description}</p>
       <a class="product-link" href={href}>{guide} <ArrowUpRight size={16} aria-hidden="true" /></a>
       <slot name="notes" />
+      {trace && <div class="tour-trace" data-reveal><ParallelTrace /></div>}
     </div>
     <div class:list={['tour-figures', {'tour-figures-multiple': shots.length > 1}]}>
-      {motion ? (
-        <ChapterImage client:visible>
-          <Screenshot id={shots[0]} sizes={sizes} />
-        </ChapterImage>
-      ) : (
-        <Screenshot id={shots[0]} sizes={sizes} />
-      )}
+      <Screenshot id={shots[0]} sizes={sizes} reveal />
       {shots.slice(1).map((shot) => (
-        <Screenshot id={shot} sizes="(max-width: 850px) 92vw, (max-width: 1800px) 36vw, 760px" />
+        <Screenshot id={shot} sizes="(max-width: 850px) 92vw, (max-width: 1800px) 36vw, 760px" reveal />
       ))}
     </div>
   </div>

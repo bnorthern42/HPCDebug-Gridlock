@@ -141,7 +141,7 @@
 }
 
 .stateClosed {
-  color: #a78bfa;
+  color: var(--violet);
   display: inline-flex;
   flex-shrink: 0;
 }

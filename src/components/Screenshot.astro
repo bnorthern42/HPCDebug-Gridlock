@@ -7,17 +7,19 @@ const {
   id,
   sizes = '(max-width: 760px) 100vw, 50vw',
   eager = false,
+  reveal = false,
   caption,
 } = Astro.props;
 const shot = screenshots[id];
 const variants = Object.entries(shot.variants);
 ---
-<figure class="product-screenshot">
+<figure class="product-screenshot" data-reveal={reveal ? '' : undefined}>
   {variants.map(([theme, {width, height, widths}]) => (
     <a
       class="screenshot-frame"
       data-screenshot-theme={variants.length > 1 ? theme : undefined}
       data-screenshot-original
+      style={`--capture-ratio: ${width / height}`}
       href={screenshotPath(id, theme)}
       aria-label={`Inspect full screenshot: ${shot.alt}`}
     >

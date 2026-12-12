@@ -1,5 +1,26 @@
 import {expect, test} from '@playwright/test';
 
+test('keeps chapter jumps and image reveals available in the built homepage', async ({page}) => {
+  await page.goto('/');
+  const chapters = page.getByRole('navigation', {name: 'Homepage chapters'});
+  await expect(chapters.getByRole('link', {name: 'Download'})).toHaveCount(0);
+  const plugins = chapters.getByRole('link', {name: 'Plugins'});
+  await plugins.click();
+  await expect(page).toHaveURL(/#plugins$/);
+  await expect(page.getByRole('heading', {name: 'Add tools for your domain.'}))
+      .toBeInViewport({timeout: 8_000});
+  await expect(page.locator('#plugins')).toBeFocused({timeout: 8_000});
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+  const captures = page.locator('.tour-figures > figure');
+  expect(await captures.count()).toBeGreaterThan(15);
+  for (const capture of await captures.all()) {
+    await expect(capture).toHaveCSS('animation-name', 'capture-entrance');
+  }
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await expect(captures.first()).toHaveCSS('animation-name', 'none');
+});
+
 test('explores parallel debugging with the keyboard and opens the original capture', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/');
