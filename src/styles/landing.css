@@ -9,7 +9,10 @@
   overflow: clip;
   padding: clamp(2.5rem, 4vw, 4.5rem) 0 1.4rem;
   background:
-    radial-gradient(ellipse at 75% 48%, var(--accent-surface), transparent 65%),
+    radial-gradient(ellipse at 74% 62%,
+      color-mix(in srgb, var(--accent-secondary) 21%, transparent), transparent 66%),
+    radial-gradient(ellipse at 34% 48%,
+      color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
     var(--canvas);
 }
 
@@ -19,9 +22,10 @@
   inset: 0;
   pointer-events: none;
   content: '';
+  --grid-line: color-mix(in srgb, var(--accent-secondary) 18%, transparent);
   background:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
   mask-image: radial-gradient(ellipse at 76% 42%, #000 0%, transparent 76%);
 }
@@ -39,6 +43,7 @@
 .parallel-trace[data-trace-intensity='standard'] { --trace-opacity: 0.52; }
 .parallel-trace[data-trace-tone='violet'] { --trace-ink: var(--violet); }
 .parallel-trace[data-trace-placement='hero'] {
+  --trace-ink: var(--accent);
   position: absolute;
   z-index: -1;
   inset: 1.65rem auto auto 50%;
@@ -148,6 +153,8 @@
 }
 .hero-composition > .product-screenshot .screenshot-frame {
   border-color: var(--accent-border);
+  box-shadow: var(--shadow-window),
+    0 0 2.8rem color-mix(in srgb, var(--accent-secondary) 16%, transparent);
 }
 .hero-intro .button.primary {
   background: var(--accent);
@@ -155,8 +162,12 @@
   border-color: var(--accent);
 }
 .hero-intro .button.primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.hero-intro .button.primary:active {
+  background: var(--accent-pressed);
+  border-color: var(--accent-pressed);
 }
 .hero-composition .product-screenshot figcaption { text-align: left; }
 .hero-inset {

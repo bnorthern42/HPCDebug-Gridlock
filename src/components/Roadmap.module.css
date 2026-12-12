@@ -60,8 +60,8 @@
 }
 .deliveryBars [data-classification="Core"] .deliveryTrack { height: 0.5rem; }
 .deliveryBars [data-classification="Core"] .deliveryTrack span { background: var(--accent); }
-.deliveryBars [data-classification="Hybrid"] .deliveryTrack span { background: light-dark(#67549e, #b7a3e8); }
-.deliveryBars [data-classification="Plugin"] .deliveryTrack span { background: light-dark(#356c70, #80c2bf); }
+.deliveryBars [data-classification="Hybrid"] .deliveryTrack span { background: var(--violet); }
+.deliveryBars [data-classification="Plugin"] .deliveryTrack span { background: var(--accent-secondary); }
 @media (prefers-reduced-motion: reduce) {
   .deliveryTrack span { transition: none; }
 }

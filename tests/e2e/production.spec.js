@@ -5,6 +5,11 @@ test.describe('Production metadata, accessibility, and assets', () => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/icon.png');
+    const favicon = await request.get('/icon.png');
+    const brand = await request.get(await page.locator('.site-header .brand-icon').getAttribute('src'));
+    expect(favicon.ok()).toBe(true);
+    expect(brand.ok()).toBe(true);
+    expect(await brand.body()).toEqual(await favicon.body());
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://hpcdebug.com/');
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /GridLock/);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://hpcdebug.com/');
