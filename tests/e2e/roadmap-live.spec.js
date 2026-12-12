@@ -91,6 +91,8 @@ test('updates the roadmap through a cross-origin redirect and recovers after goi
     await expect(page.locator('#fixture-new-capability')).toBeVisible();
     await expect(page.getByRole('navigation', {name: 'Engineering domains'})
         .locator(`a[href="#${newDomain.id}"]`)).toContainText(newDomain.title);
+    await expect(page.getByRole('navigation', {name: 'Roadmap sections'})
+        .locator(`a[href="#${newDomain.id}"]`)).toHaveAttribute('title', newDomain.title);
     await page.clock.runFor(800);
     await expect(page.locator(`#${removed.id}`)).toHaveCount(0);
     await expect(page.locator(`#${first.id} summary`)).toContainText('Fixture status');

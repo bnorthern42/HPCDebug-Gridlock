@@ -2,6 +2,7 @@
 import {ArrowUpRight, Download} from 'lucide-react';
 
 import ArchitectureDiagram from '../components/ArchitectureDiagram.jsx';
+import ChapterNav from '../components/ChapterNav.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import HeroShowcase from '../components/HeroShowcase.astro';
 import ParallelTrace from '../components/ParallelTrace.astro';
@@ -58,12 +59,9 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   <HeroShowcase />
   <DocImageViewer client:idle />
 
-  <nav class="chapter-nav" aria-label="Homepage chapters">
-    <div class="editorial-shell">
-      {chapters.map(([label, href]) => <a href={href}>{label}</a>)}
-    </div>
+  <ChapterNav label="Homepage chapters" chapters={chapters}>
     <ChapterProgress client:idle />
-  </nav>
+  </ChapterNav>
 
   <TourChapter
     id="workspace" number="02" label="Native Linux IDE" layout="panorama"

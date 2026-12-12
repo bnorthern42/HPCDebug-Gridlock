@@ -6,6 +6,7 @@ import * as React from 'react';
 
 import {classifications} from '../../integrations/google-apps-script/normalization.js';
 import {knownStatuses, statusPresentation, statusTotals} from '../content/roadmap-status.js';
+import ChapterNav from './ChapterNav.jsx';
 import {useLiveRoadmap} from './roadmap-live.js';
 import styles from './Roadmap.module.css';
 
@@ -286,18 +287,32 @@ function Chapter({domain, position, features, references, expanded, onToggle}) {
   );
 }
 
+// Layout offsets ignore temporary transforms during chapter animations.
+function layoutTop(element) {
+  let top = 0;
+  for (let node = element; node; node = node.offsetParent) {
+    top += node.offsetTop;
+  }
+  return top;
+}
+
 export default function Roadmap({
-  content, hash, retrievedAt, liveEndpoint = '', references = {},
+  children, content, hash, retrievedAt, liveEndpoint = '', references = {},
 }) {
   const scrollAnchor = React.useRef(null);
   const beforeChange = React.useCallback(() => {
     scrollAnchor.current = [...document.querySelectorAll('[data-roadmap-entry]')]
         .map((element) => ({id: element.id, top: element.getBoundingClientRect().top}))
-        .filter(({top}) => top >= 72 && top < window.innerHeight);
+        .filter(({top}) => top >= 100 && top < window.innerHeight);
   }, []);
   const {snapshot, state, refresh} = useLiveRoadmap(
       liveEndpoint, {content, hash, retrievedAt}, beforeChange);
   const {domains, summary} = snapshot.content;
+  const sections = React.useMemo(() => [
+    ['Priorities', '#direction-heading'],
+    ['Overview', '#tracked-heading'],
+    ...domains.map(({title, id}) => [title, `#${id}`]),
+  ], [domains]);
   const domainsRef = React.useRef(domains);
   const [expanded, setExpanded] = React.useState(new Set());
   const onToggle = React.useCallback((id, open) => {
@@ -318,7 +333,7 @@ export default function Roadmap({
   const [stage, setStage] = React.useState('');
   const [classification, setClassification] = React.useState('');
   const [ready, setReady] = React.useState(false);
-  const [activeDomain, setActiveDomain] = React.useState('');
+  const [activeSection, setActiveSection] = React.useState('');
   const [anchor, setAnchor] = React.useState(null);
   const reduced = useReducedMotion();
 
@@ -329,22 +344,17 @@ export default function Roadmap({
     for (const {id, top} of anchors ?? []) {
       const target = document.getElementById(id);
       if (target?.hasAttribute('data-roadmap-entry')) {
-        let offset = -window.scrollY;
-        for (let node = target; node; node = node.offsetParent) {
-          offset += node.offsetTop;
-        }
-        window.scrollBy({top: offset - top, behavior: 'instant'});
+        window.scrollTo({top: layoutTop(target) - top, behavior: 'instant'});
         break;
       }
     }
   }, [domains]);
 
   React.useEffect(() => {
-    function followLink() {
+    function followLink(event) {
       const id = window.location.hash.slice(1);
       const domain = domainsRef.current.find((entry) =>
         entry.id === id || entry.features.some((feature) => feature.id === id));
-      setActiveDomain(domain?.id || '');
       if (!domain) {
         return;
       }
@@ -354,7 +364,7 @@ export default function Roadmap({
         setStage('');
         setClassification('');
       }
-      setAnchor({id, hiddenByFilters});
+      setAnchor({id, hiddenByFilters, initial: !event});
     }
     setReady(true);
     followLink();
@@ -371,7 +381,19 @@ export default function Roadmap({
     if (details) {
       details.open = true;
     }
-    if (anchor.hiddenByFilters) {
+    if (anchor.initial && target) {
+      // Controls and web fonts change the height above deep links on first load.
+      let cancelled = false;
+      document.fonts.ready.then(() => {
+        if (!cancelled && window.location.hash === '#' + anchor.id) {
+          const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
+          window.scrollTo({top: layoutTop(target) - margin, behavior: 'instant'});
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
+    } else if (anchor.hiddenByFilters) {
       target?.scrollIntoView();
     }
   }, [anchor]);
@@ -408,6 +430,9 @@ export default function Roadmap({
 
   return (
     <MotionConfig reducedMotion="user">
+      <ChapterNav label="Roadmap sections" chapters={sections}
+        active={activeSection} onActive={setActiveSection} />
+      {children}
       <section aria-labelledby="tracked-heading" className={styles.overview}>
         <div>
           <h2 id="tracked-heading">Development at a glance</h2>
@@ -444,7 +469,7 @@ export default function Roadmap({
               <a
                 key={domain.id}
                 href={`#${domain.id}`}
-                aria-current={activeDomain === domain.id ? 'location' : undefined}
+                aria-current={activeSection === domain.id ? 'location' : undefined}
               >
                 <span>{String(position + 1).padStart(2, '0')}</span>
                 <span className={styles.navTitle}>{domain.title}</span>

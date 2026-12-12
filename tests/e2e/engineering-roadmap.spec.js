@@ -124,3 +124,26 @@ test('keeps the development editorial readable at narrow and ultrawide sizes in 
   }
   await expect(editorial.getByRole('navigation').getByRole('link')).toHaveCount(4);
 });
+
+test('tracks roadmap anchors in the sticky row in both directions', async ({page}) => {
+  const {domains} = snapshot.content;
+  await page.setViewportSize({width: 390, height: 844});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`/roadmap/#${domains.at(-1).id}`);
+  await expect(page.getByRole('searchbox', {name: 'Find a capability'})).toBeVisible();
+  const nav = page.getByRole('navigation', {name: 'Roadmap sections'});
+  const current = nav.locator('[aria-current="location"]');
+  await expect(nav.getByRole('link')).toHaveCount(domains.length + 2);
+  await expect(current).toHaveAttribute('href', `#${domains.at(-1).id}`);
+  await expect(current).toBeInViewport({ratio: 1});
+  await nav.getByRole('link', {name: 'Overview', exact: true}).press('Enter');
+  await expect(current).toHaveAttribute('href', '#tracked-heading');
+  const first = page.locator(`#${domains[0].id}`);
+  await first.evaluate((element) => element.scrollIntoView());
+  await expect(current).toHaveAttribute('href', `#${domains[0].id}`);
+  const header = await page.locator('.site-header').boundingBox();
+  const bar = await nav.boundingBox();
+  expect(bar.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect((await first.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
