@@ -84,14 +84,14 @@ export const screenshots = {
   'array-plotter': {
     source: 'v087_array_plotter_1d_2d',
     feature: 'Scientific visualization',
-    alt: 'GridLock array plotter showing a purple-to-yellow two-dimensional heatmap.',
-    caption: 'A two-dimensional numerical buffer in the Array Plotter.',
+    alt: 'GridLock Array Plotter showing a 1D multi-rank line plot of domain.data()[0:8] across MPI ranks 0 through 3.',
+    caption: 'Multi-rank 1D line plot of a numerical array across MPI ranks 0\u20133 in the Array Plotter.',
     variants: {
       dark: {
-        width: 2032, height: 1352, widths: [480, 960, 2032],
+        width: 2192, height: 1352, widths: [480, 960, 2192],
       },
       light: {
-        width: 2032, height: 1352, widths: [480, 960, 2032],
+        width: 2192, height: 1352, widths: [480, 960, 2192],
       },
     },
   },
@@ -278,12 +278,12 @@ export const screenshots = {
     originalFormat: 'webp',
     variants: {
       dark: {
-        width: 650, height: 790, widths: [480, 650],
-        crop: [650, 790, 2690, 1220],
+        width: 960, height: 840, widths: [480, 960],
+        crop: [960, 840, 2400, 1170],
       },
       light: {
-        width: 650, height: 790, widths: [480, 650],
-        crop: [650, 790, 2690, 1220],
+        width: 960, height: 840, widths: [480, 960],
+        crop: [960, 840, 2400, 1170],
       },
     },
   },
