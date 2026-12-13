@@ -47,3 +47,14 @@ test('rejects blobs beyond the configured per-object limit', () => {
   expect(() => reader.readFile(revision, 'docs/raw.md')).toThrow(
       expect.objectContaining({code: 'BLOB_TOO_LARGE'}));
 });
+
+test('reads a screenshot as large as the v0.15.0 UI controls image', () => {
+  const {overrides, git} = gitFixture();
+  const image = Buffer.alloc(11828661, 42);
+  const blob = git(['hash-object', '-w', '--stdin'], image);
+  const tree = git(['mktree'], `100644 blob ${blob}\tscreenshot.png\n`);
+  const commit = git(['commit-tree', tree], 'Large screenshot\n');
+  const reader = createRepositoryReader(overrides);
+  const revision = reader.resolveCommit(commit);
+  expect(reader.readFile(revision, 'screenshot.png').equals(image)).toBe(true);
+});

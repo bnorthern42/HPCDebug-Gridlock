@@ -11,7 +11,7 @@ import {isObjectId, isRefName, validateTreePath} from './git-input.js';
 export const GIT_LIMITS = Object.freeze({
   timeoutMs: 10000,
   maxOutputBytes: 16 * 1024 * 1024,
-  maxBlobBytes: 8 * 1024 * 1024,
+  maxBlobBytes: 16 * 1024 * 1024,
 });
 
 function invalidInput() {

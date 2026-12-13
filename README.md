@@ -102,7 +102,7 @@ The path checks reject parent traversal and symbolic links below canonical roots
 
 Use a Git executable on a trusted `PATH` with `GIT_NO_LAZY_FETCH` support, such as Git 2.47 or later. Verification used Git 2.56.1. The input must be a standalone checkout with ordinary local metadata and object storage. Linked worktrees, alternate object stores, symlinked metadata and local config includes are rejected. The executable runs directly with separate arguments and a minimal environment. The runner disables system and global config, prompts, optional locks, replacement objects, fsmonitor, lazy fetches and transport protocols.
 
-The fixed command allowlist is `rev-parse` for object format and exact refs or commit peeling, `for-each-ref` for tag identity, `ls-tree` for trees and sizes, and `cat-file` for object types and committed bytes. One separate `git config --file … --no-includes --null --name-only --list` preflight checks only local configuration key names. There is no public command or argument passthrough. Defaults cap each child at 10 seconds and 16 MiB per captured stream, and each returned blob at 8 MiB. Reader options can lower limits.
+The fixed command allowlist is `rev-parse` for object format and exact refs or commit peeling, `for-each-ref` for tag identity, `ls-tree` for trees and sizes, and `cat-file` for object types and committed bytes. One separate `git config --file … --no-includes --null --name-only --list` preflight checks only local configuration key names. There is no public command or argument passthrough. Defaults cap each child at 10 seconds and 16 MiB per captured stream and per returned blob. Reader options can lower limits.
 
 | Interface | Contract |
 | --- | --- |
