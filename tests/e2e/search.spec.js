@@ -1,5 +1,9 @@
 import {expect, test} from '@playwright/test';
 
+import {validateVersionFile} from '../../tooling/commands/discover-versions.js';
+
+const {latest: latestTag} = validateVersionFile();
+
 test.describe('Pagefind documentation and C++ Source Reference search', () => {
   test('opens with Ctrl+K, manages focus, and closes with Escape', async ({page}) => {
     await page.goto('/docs/user/quickstart-and-workflows/');
@@ -31,7 +35,7 @@ test.describe('Pagefind documentation and C++ Source Reference search', () => {
     await expect(results.locator('a').first()).toContainText(/MPI/i);
 
     await dialog.getByRole('button', {name: 'User Guide', exact: true}).click();
-    await dialog.getByLabel('Filter by version').selectOption('v0.14.2');
+    await dialog.getByLabel('Filter by version').selectOption(latestTag);
     await expect(results.locator('a[href^="/docs/user/"]').first()).toBeVisible();
     await expect(results.locator('a[href^="/docs/nightly/"]')).toHaveCount(0);
     await expect(results.locator('a[href^="/docs/latest/"]')).toHaveCount(0);
@@ -49,7 +53,7 @@ test.describe('Pagefind documentation and C++ Source Reference search', () => {
     const dialog = page.getByRole('dialog', {name: 'Search documentation and C++ Source Reference'});
     if (hasCpp) {
       await dialog.getByRole('button', {name: 'C++ Reference', exact: true}).click();
-      await dialog.getByLabel('Filter by version').selectOption('v0.14.2');
+      await dialog.getByLabel('Filter by version').selectOption(latestTag);
 
       const input = dialog.getByLabel('Search query');
       await input.fill('ClangdLspClient');
