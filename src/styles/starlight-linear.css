@@ -1,0 +1,105 @@
+/* Linear-inspired theme mapping for Astro Starlight.
+ * Maps HPCDebug.com global CSS tokens onto Starlight's --sl-* custom properties
+ * so Starlight guides match the custom Astro pages seamlessly in dark & light modes. */
+
+:root {
+  --sl-font: var(--sans);
+  --sl-font-mono: var(--mono);
+  --sl-nav-height: 57px;
+  --sl-nav-pad-x: 0px;
+  --sl-nav-pad-y: 0px;
+  --sl-content-width: 56rem;
+  --sl-sidebar-width: 17.5rem;
+
+  /* Dark-first Linear surfaces & borders */
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: #e4ebf5;
+  --sl-color-gray-2: #c5d1e0;
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: var(--subtle);
+  --sl-color-gray-5: var(--border-strong);
+  --sl-color-gray-6: var(--surface);
+  --sl-color-black: var(--canvas);
+
+  --sl-color-bg: var(--canvas);
+  --sl-color-bg-nav: var(--header-bg);
+  --sl-color-bg-sidebar: var(--canvas);
+  --sl-color-bg-inline-code: var(--surface-elevated);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline-shade: var(--border);
+
+  --sl-color-accent-low: rgba(0, 200, 255, 0.12);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: #7dd3fc;
+
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--accent-ink);
+}
+
+:root[data-theme='light'] {
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: #1d2c3f;
+  --sl-color-gray-2: var(--muted);
+  --sl-color-gray-3: var(--subtle);
+  --sl-color-gray-4: #7b8fa6;
+  --sl-color-gray-5: var(--border-strong);
+  --sl-color-gray-6: var(--surface-elevated);
+  --sl-color-gray-7: var(--canvas-alt);
+  --sl-color-black: var(--canvas);
+
+  --sl-color-bg: var(--canvas);
+  --sl-color-bg-nav: var(--header-bg);
+  --sl-color-bg-sidebar: var(--surface);
+  --sl-color-bg-inline-code: var(--surface-elevated);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-light: var(--border);
+  --sl-color-hairline-shade: var(--border);
+
+  --sl-color-accent-low: rgba(0, 99, 138, 0.1);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: #00415e;
+
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: #ffffff;
+}
+
+/* Keep our custom unified Header flush inside Starlight's header slot */
+header.header {
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+header.header .site-header {
+  width: 100%;
+  position: static;
+}
+
+/* Crisp screenshot and <picture> presentation inside Starlight Markdown */
+.sl-markdown-content picture {
+  display: block;
+  margin-block: 1.5rem;
+}
+
+.sl-markdown-content picture img,
+.sl-markdown-content > p > img {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-window);
+}
+
+/* Match Linear-style compact typography */
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+  letter-spacing: -0.025em;
+}
+
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.85em;
+}

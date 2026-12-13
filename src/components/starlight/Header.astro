@@ -1,0 +1,10 @@
+---
+import DocImageViewer from '../DocImageViewer.jsx';
+import MermaidEnhancer from '../MermaidDiagram.jsx';
+import SiteHeader from '../Header.astro';
+import YouTubeEnhancer from '../YouTubeEmbed.jsx';
+---
+<SiteHeader />
+<DocImageViewer client:load />
+<YouTubeEnhancer client:idle />
+<MermaidEnhancer client:idle />

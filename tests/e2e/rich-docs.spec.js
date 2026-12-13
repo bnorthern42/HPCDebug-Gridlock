@@ -27,21 +27,21 @@ test.describe('Rich Markdown: YouTube embeds, GitHub alerts, and Mermaid diagram
     await expect(iframe).toBeVisible();
     await expect(iframe).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/PorfLSr3DDI/);
 
-    // Verify [!TIP] alert rendered without raw marker.
-    await expect(page.locator('.gh-alert-tip').first()).toBeVisible();
-    await expect(page.locator('.docs-article')).not.toContainText('[!TIP]');
+    // Verify [!TIP] alert rendered as Starlight aside without raw marker.
+    await expect(page.locator('.starlight-aside--tip').first()).toBeVisible();
+    await expect(page.locator('.sl-markdown-content')).not.toContainText('[!TIP]');
   });
 
   test('renders all five GitHub Markdown alert types without raw markers', async ({page}) => {
     await page.goto('/docs/user/plugins/');
-    await expect(page.locator('.gh-alert-tip').first()).toBeVisible();
-    await expect(page.locator('.gh-alert-important').first()).toBeVisible();
-    await expect(page.locator('.gh-alert-warning').first()).toBeVisible();
-    await expect(page.locator('.gh-alert-caution').first()).toBeVisible();
-    await expect(page.locator('.docs-article')).not.toContainText(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/);
+    await expect(page.locator('.starlight-aside--tip').first()).toBeVisible();
+    await expect(page.locator('.starlight-aside--note').first()).toBeVisible();
+    await expect(page.locator('.starlight-aside--caution').first()).toBeVisible();
+    await expect(page.locator('.starlight-aside--danger').first()).toBeVisible();
+    await expect(page.locator('.sl-markdown-content')).not.toContainText(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/);
 
     await page.goto('/docs/user/memory-reverse-engineering-and-profiling/');
-    await expect(page.locator('.gh-alert-note').first()).toBeVisible();
+    await expect(page.locator('.starlight-aside--note').first()).toBeVisible();
   });
 
   test('renders every Mermaid diagram in the corpus and supports interactive viewer', async ({page}) => {

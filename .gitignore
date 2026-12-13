@@ -10,3 +10,4 @@ coverage/
 .env.*
 .astro/
 .gridlock-source/
+src/content/docs/

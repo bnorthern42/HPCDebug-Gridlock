@@ -30,7 +30,8 @@ const cppVersions = [
     href: '/docs/cpp/',
   }] : []),
   ...versionIndex.versions
-      .filter((v) => v.id !== versionIndex.latest)
+      .filter((v) => v.id !== versionIndex.latest &&
+        v.apiReference === 'generated')
       .map((v) => ({
         id: v.id,
         label: v.tag,

@@ -154,9 +154,9 @@ export default function DocImageViewer() {
     return () => document.removeEventListener('click', inspectScreenshot);
   }, [openViewer]);
 
-  // Progressively enhance documentation screenshots in .docs-article
+  // Progressively enhance documentation screenshots in .docs-article or Starlight
   React.useEffect(() => {
-    const article = document.querySelector('.docs-article');
+    const article = document.querySelector('.docs-article, .sl-markdown-content');
     if (!article) {
       return undefined;
     }

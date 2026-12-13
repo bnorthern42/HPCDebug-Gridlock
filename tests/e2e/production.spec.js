@@ -33,8 +33,8 @@ test.describe('Production metadata, accessibility, and assets', () => {
       await page.setViewportSize({width: 375, height: 812});
       await page.goto(route);
 
-      const skip = page.getByRole('link', {name: 'Skip to content'});
-      await expect(skip).toHaveAttribute('href', '#main');
+      const skip = page.getByRole('link', {name: 'Skip to content'}).first();
+      await expect(skip).toHaveAttribute('href', /^#(main|_top)$/);
 
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth > window.innerWidth + 1);

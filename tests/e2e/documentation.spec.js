@@ -9,74 +9,43 @@ test.describe('Documentation IA, section switcher, and contextual navigation', (
     await expect(page.getByRole('link', {name: /C\+\+ Source Reference/})).toHaveAttribute('href', '/docs/cpp/');
   });
 
-  test('renders User Guide contextual sidebar, active highlighting, breadcrumbs, and pinned source', async ({page}) => {
+  test('renders Starlight User Guide sidebar, active highlighting, and pinned source link', async ({page}) => {
     await page.goto('/docs/user/quickstart-and-workflows/');
 
-    const sectionNav = page.getByRole('navigation', {name: 'Documentation sections'});
-    await expect(sectionNav.getByRole('link', {name: 'User Guide'})).toHaveAttribute('aria-current', 'page');
-    await expect(sectionNav.getByRole('link', {name: 'Developer Guide'})).toHaveAttribute('href', '/docs/developer/');
-    await expect(sectionNav.getByRole('link', {name: 'C++ Reference'})).toHaveAttribute('href', '/docs/cpp/');
-
-    const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
-    await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByRole('button', {name: 'Getting Started'})).toBeVisible();
-    await expect(sidebar.getByRole('button', {name: 'MPI and Parallel Debugging'})).toBeVisible();
-    // Developer-only categories must not clutter the User Guide sidebar.
-    await expect(sidebar.getByRole('button', {name: 'Plugin Development'})).toHaveCount(0);
-
+    const sidebar = page.getByRole('navigation', {name: 'Main', exact: true});
     const activeLink = sidebar.locator('a[aria-current="page"]');
+    await expect(activeLink).toBeVisible();
     await expect(activeLink).toHaveText('Quickstart and Workflows');
 
-    const breadcrumb = page.getByRole('navigation', {name: 'Breadcrumb'});
-    await expect(breadcrumb).toContainText('Docs');
-    await expect(breadcrumb).toContainText('User Guide');
-    await expect(breadcrumb).toContainText('Getting Started');
-    await expect(breadcrumb).toContainText('Quickstart and Workflows');
-
-    const sourceLink = page.getByRole('link', {name: 'View source'});
+    const sourceLink = page.locator('a[href^="https://github.com/bnorthern42/GridLock/blob/"]').last();
     await expect(sourceLink).toHaveAttribute(
         'href',
         /^https:\/\/github\.com\/bnorthern42\/GridLock\/blob\/[0-9a-f]{40}\/docs\/Quickstart-and-Workflows\.md$/,
     );
-
-    const notice = page.locator('.docs-version-notice');
-    await expect(notice).toContainText('latest verified stable documentation');
   });
 
-  test('renders Developer Guide contextual sidebar with C++ Source Reference link', async ({page}) => {
+  test('renders Starlight Developer Guide sidebar with C++ Source Reference link', async ({page}) => {
     await page.goto('/docs/developer/plugin-api-hub/');
 
-    const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
-    await expect(sidebar.getByRole('button', {name: 'Plugin Development'})).toBeVisible();
-    await expect(sidebar.getByRole('button', {name: 'Contributing'})).toBeVisible();
+    const sidebar = page.getByRole('navigation', {name: 'Main', exact: true});
     await expect(sidebar.getByRole('link', {name: 'C++ Source Reference'})).toHaveAttribute('href', '/docs/cpp/');
-    // User-only categories must not clutter the Developer Guide sidebar.
-    await expect(sidebar.getByRole('button', {name: 'MPI and Parallel Debugging'})).toHaveCount(0);
+    await expect(sidebar.getByRole('link', {name: 'Plugin C99 ABI Reference'})).toHaveAttribute('href', '/docs/cpp/plugin-abi/');
   });
 
-  test('supports collapsible sidebar groups and previous/next pagination', async ({page}) => {
+  test('supports Starlight sidebar navigation and previous/next pagination', async ({page}) => {
     await page.goto('/docs/user/quickstart-and-workflows/');
 
-    const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
-    const mpiButton = sidebar.getByRole('button', {name: 'MPI and Parallel Debugging'});
-    await expect(mpiButton).toHaveAttribute('aria-expanded', 'false');
-    await mpiButton.click();
-    await expect(mpiButton).toHaveAttribute('aria-expanded', 'true');
-    await expect(sidebar.getByRole('link', {name: 'Server Rack View'})).toBeVisible();
-
-    const pager = page.getByRole('navigation', {name: 'Document pagination'});
-    const nextLink = pager.locator('.docs-pager-next');
+    const nextLink = page.locator('.pagination-links a[rel="next"]');
     await expect(nextLink).toBeVisible();
     const nextHref = await nextLink.getAttribute('href');
     await nextLink.click();
     await expect(page).toHaveURL(new RegExp(`${nextHref}$`));
 
-    const prevLink = page.getByRole('navigation', {name: 'Document pagination'})
-        .locator('.docs-pager-prev');
+    const prevLink = page.locator('.pagination-links a[rel="prev"]');
     await expect(prevLink).toHaveAttribute('href', '/docs/user/quickstart-and-workflows/');
   });
 
-  test('tracks headings in sticky TOC and copies code blocks', async ({page}) => {
+  test('tracks headings in Starlight TOC and copies Expressive Code blocks', async ({page}) => {
     await page.goto('/docs/user/quickstart-and-workflows/');
 
     const toc = page.getByRole('navigation', {name: 'On this page'});
@@ -86,55 +55,48 @@ test.describe('Documentation IA, section switcher, and contextual navigation', (
 
     const secondLink = tocLinks.nth(1);
     await secondLink.click();
-    await expect(secondLink).toHaveAttribute('aria-current', 'location');
+    await expect(secondLink).toHaveAttribute('aria-current', 'true');
 
-    const copyButton = page.locator('.docs-article pre .docs-copy-button').first();
+    const copyButton = page.locator('.expressive-code .copy button').first();
     await expect(copyButton).toBeVisible();
-    await expect(copyButton).toHaveText('Copy');
     await copyButton.click();
-    await expect(copyButton).toHaveText('Copied');
   });
 
-  test('supports mobile navigation drawer', async ({page}) => {
+  test('supports Starlight mobile navigation drawer', async ({page}) => {
     await page.setViewportSize({width: 375, height: 812});
     await page.goto('/docs/user/quickstart-and-workflows/');
 
-    const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
-    await expect(sidebar).toBeHidden();
-
-    const menuButton = page.getByRole('button', {name: 'Documentation menu'});
+    const menuButton = page.locator('button[popovertarget="starlight__sidebar"]');
     await expect(menuButton).toBeVisible();
     await menuButton.click();
-    await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
 
-    const mobileNav = page.locator('.docs-mobile-nav');
-    await mobileNav.getByRole('button', {name: 'Installation'}).click();
-    await mobileNav.getByRole('link', {name: 'Installation and Building'}).click();
+    const sidebar = page.getByRole('navigation', {name: 'Main', exact: true});
+    await sidebar.getByRole('link', {name: 'Installation and Building'}).click();
     await expect(page).toHaveURL(/\/docs\/user\/installation-and-building\/$/);
   });
 });
 
 test.describe('Version navigation, redirects, and theme selection', () => {
   test('retains current document when switching to a historical version and keeps links pinned', async ({page}) => {
-    await page.goto('/docs/user/quickstart-and-workflows/');
+    await page.goto('/docs/v0.14.1/user/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     const selector = sidebar.getByLabel('Documentation version');
     await expect(selector).toHaveAttribute('data-hydrated', 'true');
     await expect(selector.locator('option[value="nightly"]')).toHaveCount(0);
 
-    await selector.selectOption('v0.14.1');
-    await expect(page).toHaveURL(/\/docs\/v0\.14\.1\/user\/quickstart-and-workflows\/$/);
-
     const provenance = page.locator('.docs-provenance');
     await expect(provenance).toContainText('v0.14.1');
 
     const internalDocLink = page.locator('.docs-article a[href^="/docs/"]').first();
     await expect(internalDocLink).toHaveAttribute('href', /^\/docs\/v0\.14\.1\//);
+
+    await selector.selectOption('latest');
+    await expect(page).toHaveURL(/\/docs\/user\/quickstart-and-workflows\/$/);
   });
 
   test('handles unavailable documents, sparse historical versions, and legacy redirects', async ({page}) => {
-    await page.goto('/docs/user/quickstart-and-workflows/');
+    await page.goto('/docs/v0.14.1/user/quickstart-and-workflows/');
 
     const sidebar = page.getByRole('complementary', {name: 'Documentation sidebar'});
     const selector = sidebar.getByLabel('Documentation version');

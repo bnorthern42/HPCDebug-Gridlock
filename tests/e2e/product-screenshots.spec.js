@@ -2,8 +2,8 @@ import {expect, test} from '@playwright/test';
 
 test('switches product captures and inspects the uncropped original', async ({page}) => {
   await page.goto('/');
-  const dark = page.locator('[href$="/mpi-deadlock-dark.png"]');
-  const light = page.locator('[href$="/mpi-deadlock-light.png"]');
+  const dark = page.locator('a[href$="/mpi-deadlock-dark.png"]');
+  const light = page.locator('a[href$="/mpi-deadlock-light.png"]');
   await expect(dark).toBeVisible();
   await expect(light).toBeHidden();
 

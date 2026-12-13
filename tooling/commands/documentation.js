@@ -15,6 +15,7 @@ import {
   versionIndexPath,
 } from '../lib/docs/generated.js';
 import {ingestDocumentation} from '../lib/docs/ingest.js';
+import {exportStarlightDocs} from '../lib/docs/starlight-export.js';
 import {
   matchReleasesWithManifest,
   validateReleasesCache,
@@ -169,6 +170,8 @@ export function generateDocumentation(config, options = {}) {
     totalBytes += Buffer.byteLength(latestJson);
     writer.writeText(bundlePath(config), latestJson);
   }
+  const latestRevision = reader.resolveCommit(latestEntry.commitSha);
+  exportStarlightDocs(config, reader, latestRevision, bundle);
 
   // Historical release bundles at /docs/<version>/
   const versionSummaries = [];
