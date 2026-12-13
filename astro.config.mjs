@@ -8,6 +8,9 @@ import {defineConfig} from 'astro/config';
 export default defineConfig({
   site: 'https://hpcdebug.com',
   output: 'static',
+  redirects: {
+    '/docs/user/gdb-reference/': '/docs/reference/gdb/',
+  },
   build: {
     inlineStylesheets: 'never',
   },
@@ -18,6 +21,36 @@ export default defineConfig({
       favicon: '/icon.png',
       pagefind: false,
       disable404Route: true,
+      head: [
+        {
+          tag: 'meta',
+          attrs: {property: 'og:type', content: 'website'},
+        },
+        {
+          tag: 'meta',
+          attrs: {property: 'og:site_name', content: 'HPCDebug.com'},
+        },
+        {
+          tag: 'meta',
+          attrs: {property: 'og:image', content: 'https://hpcdebug.com/og-card.png?v=1'},
+        },
+        {
+          tag: 'meta',
+          attrs: {property: 'og:image:width', content: '1200'},
+        },
+        {
+          tag: 'meta',
+          attrs: {property: 'og:image:height', content: '630'},
+        },
+        {
+          tag: 'meta',
+          attrs: {name: 'twitter:card', content: 'summary_large_image'},
+        },
+        {
+          tag: 'meta',
+          attrs: {name: 'twitter:image', content: 'https://hpcdebug.com/og-card.png?v=1'},
+        },
+      ],
       customCss: [
         './src/styles/global.css',
         './src/styles/starlight-linear.css',
@@ -32,10 +65,15 @@ export default defineConfig({
             {label: 'Documentation Hub', link: '/docs/'},
             {label: 'User Guide Portal', link: '/docs/user/'},
             {label: 'Developer Guide Portal', link: '/docs/developer/'},
+            {label: 'Reference Manuals Index', link: '/docs/reference/'},
             {label: 'C++ Reference (src)', link: '/docs/cpp/'},
             {label: 'Testing Reference', link: '/docs/cpp/testing/'},
             {label: 'Plugin ABI & Headers', link: '/docs/cpp/plugin/'},
           ],
+        },
+        {
+          label: 'Runtimes, Assembly & Language References',
+          items: [{autogenerate: {directory: 'docs/reference'}}],
         },
         {
           label: 'User Documentation',

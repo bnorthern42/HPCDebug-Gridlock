@@ -141,18 +141,60 @@ function convertMermaidBlocks(markdown) {
   return out.join('\n');
 }
 
+function parseDirectYouTubeUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.replace(/^(www|m)\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.replace(/^\/+/, '').split('/')[0];
+      if (/^[A-Za-z0-9_-]{11}$/.test(id)) {
+        return {videoId: id, playlistId: null, url: rawUrl};
+      }
+    }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const v = parsed.searchParams.get('v');
+      const list = parsed.searchParams.get('list');
+      if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) {
+        return {
+          videoId: v,
+          playlistId: list && /^[A-Za-z0-9_-]{10,}$/.test(list) ? list : null,
+          url: rawUrl,
+        };
+      }
+      if (list && /^[A-Za-z0-9_-]{10,}$/.test(list)) {
+        return {videoId: null, playlistId: list, url: rawUrl};
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function matchCuratedYouTubeItem(line) {
   const match = line.match(/^\s*[-*]\s+(.+)$/);
   if (!match) {
     return null;
   }
-  const urlMatch = match[1].match(/\((https?:\/\/[^)\s]+)\)/);
-  if (!urlMatch) {
+  const linkMatch = match[1].match(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/);
+  if (!linkMatch) {
     return null;
   }
-  const mapping = CURATED_YOUTUBE_MAPPINGS.find((entry) => entry.match.test(urlMatch[1]));
+  const linkText = linkMatch[1].replace(/\*\*([^*]+)\*\*/g, '$1').trim();
+  const rawUrl = linkMatch[2];
+  let mapping = CURATED_YOUTUBE_MAPPINGS.find((entry) => entry.match.test(rawUrl));
   if (!mapping) {
-    return null;
+    const direct = parseDirectYouTubeUrl(rawUrl);
+    if (!direct) {
+      return null;
+    }
+    mapping = {
+      videoId: direct.videoId,
+      playlistId: direct.playlistId,
+      title: linkText,
+      author: 'YouTube Video Tutorial',
+      url: direct.url,
+    };
   }
   const plainDesc = match[1]
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
@@ -202,7 +244,8 @@ function convertCuratedYouTubeLists(markdown) {
     for (const {mapping, description} of items) {
       out.push(
           `<article class="yt-card" data-youtube-embed="true" ` +
-          `data-youtube-id="${escapeHtml(mapping.videoId)}" ` +
+          `${mapping.videoId ? `data-youtube-id="${escapeHtml(mapping.videoId)}" ` : ''}` +
+          `${mapping.playlistId ? `data-youtube-playlist="${escapeHtml(mapping.playlistId)}" ` : ''}` +
           `data-youtube-title="${escapeHtml(mapping.title)}" ` +
           `data-youtube-author="${escapeHtml(mapping.author)}" ` +
           `data-youtube-url="${escapeHtml(mapping.url)}">`,
@@ -223,12 +266,41 @@ function convertCuratedYouTubeLists(markdown) {
 
 const FENCE_LANG_ALIASES = {
   fortran: 'fortran-free-form',
+  f90: 'fortran-free-form',
+  f95: 'fortran-free-form',
   sshconfig: 'ssh-config',
   meson: 'python',
   ld: 'c',
   gitignore: 'txt',
   gdb: 'txt',
+  nasm: 'asm',
+  gas: 'asm',
+  aarch64: 'asm',
+  arm: 'asm',
+  armasm: 'asm',
+  x86asm: 'asm',
 };
+
+function starlightDocTarget(doc) {
+  if (doc.sourcePath && doc.sourcePath.startsWith('docs/reference/')) {
+    const base = path.posix.basename(doc.sourcePath, '.md').toLowerCase();
+    if (base === 'readme') {
+      return {
+        outRel: 'reference/index.md',
+        href: '/docs/reference/',
+      };
+    }
+    const slug = base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return {
+      outRel: `reference/${slug}.md`,
+      href: `/docs/reference/${slug}/`,
+    };
+  }
+  return {
+    outRel: `${doc.route}.md`,
+    href: doc.href,
+  };
+}
 
 function normalizeFenceLanguages(markdown) {
   return String(markdown || '').replace(
@@ -364,10 +436,11 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
   const hrefBySource = new Map();
   const hrefByBasename = new Map();
   for (const doc of bundle.documents || []) {
-    hrefBySource.set(doc.sourcePath, doc.href);
+    const {href} = starlightDocTarget(doc);
+    hrefBySource.set(doc.sourcePath, href);
     const base = path.posix.basename(doc.sourcePath).replace(/\.md$/i, '').toLowerCase();
-    if (!hrefByBasename.has(base)) {
-      hrefByBasename.set(base, doc.href);
+    if (base !== 'readme' && !hrefByBasename.has(base)) {
+      hrefByBasename.set(base, href);
     }
   }
   for (const redir of bundle.redirects || []) {
@@ -417,7 +490,8 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
       '',
     ];
 
-    const outFile = path.join(starlightRoot, `${doc.route}.md`);
+    const {outRel} = starlightDocTarget(doc);
+    const outFile = path.join(starlightRoot, outRel);
     fs.mkdirSync(path.dirname(outFile), {recursive: true});
     fs.writeFileSync(
         outFile,

@@ -15,6 +15,7 @@ export const USER_CATEGORIES = [
   'OpenMP',
   'Profiling and Binary Analysis',
   'Scientific Visualization',
+  'Runtimes, Assembly & Language References',
   'Configuration',
   'Troubleshooting',
 ];
@@ -47,6 +48,16 @@ const EXPLICIT_CLASSIFICATION = new Map([
   ['docs/Build-and-Find-in-Files.md', {section: 'user', category: 'Project and Build Workflows'}],
   ['docs/Reference-Manual-and-Package-Search.md', {section: 'user', category: 'Project and Build Workflows'}],
   ['docs/GDB-Reference.md', {section: 'user', category: 'Debugging'}],
+  ['docs/reference/README.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/gdb.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/mpi.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/openmp.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/pthreads.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/asm-x86_64.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/asm-armv8.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/cpp.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/c.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
+  ['docs/reference/fortran.md', {section: 'user', category: 'Runtimes, Assembly & Language References'}],
   ['docs/MPI-Diagnostics-and-HPC-Analysis.md', {section: 'user', category: 'MPI and Parallel Debugging'}],
   ['docs/MPI-Message-Queue-Inspector.md', {section: 'user', category: 'MPI and Parallel Debugging'}],
   ['docs/Server-Rack-View.md', {section: 'user', category: 'MPI and Parallel Debugging'}],
@@ -61,6 +72,7 @@ const EXPLICIT_CLASSIFICATION = new Map([
 
   // Developer Documentation
   ['docs/Developer-Architecture-and-Testing.md', {section: 'developer', category: 'Architecture'}],
+  ['docs/Cpp23-and-Qt6-Developer-Reference.md', {section: 'developer', category: 'Architecture'}],
   ['ROADMAP.md', {section: 'developer', category: 'Architecture'}],
   ['docs/ROADMAP.md', {section: 'developer', category: 'Architecture'}],
   ['docs/Plugin-API-Hub.md', {section: 'developer', category: 'Plugin Development'}],
@@ -108,6 +120,17 @@ export const COMPATIBILITY_REDIRECT_MAP = new Map([
 export const SIDEBAR_LABELS = new Map([
   ['docs/Lua-API.md', 'Lua API Reference'],
   ['ROADMAP.md', 'Project Roadmap (Root)'],
+  ['docs/Cpp23-and-Qt6-Developer-Reference.md', 'C++23 & Qt6 Developer Reference'],
+  ['docs/reference/README.md', 'Reference Manuals Index'],
+  ['docs/reference/gdb.md', 'GDB Reference & Cheat Sheet'],
+  ['docs/reference/mpi.md', 'MPI Reference'],
+  ['docs/reference/openmp.md', 'OpenMP Reference'],
+  ['docs/reference/pthreads.md', 'POSIX Threads (Pthreads) Reference'],
+  ['docs/reference/asm-x86_64.md', 'x86-64 Assembly Reference'],
+  ['docs/reference/asm-armv8.md', 'ARMv8-A (AArch64) Assembly Reference'],
+  ['docs/reference/cpp.md', 'C++ (C++17/20/23) Reference'],
+  ['docs/reference/c.md', 'C (C11/17/23) Reference'],
+  ['docs/reference/fortran.md', 'Fortran (90–2018) Reference'],
 ]);
 
 /** Returns the concise navigation label for a document. */
@@ -121,6 +144,9 @@ export function classifyDocument(sourcePath) {
     return EXPLICIT_CLASSIFICATION.get(sourcePath);
   }
   const lower = sourcePath.toLowerCase();
+  if (lower.startsWith('docs/reference/')) {
+    return {section: 'user', category: 'Runtimes, Assembly & Language References'};
+  }
   if (/^docs\/plugins\/|plugin-c99|plugin-cpp|plugin-author|plugin-arch|plugin-api/.test(lower)) {
     return {section: 'developer', category: 'Plugin Development'};
   }

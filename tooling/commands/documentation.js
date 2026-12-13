@@ -172,7 +172,29 @@ export function generateDocumentation(config, options = {}) {
     writer.writeText(bundlePath(config), latestJson);
   }
   const latestRevision = reader.resolveCommit(latestEntry.commitSha);
-  exportStarlightDocs(config, reader, latestRevision, bundle);
+  let starlightRevision = latestRevision;
+  let starlightBundle = bundle;
+  const isDefaultWorkspace =
+    path.resolve(config.workRoot || path.resolve(config.projectRoot, '.work')) ===
+    path.resolve(config.projectRoot, '.work');
+  if (isDefaultWorkspace) {
+    try {
+      const masterRev = reader.resolveBranch('master');
+      if (masterRev && masterRev.commitSha !== latestRevision.commitSha) {
+        const masterIngested = ingestDocumentation(
+            reader, masterRev, {basePath: '/docs/'});
+        recordFiles(masterIngested.files, masterIngested.bundle.assets);
+        starlightRevision = masterRev;
+        starlightBundle = {
+          ...masterIngested.bundle,
+          releaseTag: latestEntry.tag,
+        };
+      }
+    } catch {
+      // Fallback to latest verified release if master branch is unavailable.
+    }
+  }
+  exportStarlightDocs(config, reader, starlightRevision, starlightBundle);
   const testingManifest = ingestTestingReference(
       reader, latestRevision, latestEntry.tag);
   writer.writeText(

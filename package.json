@@ -28,6 +28,7 @@
     "docs:generate:all": "node tooling/commands/documentation.js generate-all",
     "docs:validate": "node tooling/commands/documentation.js validate",
     "site:size": "node tooling/commands/site-size.js",
+    "og:generate": "node tooling/commands/generate-og-card.js",
     "api:generate": "node tooling/commands/api.js generate",
     "api:validate": "node tooling/commands/api.js validate"
   },
