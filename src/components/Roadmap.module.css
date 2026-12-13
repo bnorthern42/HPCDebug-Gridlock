@@ -164,7 +164,7 @@
   padding-block: clamp(1.75rem, 4vw, 3.2rem);
 }
 
-.chapter, .feature { scroll-margin-top: 112px; }
+.chapter, .feature { scroll-margin-top: 0; }
 .chapter:target, .feature:target { border-top-color: var(--accent); }
 .chapterIndex {
   display: flex;

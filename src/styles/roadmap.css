@@ -144,7 +144,7 @@
   transform: translateX(var(--left, 0));
 }
 
-#direction-heading, #tracked-heading { scroll-margin-top: 112px; }
+#direction-heading, #tracked-heading { scroll-margin-top: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .engineering-roadmap .editorial-shell { scroll-behavior: smooth; }

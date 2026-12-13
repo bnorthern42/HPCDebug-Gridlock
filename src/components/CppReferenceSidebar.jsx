@@ -569,6 +569,35 @@ export default function CppReferenceSidebar({
     return out;
   }, [activeData, trimmedQuery, hideDetail]);
 
+  const matchAnnouncement = React.useMemo(() => {
+    if (!trimmedQuery) {
+      return '';
+    }
+    if (viewMode === 'kind' && filteredByKind) {
+      const total = KIND_GROUPS.reduce(
+          (sum, {key}) => sum + (filteredByKind[key]?.length || 0), 0);
+      return `${total} matching ${total === 1 ? 'symbol' : 'symbols'}`;
+    }
+    if (viewMode === 'flat') {
+      const total = flatNodes.length;
+      return `${total} matching ${total === 1 ? 'entry' : 'entries'}`;
+    }
+    const countNodes = (node) => {
+      let n = 1;
+      for (const c of node.children || []) {
+        n += countNodes(c);
+      }
+      return n;
+    };
+    let total = filteredTree.pinnedRoot ? countNodes(filteredTree.pinnedRoot) : 0;
+    for (const d of filteredTree.domains) {
+      for (const node of d.nodes) {
+        total += countNodes(node);
+      }
+    }
+    return `${total} matching ${total === 1 ? 'entry' : 'entries'}`;
+  }, [trimmedQuery, viewMode, filteredByKind, flatNodes, filteredTree]);
+
   if (!activeData) {
     return (
       <div
@@ -651,6 +680,9 @@ export default function CppReferenceSidebar({
           />
           <span>Hide <code>detail</code> namespaces</span>
         </label>
+        <div className={styles.srOnly} role="status" aria-live="polite">
+          {matchAnnouncement}
+        </div>
       </div>
 
       {viewMode === 'tree' && (
@@ -672,7 +704,7 @@ export default function CppReferenceSidebar({
 
           {filteredTree.domains.map((domain) => (
             <div key={domain.id} className={styles.domainGroup}>
-              <h3 className={styles.domainHeader}>{domain.label}</h3>
+              <p className={styles.domainHeader}>{domain.label}</p>
               {domain.nodes.map((node) => (
                 <NamespaceNode
                   key={node.name}

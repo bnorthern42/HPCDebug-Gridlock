@@ -112,13 +112,13 @@ const statItems = [
           <span class="testing-ref-count">{section.items.length} files</span>
         </div>
         <p class="testing-ref-desc">{section.description}</p>
-        <div class="cpp-table-scroll">
+        <div class="cpp-table-scroll" tabindex="0" role="region" aria-label="Scrollable symbol table">
           <table>
             <thead>
               <tr>
-                <th>File</th>
-                <th>Cases / Helpers</th>
-                <th>Description</th>
+                <th scope="col">File</th>
+                <th scope="col">Cases / Helpers</th>
+                <th scope="col">Description</th>
               </tr>
             </thead>
             <tbody>

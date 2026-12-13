@@ -4,7 +4,7 @@ import MermaidEnhancer from '../MermaidDiagram.jsx';
 import SiteHeader from '../Header.astro';
 import YouTubeEnhancer from '../YouTubeEmbed.jsx';
 ---
-<SiteHeader />
+<SiteHeader as="div" />
 <DocImageViewer client:load />
 <YouTubeEnhancer client:idle />
 <MermaidEnhancer client:idle />

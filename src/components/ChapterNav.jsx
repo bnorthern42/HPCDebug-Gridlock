@@ -10,7 +10,10 @@ export default function ChapterNav({label, chapters, children, active, onActive}
       return;
     }
     const sections = chapters.map(([, href]) => document.getElementById(href.slice(1)));
-    const boundary = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 12;
+    const scrollMargin = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
+    const scrollPadding =
+      parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const boundary = scrollMargin + scrollPadding + 12;
     function track() {
       const current = sections.findLast((section) =>
         section.getBoundingClientRect().top <= boundary);

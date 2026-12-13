@@ -96,13 +96,13 @@ const sourceUrl = commitSha ?
     {item.cases?.length > 0 && (
       <section>
         <h2 id="cases">Test Cases ({item.cases.length})</h2>
-        <div class="cpp-table-scroll">
+        <div class="cpp-table-scroll" tabindex="0" role="region" aria-label="Scrollable symbol table">
           <table>
             <thead>
               <tr>
-                <th>Case Name</th>
-                <th>Kind</th>
-                {item.cases.some((c) => c.timeoutMs) && <th>Timeout</th>}
+                <th scope="col">Case Name</th>
+                <th scope="col">Kind</th>
+                {item.cases.some((c) => c.timeoutMs) && <th scope="col">Timeout</th>}
               </tr>
             </thead>
             <tbody>
@@ -124,12 +124,12 @@ const sourceUrl = commitSha ?
     {item.exports?.length > 0 && (
       <section>
         <h2 id="exports">Exported Helpers ({item.exports.length})</h2>
-        <div class="cpp-table-scroll">
+        <div class="cpp-table-scroll" tabindex="0" role="region" aria-label="Scrollable symbol table">
           <table>
             <thead>
               <tr>
-                <th>Function</th>
-                <th>Description</th>
+                <th scope="col">Function</th>
+                <th scope="col">Description</th>
               </tr>
             </thead>
             <tbody>

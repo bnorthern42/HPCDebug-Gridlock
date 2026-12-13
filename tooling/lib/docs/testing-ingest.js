@@ -156,8 +156,10 @@ function extractPythonTestDetails(text) {
 }
 
 function slugForTestFile(filePath) {
-  return filePath
-      .replace(/\.[^.]+$/, '')
+  const ext = path.posix.extname(filePath).toLowerCase();
+  const stem = filePath.replace(/\.[^.]+$/, '');
+  const suffix = (ext === '.hpp' || ext === '.h') ? `-${ext.slice(1)}` : '';
+  return `${stem}${suffix}`
       .replace(/[^a-zA-Z0-9/_-]+/g, '-')
       .toLowerCase();
 }

@@ -8,6 +8,7 @@ import HeaderNav from './HeaderNav.jsx';
 import SearchDialog from './SearchDialog.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
+const {as: Tag = 'header'} = Astro.props;
 const path = Astro.url.pathname;
 const match = path.match(/^\/docs\/([^/]+)\//);
 const pathVersion = match ? decodeURIComponent(match[1]) : 'all';
@@ -20,7 +21,7 @@ const searchVersions = versionIndex.versions
       label: v.id === versionIndex.latest ? `${v.tag} (Latest)` : v.tag,
     }));
 ---
-<header class="site-header">
+<Tag class="site-header">
   <div class="shell header-row">
     <Brand />
     <HeaderNav client:load currentPath={path} repositoryUrl={repositoryUrl} />
@@ -36,4 +37,4 @@ const searchVersions = versionIndex.versions
       </a>
     </div>
   </div>
-</header>
+</Tag>

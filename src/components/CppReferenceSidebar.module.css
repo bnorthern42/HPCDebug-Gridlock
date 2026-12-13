@@ -28,7 +28,7 @@
 .filterInput {
   width: 100%;
   padding: 8px 30px 8px 32px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
@@ -43,8 +43,9 @@
   font-family: var(--sans);
 }
 
-.filterInput:focus {
-  outline: none;
+.filterInput:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
   border-color: var(--accent);
   background: var(--surface-elevated);
 }
@@ -81,7 +82,7 @@
   display: inline-flex;
   flex: 1;
   padding: 3px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--surface);
 }
@@ -367,4 +368,16 @@
   padding: 6px 8px;
   color: var(--muted);
   font-size: 0.84rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

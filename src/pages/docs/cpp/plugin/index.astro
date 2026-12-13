@@ -82,12 +82,12 @@ const statItems = [
             )}
           </div>
           <p class="plugin-abi-desc">{group.description}</p>
-          <div class="cpp-table-scroll">
+          <div class="cpp-table-scroll" tabindex="0" role="region" aria-label="Scrollable symbol table">
             <table>
               <thead>
                 <tr>
-                  <th>Symbol</th>
-                  <th>Description</th>
+                  <th scope="col">Symbol</th>
+                  <th scope="col">Description</th>
                 </tr>
               </thead>
               <tbody>

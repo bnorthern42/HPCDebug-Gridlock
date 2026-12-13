@@ -61,10 +61,17 @@ export function formatCppReferenceHtml(html) {
           /<table\s+style="[^"]*"/gi,
           '<table',
       )
-      // Wrap tables in a dedicated scroll container to prevent page overflow.
+      // Add scope="col" to table header cells for screen-reader accessibility.
+      .replace(
+          /<th>/gi,
+          '<th scope="col">',
+      )
+      // Wrap tables in a keyboard-scrollable landmark container.
       .replace(
           /<table\b[^>]*>[\s\S]*?<\/table>/gi,
-          (tableHtml) => `<div class="cpp-table-scroll">${tableHtml}</div>`,
+          (tableHtml) =>
+            '<div class="cpp-table-scroll" tabindex="0" role="region" ' +
+            `aria-label="Scrollable symbol table">${tableHtml}</div>`,
       )
       // Insert <wbr> after :: inside inline <code> tags (not <pre><code>).
       .replace(

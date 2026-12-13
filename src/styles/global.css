@@ -9,6 +9,7 @@
   --header-bg: color-mix(in srgb, var(--canvas) 88%, transparent);
   --border: #1e2d3d;
   --border-strong: #30445b;
+  --border-control: #536b84;
   --ink: #f4f7fc;
   --muted: #9baabd;
   --subtle: #899bb1;
@@ -67,6 +68,7 @@ html[data-theme='light'] {
   --header-bg: color-mix(in srgb, var(--canvas) 92%, transparent);
   --border: #d8e3f0;
   --border-strong: #b8c9dc;
+  --border-control: #748aa3;
   --ink: #101c2b;
   --muted: #475b73;
   --subtle: #536982;
@@ -107,6 +109,7 @@ html {
   font-family: var(--sans);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   line-height: 1.55;
+  scroll-padding-top: 120px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background-color var(--interaction-control) var(--ease-out),
@@ -729,5 +732,11 @@ kbd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
