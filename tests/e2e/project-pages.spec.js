@@ -1,22 +1,25 @@
 import {expect, test} from '@playwright/test';
 
+import {validateVersionFile} from '../../tooling/commands/discover-versions.js';
 import {readRoadmapSnapshot} from '../../tooling/commands/roadmap.js';
 import {roadmapSnapshotPath} from '../../config/roadmap.js';
 import {loadReleasesCache} from '../../src/content/releases.js';
 import {renderGitHubMarkdown} from '../../tooling/lib/github/markdown.js';
 
+const {latest: latestTag} = validateVersionFile();
+
 test.describe('Downloads and project pages', () => {
   test('renders verified releases and interactive asset selection on /download/', async ({page}) => {
     await page.goto('/download/');
     await expect(page.getByRole('heading', {name: 'Download GridLock'})).toBeVisible();
-    await expect(page.getByRole('link', {name: /Latest stable: v0\.14\.2/})).toBeVisible();
+    await expect(page.getByRole('link', {name: `Latest stable: ${latestTag}`, exact: true})).toBeVisible();
 
     const select = page.getByLabel('Select release');
     await expect(select).toHaveAttribute('data-hydrated', 'true');
     await expect(page.getByRole('heading', {name: 'AppImage', exact: true})).toBeVisible();
     await expect(page.getByRole('heading', {name: 'AppImage + Tutorials', exact: true})).toBeVisible();
     await expect(page.getByRole('heading', {name: 'Debian / Ubuntu', exact: true})).toBeVisible();
-    await expect(page.getByText('GridLock-0.14.2-x86_64.AppImage', {exact: true}).first()).toBeVisible();
+    await expect(page.getByText(`GridLock-${latestTag.slice(1)}-x86_64.AppImage`, {exact: true}).first()).toBeVisible();
     await expect(page.getByRole('link', {name: /SHA-256 checksum/}).first()).toBeVisible();
 
     await select.selectOption('v0.14.1');
