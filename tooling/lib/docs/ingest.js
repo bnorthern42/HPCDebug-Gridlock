@@ -224,6 +224,33 @@ export function ingestDocumentation(reader, revision, options = {}) {
     }
     const start = unresolved.length;
     visitElements(document.tree, (node) => {
+      if (node.tagName === 'source') {
+        const key = typeof node.properties.srcSet === 'string' ?
+          'srcSet' : (typeof node.properties.srcset === 'string' ? 'srcset' : null);
+        if (!key) {
+          return;
+        }
+        const rawSrcSet = node.properties[key].trim();
+        const parts = rawSrcSet.split(',').map((entry) => {
+          const tokens = entry.trim().split(/\s+/);
+          const url = tokens[0];
+          if (!url) {
+            return null;
+          }
+          const rewritten = rewrite(url, document, 'image');
+          if (rewritten === null) {
+            return null;
+          }
+          return tokens.length > 1 ?
+            `${rewritten} ${tokens.slice(1).join(' ')}` : rewritten;
+        }).filter(Boolean);
+        if (parts.length > 0) {
+          node.properties[key] = parts.join(', ');
+        } else {
+          delete node.properties[key];
+        }
+        return;
+      }
       const kind = node.tagName === 'img' ? 'image' : 'link';
       const property = kind === 'image' ? 'src' : 'href';
       const target = node.properties[property];

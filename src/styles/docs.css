@@ -180,8 +180,15 @@
 .docs-article > ul,
 .docs-article > ol,
 .docs-article > blockquote,
-.docs-article > hr {
+.docs-article > hr,
+.docs-article > .gh-alert,
+.docs-article > details {
   max-width: 760px;
+  margin-inline: auto;
+}
+.docs-article > .yt-gallery,
+.docs-article > .yt-standalone,
+.docs-article > .mermaid-block {
   margin-inline: auto;
 }
 .docs-article > pre,
@@ -195,8 +202,10 @@
 }
 .docs-article > p:has(> img:only-child),
 .docs-article > p:has(> a:only-child > img:only-child),
+.docs-article > picture,
 .docs-article > figure,
 .docs-article > p:has(> .doc-screenshot-host:only-child) {
+  display: block;
   max-width: min(1680px, 100%);
   width: 100%;
   margin-inline: auto;
@@ -218,6 +227,7 @@
 }
 .docs-article > p:has(> img:only-child) > img,
 .docs-article > p:has(> a:only-child > img:only-child) img,
+.docs-article > picture img,
 .docs-article > figure img {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-window);

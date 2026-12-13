@@ -20,7 +20,16 @@ const stats = manifest?.stats ?? {};
 const namespaces = (manifest?.namespaces ?? []).filter((ns) => ns.route !== '');
 const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
 const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
-const featured = buildCppFeatured(namespaces, '/docs/cpp/');
+const featured = [
+  {
+    title: 'Plugin C99 ABI (include/gridlock/)',
+    description: 'Dedicated reference for pure-C99 plugin headers, host API tables, and callbacks.',
+    href: '/docs/cpp/plugin-abi/',
+    icon: 'plug',
+    badge: 'Plugin Dev',
+  },
+  ...buildCppFeatured(namespaces, '/docs/cpp/').slice(0, 3),
+];
 const statItems = isGenerated ? [
   {label: 'Namespaces', value: (stats.namespaces ?? 0).toLocaleString()},
   {label: 'Classes & Structs', value: (stats.classes ?? 0).toLocaleString()},

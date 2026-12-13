@@ -1,5 +1,5 @@
 ---
-import {Code2, Wrench} from 'lucide-react';
+import {Code2, Plug, Wrench} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
@@ -46,6 +46,7 @@ const devDocsHref = versionId === 'latest' ?
 const cppIndexHref = versionId === 'latest' ?
   '/docs/cpp/' :
   `/docs/${encodeURIComponent(versionId)}/cpp/`;
+const pluginAbiHref = '/docs/cpp/plugin-abi/';
 ---
 <SiteLayout
   title={`${title} — GridLock C++ Source Reference`}
@@ -64,6 +65,16 @@ const cppIndexHref = versionId === 'latest' ?
           <Code2 size={15} aria-hidden="true" />
           <span>C++ Reference overview</span>
         </a>
+        {versionId === 'latest' && (
+          <a
+            class="api-nav-link"
+            href={pluginAbiHref}
+            aria-current={symbolRoute === 'plugin-abi' ? 'page' : undefined}
+          >
+            <Plug size={15} aria-hidden="true" />
+            <span>Plugin C99 ABI</span>
+          </a>
+        )}
         <a class="api-nav-link" href={devDocsHref}>
           <Wrench size={15} aria-hidden="true" />
           <span>Developer Guide</span>
