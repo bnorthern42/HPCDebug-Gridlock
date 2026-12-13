@@ -219,6 +219,17 @@ test.describe('MrDocs C++ Source Reference integration', () => {
     await expect(pluginTree.locator('[data-namespace="include/gridlock/plugin_api.h"]')).toBeVisible();
     await expect(pluginTree.locator('[data-namespace="gridlock::core"]')).toHaveCount(0);
 
+    // Verify plugin header symbol page renders full MrDocs Doxygen docs + plugin sidebar scope.
+    await page.goto('/docs/cpp/gridlock_plugin_init/');
+    const initArticle = page.locator('.api-article');
+    await expect(initArticle).toContainText('Required plugin initialization entrypoint exported by every native plugin.');
+    await expect(initArticle).toContainText('Called once on the host GUI thread immediately after dlopen.');
+    await expect(initArticle).toContainText('GRIDLOCK_ERR_ABI_MISMATCH');
+    await expect(initArticle).toContainText('host [in]');
+    await expect(initArticle).toContainText('out_desc [out]');
+    await expect(initArticle).toContainText('GRIDLOCK_OK');
+    await expect(page.locator('[data-manifest-loaded="true"][data-scope="plugin"]')).toBeVisible({timeout: 10000});
+
     // Verify legacy /docs/cpp/plugin-abi/ redirects to /docs/cpp/plugin/.
     await page.goto('/docs/cpp/plugin-abi/');
     await expect(page).toHaveURL(/\/docs\/cpp\/plugin\/$/);

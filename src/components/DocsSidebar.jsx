@@ -75,14 +75,36 @@ export function DocsNavContent({
             <span>{sectionLabel} overview</span>
           </a>
           {section === 'developer' && (
-            <a
-              className={styles.indexLink}
-              href={cppHref}
-              onClick={onNavigate}
-            >
-              <Icons.Code2 size={15} aria-hidden="true" />
-              <span>C++ Source Reference</span>
-            </a>
+            <>
+              <a
+                className={styles.indexLink}
+                href={cppHref}
+                onClick={onNavigate}
+              >
+                <Icons.Code2 size={15} aria-hidden="true" />
+                <span>src · C++ Reference</span>
+              </a>
+              {versionId === 'latest' && (
+                <>
+                  <a
+                    className={styles.indexLink}
+                    href={`${cppHref}testing/`}
+                    onClick={onNavigate}
+                  >
+                    <Icons.FlaskConical size={15} aria-hidden="true" />
+                    <span>testing · Test Harness</span>
+                  </a>
+                  <a
+                    className={styles.indexLink}
+                    href={`${cppHref}plugin/`}
+                    onClick={onNavigate}
+                  >
+                    <Icons.Plug size={15} aria-hidden="true" />
+                    <span>plugin · Public Headers</span>
+                  </a>
+                </>
+              )}
+            </>
           )}
           {groups.map(({title, documents}) => {
             const isOpen = openGroups.has(title);

@@ -410,7 +410,13 @@ export function loadCppSidebarManifest(versionId = 'latest') {
     }
   };
 
-  for (const ns of manifest.namespaces || []) {
+  const namespacesToScan = [...(manifest.namespaces || [])];
+  if (!namespacesToScan.some((ns) => !ns.route) &&
+      fs.existsSync(path.join(pagesDir, 'index.html'))) {
+    namespacesToScan.unshift({route: '', name: '::'});
+  }
+
+  for (const ns of namespacesToScan) {
     const relFile = ns.route ? `${ns.route}.html` : 'index.html';
     const fullPath = path.join(pagesDir, relFile);
     const html = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : '';
