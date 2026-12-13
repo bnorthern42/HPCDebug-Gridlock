@@ -1,4 +1,6 @@
 ---
+import {ClientRouter} from 'astro:transitions';
+
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 
@@ -8,6 +10,7 @@ const {
   title,
   description,
   image = '/images/gridlock-workspace.webp',
+  viewTransitions = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -31,15 +34,25 @@ const ogImage = new URL(image, Astro.site);
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
+    {viewTransitions && <ClientRouter />}
     <script is:inline>
-      try {
-        const theme = localStorage.getItem('hpcdebug-theme');
-        if (theme === 'light' || theme === 'dark') {
-          document.documentElement.dataset.theme = theme;
+      (function () {
+        function applyTheme() {
+          try {
+            const theme = localStorage.getItem('hpcdebug-theme');
+            if (theme === 'light' || theme === 'dark') {
+              document.documentElement.dataset.theme = theme;
+            }
+          } catch {
+            // Storage can be unavailable in restricted browsing environments.
+          }
         }
-      } catch {
-        // Storage can be unavailable in restricted browsing environments.
-      }
+        applyTheme();
+        if (!window.__hpcdebugThemeHooked) {
+          window.__hpcdebugThemeHooked = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
+      })();
     </script>
   </head>
   <body>

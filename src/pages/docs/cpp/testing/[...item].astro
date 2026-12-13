@@ -1,0 +1,220 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import {versionIndex} from '../../../../content/documentation.js';
+import {repositoryUrl} from '../../../../content/gridlock.js';
+import {loadTestingManifest} from '../../../../content/testing.js';
+import ApiLayout from '../../../../layouts/ApiLayout.astro';
+
+export function getStaticPaths() {
+  const manifest = loadTestingManifest();
+  if (!manifest || !manifest.items?.length) {
+    return [];
+  }
+  return manifest.items.map((item) => ({
+    params: {item: item.slug},
+    props: {
+      item,
+      commitSha: manifest.commitSha,
+    },
+  }));
+}
+
+const {item, commitSha} = Astro.props;
+const latestRelease = versionIndex.latestRelease;
+const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const sourceUrl = commitSha ?
+  `${repositoryUrl}/blob/${commitSha}/${item.path}` : null;
+---
+<ApiLayout
+  title={item.path}
+  symbolRoute={`testing/${item.slug}`}
+  activeScope="testing"
+  versionId="latest"
+  versionLabel={versionLabel}
+  commitSha={commitSha}
+>
+  <article class="docs-article api-article" data-pagefind-body>
+    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+    <span hidden data-pagefind-filter="kind:cpp"></span>
+    <span hidden data-pagefind-meta={`title:${item.path}`}></span>
+
+    <h1 class="cpp-symbol-heading">
+      <span class="cpp-ns-part">{item.dir}/</span><wbr />
+      <span class="cpp-symbol-leaf">{item.name}</span>
+    </h1>
+
+    {item.description && (
+      <p class="testing-lead">{item.description}</p>
+    )}
+
+    <div class="testing-meta-row">
+      <span><strong>Category:</strong> {item.categoryLabel}</span>
+      <span><strong>Language:</strong> <code>{item.language}</code></span>
+      <span><strong>Lines:</strong> <code>{item.lines}</code></span>
+      {sourceUrl && (
+        <a href={sourceUrl} rel="noopener noreferrer">
+          View source on GitHub <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      )}
+    </div>
+
+    {item.cliFlags?.length > 0 && (
+      <section>
+        <h2 id="cli-flags">CLI Flags</h2>
+        <div class="testing-chips">
+          {item.cliFlags.map((flag) => (
+            <code>{flag}</code>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {item.envVars?.length > 0 && (
+      <section>
+        <h2 id="env-vars">Environment Variables</h2>
+        <div class="testing-chips">
+          {item.envVars.map((envVar) => (
+            <code>{envVar}</code>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {item.suites?.length > 0 && (
+      <section>
+        <h2 id="suites">Test Suite Classes</h2>
+        <ul>
+          {item.suites.map((suite) => (
+            <li><code>{suite}</code></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {item.cases?.length > 0 && (
+      <section>
+        <h2 id="cases">Test Cases ({item.cases.length})</h2>
+        <div class="cpp-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Case Name</th>
+                <th>Kind</th>
+                {item.cases.some((c) => c.timeoutMs) && <th>Timeout</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {item.cases.map((c) => (
+                <tr>
+                  <td><code>{c.name}</code></td>
+                  <td>{c.kind}</td>
+                  {item.cases.some((x) => x.timeoutMs) && (
+                    <td>{c.timeoutMs ? `${(c.timeoutMs / 1000).toFixed(0)}s` : '—'}</td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {item.exports?.length > 0 && (
+      <section>
+        <h2 id="exports">Exported Helpers ({item.exports.length})</h2>
+        <div class="cpp-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Function</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {item.exports.map((fn) => (
+                <tr>
+                  <td><code>{fn.name}({fn.params})</code></td>
+                  <td>{fn.summary || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    {item.includes?.length > 0 && (
+      <section>
+        <h2 id="includes">First-Party Headers Exercised</h2>
+        <div class="testing-chips">
+          {item.includes.map((inc) => (
+            <code>{inc}</code>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {item.sourceText && (
+      <section>
+        <h2 id="source">Script Source</h2>
+        <details open={item.lines <= 120}>
+          <summary>
+            {item.lines <= 120 ?
+              `Source (${item.lines} lines)` :
+              `Expand full source (${item.lines} lines)`}
+          </summary>
+          <pre><code class={`language-${item.language}`}>{item.sourceText}</code></pre>
+        </details>
+      </section>
+    )}
+  </article>
+</ApiLayout>
+
+<style>
+  .testing-lead {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 78ch;
+  }
+
+  .testing-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px;
+    margin: 14px 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .testing-meta-row a {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .testing-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 16px;
+  }
+
+  .testing-chips code {
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    font-family: var(--mono);
+    font-size: 0.84rem;
+  }
+</style>

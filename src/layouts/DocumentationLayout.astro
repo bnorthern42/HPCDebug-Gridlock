@@ -46,10 +46,17 @@ const sectionHref = versionId === 'latest' ?
   `/docs/${encodeURIComponent(versionId)}/${section}/`;
 ---
 <SiteLayout title={`${title} — GridLock ${sectionLabel}`}
-  description={`${title}, from GridLock ${versionLabel} ${sectionLabel}.`}>
+  description={`${title}, from GridLock ${versionLabel} ${sectionLabel}.`}
+  viewTransitions>
   <DocsSectionSwitcher versionId={versionId} activeSection={section} />
   <div class="shell docs-layout">
-    <aside class="docs-sidebar" aria-label="Documentation sidebar">
+    <aside
+      class="docs-sidebar"
+      aria-label="Documentation sidebar"
+      transition:name="docs-sidebar"
+      transition:persist={`docs-sidebar-${versionId}-${section}`}
+      data-sidebar-scroll-key={`docs:${versionId}:${section}`}
+    >
       <DocsSidebar
         client:load
         groups={groups}

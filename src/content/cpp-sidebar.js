@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import {extractSourceFilePath, loadApiManifest} from './api.js';
+import {loadTestingManifest} from './testing.js';
 
 const API_ROOT = import.meta.env.DOCS_API_ROOT ||
   path.resolve(process.cwd(), '.work/generated/api');
@@ -352,6 +353,84 @@ export function buildFileGroupedScope(symbolsByFile, {
   };
 }
 
+/**
+ * Builds the `testing` sidebar scope from the extracted testing manifest,
+ * organizing C++ suites, harnesses/fixtures, and E2E JS test scripts into
+ * collapsible groups with searchable test cases and helpers.
+ */
+export function buildTestingScopeFromManifest(testingManifest) {
+  const categoryOrder = [
+    {id: 'cpp-suites', label: 'C++ Unit & Integration Suites'},
+    {id: 'harnesses-fixtures', label: 'Test Harnesses & Fixtures'},
+    {id: 'e2e-js', label: 'E2E JS Test Scripts'},
+  ];
+
+  const domains = [];
+  for (const cat of categoryOrder) {
+    const items = (testingManifest.items || [])
+        .filter((item) => item.categoryId === cat.id);
+    if (items.length === 0) {
+      continue;
+    }
+
+    const nodes = items.map((item) => {
+      const types = (item.suites || []).map((suiteName) => ({
+        name: suiteName,
+        route: `testing/${item.slug}`,
+        href: `${item.href}#suites`,
+        kind: 'type',
+      }));
+      const functions = [
+        ...(item.cases || []).map((c) => ({
+          name: c.name,
+          route: `testing/${item.slug}`,
+          href: `${item.href}#cases`,
+          kind: 'function',
+        })),
+        ...(item.exports || []).map((fn) => ({
+          name: fn.name,
+          route: `testing/${item.slug}`,
+          href: `${item.href}#exports`,
+          kind: 'function',
+        })),
+      ];
+      const enumsAndAliases = (item.cliFlags || []).map((flag) => ({
+        name: flag,
+        route: `testing/${item.slug}`,
+        href: `${item.href}#cli-flags`,
+        kind: 'alias',
+      }));
+
+      return {
+        name: item.path,
+        shortName: item.name,
+        route: `testing/${item.slug}`,
+        href: item.href,
+        isGlobal: false,
+        isDetail: false,
+        counts: {
+          types: types.length,
+          functions: functions.length,
+          enumsAndAliases: enumsAndAliases.length,
+          total: types.length + functions.length + enumsAndAliases.length,
+        },
+        symbols: {types, functions, enumsAndAliases},
+        children: [],
+      };
+    });
+
+    domains.push({id: cat.id, label: cat.label, nodes});
+  }
+
+  const allNodes = domains.flatMap((d) => d.nodes);
+  return {
+    pinnedRoot: null,
+    domains,
+    byKind: buildByKind(allNodes),
+    totalSymbols: allNodes.length,
+  };
+}
+
 function readSymbolSourcePath(pagesDir, route, routeToFile) {
   const relFile = routeToFile.get(route) || (route ? `${route}.html` : 'index.html');
   const fullPath = path.join(pagesDir, relFile);
@@ -459,9 +538,12 @@ export function loadCppSidebarManifest(versionId = 'latest') {
     preferredOrder: PLUGIN_HEADER_ORDER,
   });
 
-  const testingScope = buildFileGroupedScope(testingByFile, {
-    indexHref: `${baseHref}testing/`,
-  });
+  const testingManifest = loadTestingManifest();
+  const testingScope = testingManifest && testingManifest.items?.length > 0 ?
+    buildTestingScopeFromManifest(testingManifest) :
+    buildFileGroupedScope(testingByFile, {
+      indexHref: `${baseHref}testing/`,
+    });
 
   const full = {
     schemaVersion: 2,

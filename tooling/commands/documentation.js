@@ -16,6 +16,7 @@ import {
 } from '../lib/docs/generated.js';
 import {ingestDocumentation} from '../lib/docs/ingest.js';
 import {exportStarlightDocs} from '../lib/docs/starlight-export.js';
+import {ingestTestingReference} from '../lib/docs/testing-ingest.js';
 import {
   matchReleasesWithManifest,
   validateReleasesCache,
@@ -172,6 +173,12 @@ export function generateDocumentation(config, options = {}) {
   }
   const latestRevision = reader.resolveCommit(latestEntry.commitSha);
   exportStarlightDocs(config, reader, latestRevision, bundle);
+  const testingManifest = ingestTestingReference(
+      reader, latestRevision, latestEntry.tag);
+  writer.writeText(
+      path.join(config.generatedRoot, 'testing.json'),
+      JSON.stringify(testingManifest, null, 2) + '\n',
+  );
 
   // Historical release bundles at /docs/<version>/
   const versionSummaries = [];

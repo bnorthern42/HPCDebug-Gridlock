@@ -61,14 +61,22 @@ const sidebarData = loadCppSidebarManifest(versionId);
 <SiteLayout
   title={`${title} — GridLock C++ Source Reference`}
   description={`${title}, from GridLock ${versionLabel} C++ Source Reference.`}
+  viewTransitions
 >
   <DocsSectionSwitcher versionId={versionId} activeSection="cpp" />
   <div class="shell docs-layout api-layout">
-    <aside class="docs-sidebar" aria-label="C++ Source Reference navigation">
+    <aside
+      class="docs-sidebar"
+      aria-label="C++ Source Reference navigation"
+      transition:name="docs-sidebar"
+      transition:persist={`cpp-sidebar-${versionId}-${activeScope}`}
+      data-sidebar-scroll-key={`cpp:${versionId}:${activeScope}`}
+    >
       <nav class="api-nav" aria-label="C++ Reference sections">
         <a
           class="api-nav-link"
           href={cppIndexHref}
+          data-reset-sidebar-scroll="true"
           aria-current={activeScope === 'src' && !symbolRoute ? 'page' : undefined}
         >
           <Code2 size={15} aria-hidden="true" />
@@ -78,6 +86,7 @@ const sidebarData = loadCppSidebarManifest(versionId);
           <a
             class="api-nav-link"
             href={testingHref}
+            data-reset-sidebar-scroll="true"
             aria-current={activeScope === 'testing' && symbolRoute === 'testing' ? 'page' : undefined}
           >
             <FlaskConical size={15} aria-hidden="true" />
@@ -88,13 +97,14 @@ const sidebarData = loadCppSidebarManifest(versionId);
           <a
             class="api-nav-link"
             href={pluginHref}
+            data-reset-sidebar-scroll="true"
             aria-current={activeScope === 'plugin' && symbolRoute === 'plugin' ? 'page' : undefined}
           >
             <Plug size={15} aria-hidden="true" />
             <span>plugin · Public Headers</span>
           </a>
         )}
-        <a class="api-nav-link" href={devDocsHref}>
+        <a class="api-nav-link" href={devDocsHref} data-reset-sidebar-scroll="true">
           <Wrench size={15} aria-hidden="true" />
           <span>Developer Guide</span>
         </a>
@@ -107,6 +117,7 @@ const sidebarData = loadCppSidebarManifest(versionId);
             manifestUrl={sidebarData.manifestUrl}
             currentRoute={symbolRoute}
             activeScope={activeScope}
+            baseHref={cppIndexHref}
           />
         </nav>
       ) : namespaces.length > 0 && (
@@ -129,6 +140,68 @@ const sidebarData = loadCppSidebarManifest(versionId);
         </nav>
       )}
     </aside>
+    <script is:inline>
+      (function () {
+        const PREFIX = 'hpcdebug:sidebar-scroll:';
+        function restoreScroll() {
+          const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
+          if (!el) return;
+          const key = PREFIX + el.getAttribute('data-sidebar-scroll-key');
+          try {
+            const saved = sessionStorage.getItem(key);
+            if (saved !== null) {
+              const top = Number(saved);
+              if (Number.isFinite(top) && top > 0 && el.scrollTop === 0) {
+                el.scrollTop = top;
+              }
+            }
+          } catch {}
+        }
+        function saveScroll() {
+          const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
+          if (!el) return;
+          const key = PREFIX + el.getAttribute('data-sidebar-scroll-key');
+          try {
+            sessionStorage.setItem(key, String(el.scrollTop));
+          } catch {}
+        }
+        restoreScroll();
+        if (!window.__hpcdebugSidebarScrollHooked) {
+          window.__hpcdebugSidebarScrollHooked = true;
+          document.addEventListener('astro:before-preparation', saveScroll);
+          window.addEventListener('beforeunload', saveScroll);
+          document.addEventListener('astro:page-load', () => {
+            const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
+            if (el && !el.dataset.scrollTracked) {
+              el.dataset.scrollTracked = 'true';
+              el.addEventListener('scroll', saveScroll, {passive: true});
+            }
+          });
+          document.addEventListener('click', (e) => {
+            const link = e.target instanceof Element ?
+              e.target.closest('[data-reset-sidebar-scroll="true"]') : null;
+            if (!link) return;
+            try {
+              for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                const k = sessionStorage.key(i);
+                if (k && k.startsWith(PREFIX)) sessionStorage.removeItem(k);
+              }
+            } catch {}
+          });
+          document.addEventListener('change', (e) => {
+            if (e.target instanceof HTMLSelectElement &&
+                e.target.closest('aside.docs-sidebar')) {
+              try {
+                for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                  const k = sessionStorage.key(i);
+                  if (k && k.startsWith(PREFIX)) sessionStorage.removeItem(k);
+                }
+              } catch {}
+            }
+          });
+        }
+      })();
+    </script>
     <div class="docs-content">
       <nav class="docs-breadcrumb" aria-label="Breadcrumb">
         <a href="/docs/">Docs</a>

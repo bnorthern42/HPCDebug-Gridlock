@@ -2,25 +2,75 @@
 import {ExternalLink} from 'lucide-react';
 
 import DocsPortalLanding from '../../../../components/DocsPortalLanding.jsx';
-import {loadTestingGroups} from '../../../../content/api.js';
 import {versionIndex} from '../../../../content/documentation.js';
 import {repositoryUrl} from '../../../../content/gridlock.js';
+import {loadTestingManifest} from '../../../../content/testing.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 const latestRelease = versionIndex.latestRelease;
 const latestTag = latestRelease?.tag ?? 'Latest';
 const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
 const versionFilter = latestRelease?.id ?? 'latest';
-const {manifest, groups, totalSymbols} = loadTestingGroups('latest');
-const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
+const testingManifest = loadTestingManifest();
+const commitSha = testingManifest?.commitSha ?? latestRelease?.commitSha ?? null;
 const treeUrl = commitSha ?
   `${repositoryUrl}/tree/${commitSha}/tests` : null;
+const items = testingManifest?.items ?? [];
+const counts = testingManifest?.counts ?? {
+  totalFiles: 0,
+  cppSuites: 0,
+  harnessesAndFixtures: 0,
+  e2eJsScripts: 0,
+  totalCases: 0,
+};
+
+const sections = [
+  {
+    id: 'e2e-js',
+    title: 'E2E JS Test Scripts',
+    description: 'Zero-dependency Node.js end-to-end CLI, tutorial, and workspace test harnesses under scripts/.',
+    items: items.filter((i) => i.categoryId === 'e2e-js'),
+  },
+  {
+    id: 'cpp-suites',
+    title: 'C++ Unit & Integration Suites',
+    description: 'Headless QtTest / C++23 suites covering core, DAP, HPC/MPI, editor services, and UI subsystems under tests/.',
+    items: items.filter((i) => i.categoryId === 'cpp-suites'),
+  },
+  {
+    id: 'harnesses-fixtures',
+    title: 'Test Harnesses & Fixtures',
+    description: 'Stress soak harnesses, MPI chaos targets, captured GDB/MI fixtures, and Python build/packaging test scripts.',
+    items: items.filter((i) => i.categoryId === 'harnesses-fixtures'),
+  },
+].filter((s) => s.items.length > 0);
+
+const e2eMain = items.find((i) => i.path === 'scripts/e2e_cli_suite.mjs');
+const featured = [
+  ...(e2eMain ? [{
+    title: 'e2e_cli_suite.mjs',
+    description: e2eMain.description || 'End-to-end CLI and tutorial test runner.',
+    href: e2eMain.href,
+    icon: 'terminal',
+    badge: `${e2eMain.cases.length} E2E cases`,
+  }] : []),
+  ...items.filter((i) => i.categoryId === 'cpp-suites' && i.cases.length > 0)
+      .sort((a, b) => b.cases.length - a.cases.length)
+      .slice(0, 3)
+      .map((item) => ({
+        title: item.name,
+        description: item.description || `C++ test suite in ${item.dir}/`,
+        href: item.href,
+        icon: 'wrench',
+        badge: `${item.cases.length} cases`,
+      })),
+];
 
 const statItems = [
-  {label: 'Test Suites', value: String(groups.length)},
-  {label: 'Extracted Symbols', value: String(totalSymbols)},
-  {label: 'Source Scope', value: 'testing / tests'},
-  {label: 'Release', value: latestTag},
+  {label: 'C++ Test Suites', value: String(counts.cppSuites)},
+  {label: 'Harnesses & Fixtures', value: String(counts.harnessesAndFixtures)},
+  {label: 'E2E JS Scripts', value: String(counts.e2eJsScripts)},
+  {label: 'Indexed Cases & Helpers', value: String(counts.totalCases)},
 ];
 ---
 <ApiLayout
@@ -35,14 +85,14 @@ const statItems = [
     client:load
     kicker="Documentation / Reference / Testing"
     title="Testing Framework & Harness Reference"
-    description="Test suites, fixtures, and harness symbols isolated from production src/ namespaces and public ./include headers."
+    description="C++ unit and integration suites, stress harnesses, GDB/MI fixtures, and Node.js E2E CLI test scripts indexed from the GridLock repository."
     versionTag={latestTag}
     commitSha={commitSha}
     sourceTreeUrl={treeUrl}
     searchKind="cpp"
-    searchPlaceholder="Search testing harnesses and fixtures..."
+    searchPlaceholder="Search test suites, E2E cases, and harnesses..."
     stats={statItems}
-    featured={[]}
+    featured={featured}
     relatedBanner={{
       title: 'Looking for architecture and testing guides?',
       description: 'Read Developer Architecture & Testing in the Developer Guide.',
@@ -55,64 +105,46 @@ const statItems = [
     <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
     <span hidden data-pagefind-filter="kind:cpp"></span>
     <span hidden data-pagefind-meta="title:Testing Reference (testing)"></span>
-    {groups.length > 0 ? groups.map((group) => {
-      const anchor = group.file.replace(/[^a-zA-Z0-9_-]/g, '-');
-      const fileSourceUrl = commitSha ?
-        `${repositoryUrl}/blob/${commitSha}/${group.path}` : null;
-      return (
-        <section class="testing-ref-section">
-          <div class="testing-ref-head">
-            <h2 id={anchor}><code>{group.path}</code></h2>
-            {fileSourceUrl && (
-              <a
-                class="testing-ref-src"
-                href={fileSourceUrl}
-                rel="noopener noreferrer"
-              >
-                View source <ExternalLink size={13} aria-hidden="true" />
-              </a>
-            )}
-          </div>
-          <div class="cpp-table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Symbol</th>
-                  <th>Description</th>
-                </tr>
-              </thead>
-              <tbody>
-                {group.symbols.map((sym) => (
+    {sections.map((section) => (
+      <section class="testing-ref-section">
+        <div class="testing-ref-head">
+          <h2 id={section.id}>{section.title}</h2>
+          <span class="testing-ref-count">{section.items.length} files</span>
+        </div>
+        <p class="testing-ref-desc">{section.description}</p>
+        <div class="cpp-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Cases / Helpers</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {section.items.map((item) => {
+                const count = item.cases.length + item.exports.length;
+                return (
                   <tr>
                     <td>
-                      <a href={sym.href}><code>{sym.title}</code></a>
+                      <a href={item.href}><code>{item.path}</code></a>
                     </td>
-                    <td>{sym.brief || '—'}</td>
+                    <td>{count > 0 ? count : '—'}</td>
+                    <td>{item.description || `${item.lines} lines (${item.language})`}</td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      );
-    }) : (
-      <section class="testing-empty">
-        <h2>No extracted testing symbols in this snapshot</h2>
-        <p>
-          Testing targets and harnesses under <code>tests/</code> and{' '}
-          <code>testing/</code> are isolated into this scope so they never
-          pollute <code>src/</code> namespaces or public <code>./include</code>{' '}
-          headers. Run <code>pnpm api:generate</code> with MrDocs enabled to
-          populate extracted test harness symbols for this release.
-        </p>
-        {treeUrl && (
-          <p>
-            <a href={treeUrl} rel="noopener noreferrer">
-              Browse tests/ on GitHub <ExternalLink size={13} aria-hidden="true" />
-            </a>
-          </p>
-        )}
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
+    ))}
+    {treeUrl && (
+      <p class="testing-github-link">
+        <a href={treeUrl} rel="noopener noreferrer">
+          Browse tests/ on GitHub <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      </p>
     )}
   </article>
 </ApiLayout>
@@ -144,45 +176,20 @@ const statItems = [
     border: 0;
   }
 
-  .testing-ref-head h2 code {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    font-size: 1rem;
-    color: var(--ink);
-  }
-
-  .testing-ref-src {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  .testing-ref-count {
     font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--muted);
-    text-decoration: none;
   }
 
-  .testing-ref-src:hover {
-    color: var(--accent);
-  }
-
-  .testing-empty {
-    margin-top: 16px;
-    padding: 20px 22px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-  }
-
-  .testing-empty h2 {
-    margin: 0 0 8px;
-    font-size: 1.05rem;
-    border: 0;
-    padding: 0;
-  }
-
-  .testing-empty p {
+  .testing-ref-desc {
     margin: 0 0 10px;
+    max-width: 78ch;
+    font-size: 0.9rem;
     color: var(--muted);
+  }
+
+  .testing-github-link {
+    margin-top: 16px;
   }
 </style>

@@ -341,8 +341,10 @@ export default function CppReferenceSidebar({
   manifestUrl,
   currentRoute = '',
   activeScope = 'src',
+  baseHref = '/docs/cpp/',
 }) {
   const [hydrated, setHydrated] = React.useState(false);
+  const [activeRoute, setActiveRoute] = React.useState(currentRoute);
   const [fullData, setFullData] = React.useState(() =>
     (manifestUrl && clientManifestCache.get(manifestUrl)) || null);
   const [query, setQuery] = React.useState('');
@@ -353,7 +355,29 @@ export default function CppReferenceSidebar({
   const [openByKindGroups, setOpenByKindGroups] = React.useState(
       () => new Set(['types']));
 
+  const rootRef = React.useRef(null);
   const inputRef = React.useRef(null);
+
+  // Sync activeRoute when props change or Astro View Transitions swaps pages.
+  React.useEffect(() => {
+    setActiveRoute(currentRoute);
+  }, [currentRoute]);
+
+  React.useEffect(() => {
+    const onPageLoad = () => {
+      if (typeof window === 'undefined') {
+        return;
+      }
+      const pathname = window.location.pathname;
+      const prefix = baseHref.endsWith('/') ? baseHref : `${baseHref}/`;
+      if (pathname.startsWith(prefix)) {
+        const nextRoute = pathname.slice(prefix.length).replace(/\/+$/, '');
+        setActiveRoute(nextRoute);
+      }
+    };
+    document.addEventListener('astro:page-load', onPageLoad);
+    return () => document.removeEventListener('astro:page-load', onPageLoad);
+  }, [baseHref]);
 
   // Restore saved preferences on mount.
   React.useEffect(() => {
@@ -368,10 +392,10 @@ export default function CppReferenceSidebar({
     if (!manifestUrl) {
       return undefined;
     }
-    const applyScopeExpansion = (json) => {
+    const applyScopeExpansion = (json, route) => {
       const scopeData = json?.scopes?.[activeScope] || json;
       const init = computeInitialExpanded(
-          scopeData?.pinnedRoot, scopeData?.domains, currentRoute);
+          scopeData?.pinnedRoot, scopeData?.domains, route);
       setOpenNamespaces((prev) => new Set([...prev, ...init.openNamespaces]));
       setOpenKinds((prev) => new Set([...prev, ...init.openKinds]));
     };
@@ -379,7 +403,7 @@ export default function CppReferenceSidebar({
     if (clientManifestCache.has(manifestUrl)) {
       const cached = clientManifestCache.get(manifestUrl);
       setFullData(cached);
-      applyScopeExpansion(cached);
+      applyScopeExpansion(cached, activeRoute);
       return undefined;
     }
 
@@ -392,14 +416,49 @@ export default function CppReferenceSidebar({
           }
           clientManifestCache.set(manifestUrl, json);
           setFullData(json);
-          applyScopeExpansion(json);
+          applyScopeExpansion(json, activeRoute);
         })
         .catch(() => {});
 
     return () => {
       cancelled = true;
     };
-  }, [manifestUrl, currentRoute, activeScope]);
+  }, [manifestUrl, activeRoute, activeScope]);
+
+  // Only scroll active item into view if it lies outside the sidebar viewport.
+  React.useEffect(() => {
+    if (!fullData || !rootRef.current) {
+      return;
+    }
+    const container = rootRef.current.closest('aside.docs-sidebar');
+    if (!container) {
+      return;
+    }
+    const scrollKey = container.getAttribute('data-sidebar-scroll-key');
+    if (scrollKey && container.scrollTop === 0) {
+      try {
+        const saved = sessionStorage.getItem(`hpcdebug:sidebar-scroll:${scrollKey}`);
+        if (saved !== null) {
+          const top = Number(saved);
+          if (Number.isFinite(top) && top > 0) {
+            container.scrollTop = top;
+            return;
+          }
+        }
+      } catch {
+        // Ignore storage errors.
+      }
+    }
+    const activeLink = rootRef.current.querySelector('a[aria-current="page"]');
+    if (!activeLink) {
+      return;
+    }
+    const rect = activeLink.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    if (rect.top < containerRect.top || rect.bottom > containerRect.bottom) {
+      activeLink.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
+  }, [activeRoute, fullData]);
 
   const scopeData = fullData?.scopes?.[activeScope] ||
     (activeScope === 'src' ? (fullData || skeleton) : null);
@@ -525,6 +584,7 @@ export default function CppReferenceSidebar({
 
   return (
     <div
+      ref={rootRef}
       className={styles.root}
       data-hydrated={hydrated ? 'true' : 'false'}
       data-manifest-loaded={fullData ? 'true' : 'false'}
@@ -599,7 +659,7 @@ export default function CppReferenceSidebar({
             <div className={styles.domainGroup}>
               <NamespaceNode
                 node={filteredTree.pinnedRoot}
-                currentRoute={currentRoute}
+                currentRoute={activeRoute}
                 query={trimmedQuery}
                 hideDetail={hideDetail}
                 openNamespaces={openNamespaces}
@@ -617,7 +677,7 @@ export default function CppReferenceSidebar({
                 <NamespaceNode
                   key={node.name}
                   node={node}
-                  currentRoute={currentRoute}
+                  currentRoute={activeRoute}
                   query={trimmedQuery}
                   hideDetail={hideDetail}
                   openNamespaces={openNamespaces}
@@ -643,7 +703,7 @@ export default function CppReferenceSidebar({
             <NamespaceNode
               key={node.name}
               node={node}
-              currentRoute={currentRoute}
+              currentRoute={activeRoute}
               query={trimmedQuery}
               hideDetail={hideDetail}
               openNamespaces={openNamespaces}
@@ -693,7 +753,7 @@ export default function CppReferenceSidebar({
                       <ul className={styles.symbolList}>
                         {visible.map((sym) => {
                           const symActive = symbolMatchesRoute(
-                              sym.route, currentRoute);
+                              sym.route, activeRoute);
                           const shortNs = sym.namespace === '::' ?
                             '::' : sym.namespace.replace(/^gridlock::/, '');
                           return (

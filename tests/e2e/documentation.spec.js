@@ -206,9 +206,11 @@ test.describe('MrDocs C++ Source Reference integration', () => {
     await expect(reloadedRoot.getByRole('button', {name: 'By Kind'})).toHaveAttribute('aria-pressed', 'true');
     await expect(reloadedRoot.getByRole('checkbox')).not.toBeChecked();
 
-    // Switch to Flat mode cleanly.
+    // Switch to Flat mode cleanly, then return to Tree mode.
     await reloadedRoot.getByRole('button', {name: 'Flat'}).click();
     await expect(reloadedRoot.getByRole('button', {name: 'Flat'})).toHaveAttribute('aria-pressed', 'true');
+    await reloadedRoot.getByRole('button', {name: 'Tree'}).click();
+    await expect(reloadedRoot.getByRole('button', {name: 'Tree'})).toHaveAttribute('aria-pressed', 'true');
 
     // Verify plugin scope shows only ./include headers (no src gridlock::core leak, no C99 label).
     await page.goto('/docs/cpp/plugin/');
@@ -234,11 +236,36 @@ test.describe('MrDocs C++ Source Reference integration', () => {
     await page.goto('/docs/cpp/plugin-abi/');
     await expect(page).toHaveURL(/\/docs\/cpp\/plugin\/$/);
 
-    // Verify testing scope is isolated from src and plugin headers.
+    // Verify testing scope is populated with C++ suites, harnesses, and E2E JS scripts.
     await page.goto('/docs/cpp/testing/');
     const testingTree = page.locator('[data-manifest-loaded="true"][data-scope="testing"]');
     await expect(testingTree).toBeVisible({timeout: 10000});
     await expect(testingTree.locator('[data-namespace="gridlock::core"]')).toHaveCount(0);
     await expect(testingTree.locator('[data-namespace="include/gridlock/plugin_api.h"]')).toHaveCount(0);
+    await expect(testingTree).toContainText('C++ Unit & Integration Suites');
+    await expect(testingTree).toContainText('Test Harnesses & Fixtures');
+    await expect(testingTree).toContainText('E2E JS Test Scripts');
+    await expect(testingTree.locator('[data-namespace="scripts/e2e_cli_suite.mjs"]')).toBeVisible();
+
+    // Verify sidebar scroll persists across same-scope navigation and resets on section switch.
+    const testingAside = page.getByRole('complementary', {name: 'C++ Source Reference navigation'});
+    await testingAside.evaluate((el) => {
+      el.scrollTop = 320;
+    });
+    const scrolledBefore = await testingAside.evaluate((el) => el.scrollTop);
+    expect(scrolledBefore).toBeGreaterThan(100);
+    await testingTree.locator('[data-namespace="scripts/e2e_cli_suite.mjs"] a').click();
+    await expect(page).toHaveURL(/\/docs\/cpp\/testing\/scripts\/e2e_cli_suite\/$/);
+    await expect(page.locator('.api-article')).toContainText('cli/help-banner');
+    await expect(page.locator('.api-article')).toContainText('--filter');
+    const scrolledAfter = await testingAside.evaluate((el) => el.scrollTop);
+    expect(scrolledAfter).toBeGreaterThan(100);
+
+    // Switching top-level section resets sidebar scroll to 0.
+    await testingAside.getByRole('link', {name: /plugin · Public Headers/}).click();
+    await expect(page).toHaveURL(/\/docs\/cpp\/plugin\/$/);
+    const resetTop = await page.getByRole('complementary', {name: 'C++ Source Reference navigation'})
+        .evaluate((el) => el.scrollTop);
+    expect(resetTop).toBe(0);
   });
 });
