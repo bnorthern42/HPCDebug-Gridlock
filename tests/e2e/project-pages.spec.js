@@ -1,12 +1,10 @@
 import {expect, test} from '@playwright/test';
 
-import {validateVersionFile} from '../../tooling/commands/discover-versions.js';
+import {latestTag} from '../helpers/stable-release.js';
 import {readRoadmapSnapshot} from '../../tooling/commands/roadmap.js';
 import {roadmapSnapshotPath} from '../../config/roadmap.js';
 import {loadReleasesCache} from '../../src/content/releases.js';
 import {renderGitHubMarkdown} from '../../tooling/lib/github/markdown.js';
-
-const {latest: latestTag} = validateVersionFile();
 
 test.describe('Downloads and project pages', () => {
   test('renders verified releases and interactive asset selection on /download/', async ({page}) => {

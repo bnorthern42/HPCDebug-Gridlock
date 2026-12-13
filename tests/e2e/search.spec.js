@@ -1,8 +1,6 @@
 import {expect, test} from '@playwright/test';
 
-import {validateVersionFile} from '../../tooling/commands/discover-versions.js';
-
-const {latest: latestTag} = validateVersionFile();
+import {latestTag} from '../helpers/stable-release.js';
 
 test.describe('Pagefind documentation and C++ Source Reference search', () => {
   test('opens with Ctrl+K, manages focus, and closes with Escape', async ({page}) => {
