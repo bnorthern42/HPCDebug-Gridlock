@@ -50,6 +50,11 @@ export default defineConfig({
           tag: 'meta',
           attrs: {name: 'twitter:image', content: 'https://hpcdebug.com/og-card.png?v=1'},
         },
+        {
+          tag: 'script',
+          content:
+            'try{const t=localStorage.getItem("hpcdebug-theme")||localStorage.getItem("starlight-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;localStorage.setItem("hpcdebug-theme",t);localStorage.setItem("starlight-theme",t);}}catch{}',
+        },
       ],
       customCss: [
         './src/styles/global.css',

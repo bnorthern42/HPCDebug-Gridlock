@@ -4,14 +4,20 @@ import * as Icons from 'lucide-react';
 import styles from './ThemeToggle.module.css';
 
 const STORAGE_KEY = 'hpcdebug-theme';
+const STARLIGHT_STORAGE_KEY = 'starlight-theme';
 
 export default function ThemeToggle() {
   const [light, setLight] = React.useState(false);
   const [hydrated, setHydrated] = React.useState(false);
 
   React.useEffect(() => {
-    setLight(document.documentElement.dataset.theme === 'light');
+    const sync = () => {
+      setLight(document.documentElement.dataset.theme === 'light');
+    };
+    sync();
     setHydrated(true);
+    document.addEventListener('astro:after-swap', sync);
+    return () => document.removeEventListener('astro:after-swap', sync);
   }, []);
 
   function toggle() {
@@ -21,6 +27,7 @@ export default function ThemeToggle() {
     setLight(next);
     try {
       localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem(STARLIGHT_STORAGE_KEY, theme);
     } catch {
       // The selected theme still applies for this page.
     }

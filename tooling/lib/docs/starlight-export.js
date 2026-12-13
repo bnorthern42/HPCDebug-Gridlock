@@ -411,6 +411,44 @@ function rewriteMarkdownReferences(markdown, sourcePath, lookup) {
   return rewritten.join('\n');
 }
 
+function convertThemePictures(markdown) {
+  const parts = String(markdown || '').split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g);
+  return parts.map((segment, index) => {
+    if (index % 2 === 1) {
+      return segment;
+    }
+    return segment.replace(/<picture\b[^>]*>([\s\S]*?)<\/picture>/gi, (full, inner) => {
+      const darkMatch = inner.match(
+          /<source\b[^>]*prefers-color-scheme:\s*dark[^>]*\bsrcset="([^"]+)"/i) ||
+        inner.match(
+            /<source\b[^>]*\bsrcset="([^"]+)"[^>]*prefers-color-scheme:\s*dark/i);
+      const lightMatch = inner.match(
+          /<source\b[^>]*prefers-color-scheme:\s*light[^>]*\bsrcset="([^"]+)"/i) ||
+        inner.match(
+            /<source\b[^>]*\bsrcset="([^"]+)"[^>]*prefers-color-scheme:\s*light/i);
+      const imgMatch = inner.match(/<img\b([^>]*)>/i);
+      if (!darkMatch || !lightMatch || !imgMatch) {
+        return full;
+      }
+      const darkSrc = darkMatch[1].trim().split(/\s+/)[0];
+      const lightSrc = lightMatch[1].trim().split(/\s+/)[0];
+      const baseAttrs = imgMatch[1]
+          .replace(/\s*\/\s*$/, '')
+          .replace(/\bsrc="[^"]*"/i, '')
+          .replace(/\bloading="[^"]*"/i, '')
+          .replace(/\bdecoding="[^"]*"/i, '')
+          .trim();
+      const extra = baseAttrs ? `${baseAttrs} ` : '';
+      return `<span class="doc-theme-variant" data-doc-theme="dark">` +
+        `<img ${extra}src="${escapeHtml(darkSrc)}" loading="lazy" decoding="async" />` +
+        `</span>` +
+        `<span class="doc-theme-variant" data-doc-theme="light">` +
+        `<img ${extra}src="${escapeHtml(lightSrc)}" loading="lazy" decoding="async" />` +
+        `</span>`;
+    });
+  }).join('');
+}
+
 /**
  * Exports canonical latest stable GridLock Markdown guides into Starlight's
  * src/content/docs/docs/ directory so Starlight renders /docs/user/<slug>/
@@ -466,7 +504,8 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
     const withMermaid = convertMermaidBlocks(withDirectives);
     const withVideos = convertCuratedYouTubeLists(withMermaid);
     const withLangs = normalizeFenceLanguages(withVideos);
-    const body = rewriteMarkdownReferences(withLangs, doc.sourcePath, lookup);
+    const withLinks = rewriteMarkdownReferences(withLangs, doc.sourcePath, lookup);
+    const body = convertThemePictures(withLinks);
     const description = extractDescription(withoutH1, doc.title);
     const order = CANONICAL_ORDER.get(doc.sourcePath);
     const label = doc.navTitle || doc.title;

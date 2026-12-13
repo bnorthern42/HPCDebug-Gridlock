@@ -79,12 +79,19 @@ header.header .site-header {
 }
 
 /* Crisp screenshot and <picture> presentation inside Starlight Markdown */
-.sl-markdown-content picture {
+.sl-markdown-content picture,
+.sl-markdown-content .doc-theme-variant {
   display: block;
   margin-block: 1.5rem;
 }
 
+:root[data-theme='dark'] .sl-markdown-content .doc-theme-variant[data-doc-theme='light'],
+:root[data-theme='light'] .sl-markdown-content .doc-theme-variant[data-doc-theme='dark'] {
+  display: none;
+}
+
 .sl-markdown-content picture img,
+.sl-markdown-content .doc-theme-variant img,
 .sl-markdown-content > p > img {
   border-radius: var(--radius);
   border: 1px solid var(--border);
@@ -102,4 +109,25 @@ header.header .site-header {
   border: 1px solid var(--border);
   border-radius: 4px;
   font-size: 0.85em;
+}
+
+/* Make links inside Starlight documentation articles clearly recognizable */
+.sl-markdown-content a:not(.sl-anchor-link) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  transition: color 120ms ease, text-decoration-color 120ms ease;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link):hover,
+.sl-markdown-content a:not(.sl-anchor-link):focus-visible {
+  color: var(--accent-hover, var(--accent));
+  text-decoration-color: currentColor;
+}
+
+.sl-markdown-content a:not(.sl-anchor-link) > code {
+  color: inherit;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }

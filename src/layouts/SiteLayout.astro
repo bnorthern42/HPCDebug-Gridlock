@@ -44,9 +44,12 @@ const ogImage = new URL(image, Astro.site);
       (function () {
         function applyTheme() {
           try {
-            const theme = localStorage.getItem('hpcdebug-theme');
+            const theme = localStorage.getItem('hpcdebug-theme') ||
+              localStorage.getItem('starlight-theme');
             if (theme === 'light' || theme === 'dark') {
               document.documentElement.dataset.theme = theme;
+              localStorage.setItem('hpcdebug-theme', theme);
+              localStorage.setItem('starlight-theme', theme);
             }
           } catch {
             // Storage can be unavailable in restricted browsing environments.

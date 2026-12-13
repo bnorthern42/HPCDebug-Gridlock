@@ -125,8 +125,8 @@ test.describe('Version navigation, redirects, and theme selection', () => {
     await expect(page).toHaveURL(/\/docs\/user\/quickstart-and-workflows\/$/);
   });
 
-  test('persists theme selection across documentation navigation', async ({page}) => {
-    await page.goto('/docs/');
+  test('persists theme selection across homepage, docs hub, and Starlight guides', async ({page}) => {
+    await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     const toggle = page.getByRole('button', {name: 'Switch to light theme'});
@@ -134,9 +134,23 @@ test.describe('Version navigation, redirects, and theme selection', () => {
     await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('link', {name: /User Documentation/}).click();
-    await expect(page).toHaveURL(/\/docs\/user\/$/);
+    await page.goto('/docs/');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.goto('/docs/user/quickstart-and-workflows/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('[data-doc-theme="light"]').first()).toBeVisible();
+    await expect(page.locator('[data-doc-theme="dark"]').first()).toBeHidden();
+
+    const darkToggle = page.getByRole('button', {name: 'Switch to dark theme'});
+    await expect(darkToggle).toHaveAttribute('data-hydrated', 'true');
+    await darkToggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('[data-doc-theme="dark"]').first()).toBeVisible();
+    await expect(page.locator('[data-doc-theme="light"]').first()).toBeHidden();
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 });
 
