@@ -19,4 +19,12 @@ import SiteLayout from '../layouts/SiteLayout.astro';
       <a class="button" href="/">Home</a>
     </div>
   </section>
+  <script is:inline>
+    if (window.location.pathname.startsWith('/docs/api/')) {
+      window.location.replace(
+        '/docs/cpp/' + window.location.pathname.slice('/docs/api/'.length) +
+        window.location.search + window.location.hash,
+      );
+    }
+  </script>
 </SiteLayout>

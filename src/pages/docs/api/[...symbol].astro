@@ -8,7 +8,7 @@ export function getStaticPaths() {
     return [];
   }
   return manifest.routes
-      .filter((entry) => entry.route !== '')
+      .filter((entry) => entry.route !== '' && entry.route.split('/').length <= 3)
       .map((entry) => ({
         params: {symbol: entry.route},
         props: {
