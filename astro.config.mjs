@@ -32,8 +32,9 @@ export default defineConfig({
             {label: 'Documentation Hub', link: '/docs/'},
             {label: 'User Guide Portal', link: '/docs/user/'},
             {label: 'Developer Guide Portal', link: '/docs/developer/'},
-            {label: 'C++ Source Reference', link: '/docs/cpp/'},
-            {label: 'Plugin C99 ABI Reference', link: '/docs/cpp/plugin-abi/'},
+            {label: 'C++ Reference (src)', link: '/docs/cpp/'},
+            {label: 'Testing Reference', link: '/docs/cpp/testing/'},
+            {label: 'Plugin ABI & Headers', link: '/docs/cpp/plugin/'},
           ],
         },
         {

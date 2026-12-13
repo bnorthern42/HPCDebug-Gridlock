@@ -33,10 +33,13 @@ export function buildMrDocsConfig({
     `  - ${path.join(snapshotDir, 'src')}`,
     `  - ${path.join(snapshotDir, 'include')}`,
     `  - ${path.join(snapshotDir, 'plugins')}`,
+    ...(fs.existsSync(path.join(snapshotDir, 'tests')) ?
+      [`  - ${path.join(snapshotDir, 'tests')}`] : []),
+    ...(fs.existsSync(path.join(snapshotDir, 'testing')) ?
+      [`  - ${path.join(snapshotDir, 'testing')}`] : []),
     'recursive: true',
     'exclude:',
     `  - ${path.join(snapshotDir, 'external')}`,
-    `  - ${path.join(snapshotDir, 'tests')}`,
     `  - ${path.join(snapshotDir, 'tutorial')}`,
     `  - ${path.join(snapshotDir, 'examples')}`,
     'extract-all: true',

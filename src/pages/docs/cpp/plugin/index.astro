@@ -1,0 +1,166 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import DocsPortalLanding from '../../../../components/DocsPortalLanding.jsx';
+import {loadPluginHeaderGroups} from '../../../../content/api.js';
+import {versionIndex} from '../../../../content/documentation.js';
+import {repositoryUrl} from '../../../../content/gridlock.js';
+import ApiLayout from '../../../../layouts/ApiLayout.astro';
+
+const latestRelease = versionIndex.latestRelease;
+const latestTag = latestRelease?.tag ?? 'Latest';
+const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const {manifest, groups, totalSymbols} = loadPluginHeaderGroups('latest');
+const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
+const treeUrl = commitSha ?
+  `${repositoryUrl}/tree/${commitSha}/include` : null;
+
+const featured = groups.slice(0, 4).map((group) => ({
+  title: group.header,
+  description: group.description,
+  href: `#${group.header.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
+  icon: 'plug',
+  badge: `${group.symbols.length} symbols`,
+}));
+
+const statItems = [
+  {label: 'Public Headers', value: String(groups.length)},
+  {label: 'Exported Symbols', value: String(totalSymbols)},
+  {label: 'Header Root', value: './include'},
+  {label: 'Release', value: latestTag},
+];
+---
+<ApiLayout
+  title="Plugin ABI & Headers (./include)"
+  symbolRoute="plugin"
+  activeScope="plugin"
+  versionId="latest"
+  versionLabel={versionLabel}
+  commitSha={commitSha}
+>
+  <DocsPortalLanding
+    client:load
+    kicker="Documentation / Reference / Plugin ABI & Headers"
+    title="Plugin ABI & Public Headers"
+    description="All public headers under ./include from the repository root — host API tables, structs, callbacks, enums, and SDK interfaces separated from internal src/ C++ namespaces."
+    versionTag={latestTag}
+    commitSha={commitSha}
+    sourceTreeUrl={treeUrl}
+    searchKind="cpp"
+    searchPlaceholder="Search public headers, structs, callbacks, and plugin symbols..."
+    stats={statItems}
+    featured={featured}
+    relatedBanner={{
+      title: 'Looking for plugin authoring guides and examples?',
+      description: 'Read the Plugin API v2.0 Hub and Plugin Authoring Guides in Developer Documentation.',
+      href: '/docs/developer/plugin-api-hub/',
+      icon: 'wrench',
+    }}
+  />
+
+  <article class="docs-article api-article plugin-abi-tables" data-pagefind-body>
+    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+    <span hidden data-pagefind-filter="kind:cpp"></span>
+    <span hidden data-pagefind-meta="title:Plugin ABI & Headers (./include)"></span>
+    {groups.map((group) => {
+      const anchor = group.header.replace(/[^a-zA-Z0-9_-]/g, '-');
+      const headerSourceUrl = commitSha ?
+        `${repositoryUrl}/blob/${commitSha}/${group.path}` : null;
+      return (
+        <section class="plugin-abi-section">
+          <div class="plugin-abi-head">
+            <h2 id={anchor}><code>{group.path}</code></h2>
+            {headerSourceUrl && (
+              <a
+                class="plugin-abi-src"
+                href={headerSourceUrl}
+                rel="noopener noreferrer"
+              >
+                View header <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <p class="plugin-abi-desc">{group.description}</p>
+          <div class="cpp-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.symbols.map((sym) => (
+                  <tr>
+                    <td>
+                      <a href={sym.href}><code>{sym.title}</code></a>
+                    </td>
+                    <td>{sym.brief || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    })}
+  </article>
+</ApiLayout>
+
+<style>
+  .plugin-abi-tables {
+    margin-top: 24px;
+    padding-top: 8px;
+  }
+
+  .plugin-abi-section {
+    margin-bottom: 28px;
+  }
+
+  .plugin-abi-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    margin: 24px 0 8px;
+    padding-bottom: 6px;
+  }
+
+  .plugin-abi-head h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .plugin-abi-head h2 code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .plugin-abi-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .plugin-abi-src:hover {
+    color: var(--accent);
+  }
+
+  .plugin-abi-desc {
+    margin: 0 0 10px;
+    max-width: 78ch;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+</style>

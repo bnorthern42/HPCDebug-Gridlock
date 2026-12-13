@@ -28,8 +28,9 @@ test.describe('Documentation IA, section switcher, and contextual navigation', (
     await page.goto('/docs/developer/plugin-api-hub/');
 
     const sidebar = page.getByRole('navigation', {name: 'Main', exact: true});
-    await expect(sidebar.getByRole('link', {name: 'C++ Source Reference'})).toHaveAttribute('href', '/docs/cpp/');
-    await expect(sidebar.getByRole('link', {name: 'Plugin C99 ABI Reference'})).toHaveAttribute('href', '/docs/cpp/plugin-abi/');
+    await expect(sidebar.getByRole('link', {name: 'C++ Reference (src)'})).toHaveAttribute('href', '/docs/cpp/');
+    await expect(sidebar.getByRole('link', {name: 'Testing Reference'})).toHaveAttribute('href', '/docs/cpp/testing/');
+    await expect(sidebar.getByRole('link', {name: 'Plugin ABI & Headers'})).toHaveAttribute('href', '/docs/cpp/plugin/');
   });
 
   test('supports Starlight sidebar navigation and previous/next pagination', async ({page}) => {
@@ -170,5 +171,63 @@ test.describe('MrDocs C++ Source Reference integration', () => {
 
     await page.goto('/docs/v0.14.1/cpp/');
     await expect(page.locator('.docs-article')).toContainText('not-generated');
+  });
+
+  test('renders nested MrDocs sidebar with auto-expand, live filter, view modes, and detail toggle', async ({page}) => {
+    await page.goto('/docs/cpp/gridlock/core/execution/TriggerScope/');
+    const sidebar = page.getByRole('complementary', {name: 'C++ Source Reference navigation'});
+    const treeRoot = sidebar.locator('[data-manifest-loaded="true"]');
+    await expect(treeRoot).toBeVisible({timeout: 10000});
+
+    // Ancestor path and Types sub-group auto-expand with active TriggerScope highlighted.
+    const activeSym = treeRoot.locator('a[aria-current="page"]');
+    await expect(activeSym).toBeVisible();
+    await expect(activeSym).toContainText('TriggerScope');
+
+    // detail namespaces are hidden by default and appear when unchecked.
+    await expect(treeRoot.locator('[data-namespace="gridlock::core::detail"]')).toHaveCount(0);
+    const hideDetail = treeRoot.getByRole('checkbox');
+    await expect(hideDetail).toBeChecked();
+    await hideDetail.uncheck();
+    await expect(treeRoot.locator('[data-namespace="gridlock::core::detail"]')).toBeVisible();
+
+    // Live filter narrows tree, highlights matches, and Esc resets it.
+    const filterInput = treeRoot.getByLabel('Filter symbols');
+    await filterInput.fill('ActionPipeline');
+    await expect(treeRoot.locator('mark').first()).toContainText('ActionPipeline');
+    await filterInput.press('Escape');
+    await expect(filterInput).toHaveValue('');
+
+    // Switching view modes updates layout and persists across reload.
+    await treeRoot.getByRole('button', {name: 'By Kind'}).click();
+    await expect(treeRoot.getByRole('button', {name: 'By Kind'})).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    const reloadedRoot = page.locator('[data-manifest-loaded="true"]');
+    await expect(reloadedRoot.getByRole('button', {name: 'By Kind'})).toHaveAttribute('aria-pressed', 'true');
+    await expect(reloadedRoot.getByRole('checkbox')).not.toBeChecked();
+
+    // Switch to Flat mode cleanly.
+    await reloadedRoot.getByRole('button', {name: 'Flat'}).click();
+    await expect(reloadedRoot.getByRole('button', {name: 'Flat'})).toHaveAttribute('aria-pressed', 'true');
+
+    // Verify plugin scope shows only ./include headers (no src gridlock::core leak, no C99 label).
+    await page.goto('/docs/cpp/plugin/');
+    const pluginSidebar = page.getByRole('complementary', {name: 'C++ Source Reference navigation'});
+    await expect(pluginSidebar).not.toContainText('Plugin C99 ABI');
+    const pluginTree = pluginSidebar.locator('[data-manifest-loaded="true"][data-scope="plugin"]');
+    await expect(pluginTree).toBeVisible({timeout: 10000});
+    await expect(pluginTree.locator('[data-namespace="include/gridlock/plugin_api.h"]')).toBeVisible();
+    await expect(pluginTree.locator('[data-namespace="gridlock::core"]')).toHaveCount(0);
+
+    // Verify legacy /docs/cpp/plugin-abi/ redirects to /docs/cpp/plugin/.
+    await page.goto('/docs/cpp/plugin-abi/');
+    await expect(page).toHaveURL(/\/docs\/cpp\/plugin\/$/);
+
+    // Verify testing scope is isolated from src and plugin headers.
+    await page.goto('/docs/cpp/testing/');
+    const testingTree = page.locator('[data-manifest-loaded="true"][data-scope="testing"]');
+    await expect(testingTree).toBeVisible({timeout: 10000});
+    await expect(testingTree.locator('[data-namespace="gridlock::core"]')).toHaveCount(0);
+    await expect(testingTree.locator('[data-namespace="include/gridlock/plugin_api.h"]')).toHaveCount(0);
   });
 });

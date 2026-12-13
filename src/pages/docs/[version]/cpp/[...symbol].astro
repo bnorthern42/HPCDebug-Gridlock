@@ -5,6 +5,7 @@ import {
   loadApiPageHtml,
   splitQualifiedSymbol,
 } from '../../../../content/api.js';
+import {getSymbolScope} from '../../../../content/cpp-sidebar.js';
 import {versionIndex} from '../../../../content/documentation.js';
 import {cppScreenshots, screenshotRelease} from '../../../../content/screenshots.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
@@ -42,11 +43,13 @@ const html = loadApiPageHtml(versionId, entry.file);
 const screenshot = commitSha === screenshotRelease ?
   cppScreenshots[entry.route] : undefined;
 const symbolParts = splitQualifiedSymbol(entry.title);
+const activeScope = getSymbolScope(versionId, entry.route);
 const indexable = versionId !== versionIndex.latest;
 ---
 <ApiLayout
   title={entry.title}
   symbolRoute={entry.route}
+  activeScope={activeScope}
   versionId={versionId}
   versionLabel={versionLabel}
   namespaces={namespaces}

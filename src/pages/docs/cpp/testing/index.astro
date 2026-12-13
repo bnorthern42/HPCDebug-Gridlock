@@ -1,0 +1,188 @@
+---
+import {ExternalLink} from 'lucide-react';
+
+import DocsPortalLanding from '../../../../components/DocsPortalLanding.jsx';
+import {loadTestingGroups} from '../../../../content/api.js';
+import {versionIndex} from '../../../../content/documentation.js';
+import {repositoryUrl} from '../../../../content/gridlock.js';
+import ApiLayout from '../../../../layouts/ApiLayout.astro';
+
+const latestRelease = versionIndex.latestRelease;
+const latestTag = latestRelease?.tag ?? 'Latest';
+const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
+const versionFilter = latestRelease?.id ?? 'latest';
+const {manifest, groups, totalSymbols} = loadTestingGroups('latest');
+const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
+const treeUrl = commitSha ?
+  `${repositoryUrl}/tree/${commitSha}/tests` : null;
+
+const statItems = [
+  {label: 'Test Suites', value: String(groups.length)},
+  {label: 'Extracted Symbols', value: String(totalSymbols)},
+  {label: 'Source Scope', value: 'testing / tests'},
+  {label: 'Release', value: latestTag},
+];
+---
+<ApiLayout
+  title="Testing Reference (testing)"
+  symbolRoute="testing"
+  activeScope="testing"
+  versionId="latest"
+  versionLabel={versionLabel}
+  commitSha={commitSha}
+>
+  <DocsPortalLanding
+    client:load
+    kicker="Documentation / Reference / Testing"
+    title="Testing Framework & Harness Reference"
+    description="Test suites, fixtures, and harness symbols isolated from production src/ namespaces and public ./include headers."
+    versionTag={latestTag}
+    commitSha={commitSha}
+    sourceTreeUrl={treeUrl}
+    searchKind="cpp"
+    searchPlaceholder="Search testing harnesses and fixtures..."
+    stats={statItems}
+    featured={[]}
+    relatedBanner={{
+      title: 'Looking for architecture and testing guides?',
+      description: 'Read Developer Architecture & Testing in the Developer Guide.',
+      href: '/docs/developer/developer-architecture-and-testing/',
+      icon: 'wrench',
+    }}
+  />
+
+  <article class="docs-article api-article testing-ref-tables" data-pagefind-body>
+    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
+    <span hidden data-pagefind-filter="kind:cpp"></span>
+    <span hidden data-pagefind-meta="title:Testing Reference (testing)"></span>
+    {groups.length > 0 ? groups.map((group) => {
+      const anchor = group.file.replace(/[^a-zA-Z0-9_-]/g, '-');
+      const fileSourceUrl = commitSha ?
+        `${repositoryUrl}/blob/${commitSha}/${group.path}` : null;
+      return (
+        <section class="testing-ref-section">
+          <div class="testing-ref-head">
+            <h2 id={anchor}><code>{group.path}</code></h2>
+            {fileSourceUrl && (
+              <a
+                class="testing-ref-src"
+                href={fileSourceUrl}
+                rel="noopener noreferrer"
+              >
+                View source <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <div class="cpp-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.symbols.map((sym) => (
+                  <tr>
+                    <td>
+                      <a href={sym.href}><code>{sym.title}</code></a>
+                    </td>
+                    <td>{sym.brief || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    }) : (
+      <section class="testing-empty">
+        <h2>No extracted testing symbols in this snapshot</h2>
+        <p>
+          Testing targets and harnesses under <code>tests/</code> and{' '}
+          <code>testing/</code> are isolated into this scope so they never
+          pollute <code>src/</code> namespaces or public <code>./include</code>{' '}
+          headers. Run <code>pnpm api:generate</code> with MrDocs enabled to
+          populate extracted test harness symbols for this release.
+        </p>
+        {treeUrl && (
+          <p>
+            <a href={treeUrl} rel="noopener noreferrer">
+              Browse tests/ on GitHub <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          </p>
+        )}
+      </section>
+    )}
+  </article>
+</ApiLayout>
+
+<style>
+  .testing-ref-tables {
+    margin-top: 24px;
+    padding-top: 8px;
+  }
+
+  .testing-ref-section {
+    margin-bottom: 28px;
+  }
+
+  .testing-ref-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    margin: 24px 0 8px;
+    padding-bottom: 6px;
+  }
+
+  .testing-ref-head h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .testing-ref-head h2 code {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .testing-ref-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .testing-ref-src:hover {
+    color: var(--accent);
+  }
+
+  .testing-empty {
+    margin-top: 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .testing-empty h2 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    border: 0;
+    padding: 0;
+  }
+
+  .testing-empty p {
+    margin: 0 0 10px;
+    color: var(--muted);
+  }
+</style>

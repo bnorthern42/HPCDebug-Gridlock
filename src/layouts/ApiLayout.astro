@@ -1,10 +1,12 @@
 ---
-import {Code2, Plug, Wrench} from 'lucide-react';
+import {Code2, FlaskConical, Plug, Wrench} from 'lucide-react';
 
 import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
+import CppReferenceSidebar from '../components/CppReferenceSidebar.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import VersionSelector from '../components/VersionSelector.jsx';
+import {loadCppSidebarManifest} from '../content/cpp-sidebar.js';
 import {versionIndex} from '../content/documentation.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
@@ -14,6 +16,7 @@ const latestTag = versionIndex.latestRelease?.tag ?? 'Latest';
 const {
   title,
   symbolRoute = '',
+  activeScope = 'src',
   versionId = 'latest',
   versionLabel = `Latest (${latestTag})`,
   namespaces = [],
@@ -47,7 +50,13 @@ const devDocsHref = versionId === 'latest' ?
 const cppIndexHref = versionId === 'latest' ?
   '/docs/cpp/' :
   `/docs/${encodeURIComponent(versionId)}/cpp/`;
-const pluginAbiHref = '/docs/cpp/plugin-abi/';
+const pluginHref = versionId === 'latest' ?
+  '/docs/cpp/plugin/' :
+  `/docs/${encodeURIComponent(versionId)}/cpp/`;
+const testingHref = versionId === 'latest' ?
+  '/docs/cpp/testing/' :
+  `/docs/${encodeURIComponent(versionId)}/cpp/`;
+const sidebarData = loadCppSidebarManifest(versionId);
 ---
 <SiteLayout
   title={`${title} — GridLock C++ Source Reference`}
@@ -56,31 +65,52 @@ const pluginAbiHref = '/docs/cpp/plugin-abi/';
   <DocsSectionSwitcher versionId={versionId} activeSection="cpp" />
   <div class="shell docs-layout api-layout">
     <aside class="docs-sidebar" aria-label="C++ Source Reference navigation">
-      <VersionSelector client:load currentVersion={versionId} versions={cppVersions} />
       <nav class="api-nav" aria-label="C++ Reference sections">
         <a
           class="api-nav-link"
           href={cppIndexHref}
-          aria-current={!symbolRoute ? 'page' : undefined}
+          aria-current={activeScope === 'src' && !symbolRoute ? 'page' : undefined}
         >
           <Code2 size={15} aria-hidden="true" />
-          <span>C++ Reference overview</span>
+          <span>src · C++ Reference</span>
         </a>
         {versionId === 'latest' && (
           <a
             class="api-nav-link"
-            href={pluginAbiHref}
-            aria-current={symbolRoute === 'plugin-abi' ? 'page' : undefined}
+            href={testingHref}
+            aria-current={activeScope === 'testing' && symbolRoute === 'testing' ? 'page' : undefined}
+          >
+            <FlaskConical size={15} aria-hidden="true" />
+            <span>testing · Test Harness</span>
+          </a>
+        )}
+        {versionId === 'latest' && (
+          <a
+            class="api-nav-link"
+            href={pluginHref}
+            aria-current={activeScope === 'plugin' && symbolRoute === 'plugin' ? 'page' : undefined}
           >
             <Plug size={15} aria-hidden="true" />
-            <span>Plugin C99 ABI</span>
+            <span>plugin · Public Headers</span>
           </a>
         )}
         <a class="api-nav-link" href={devDocsHref}>
           <Wrench size={15} aria-hidden="true" />
           <span>Developer Guide</span>
         </a>
-        {namespaces.length > 0 && (
+      </nav>
+      <VersionSelector client:load currentVersion={versionId} versions={cppVersions} />
+      {sidebarData.manifestUrl ? (
+        <nav class="api-nav" aria-label="C++ Reference namespaces">
+          <CppReferenceSidebar
+            client:load
+            manifestUrl={sidebarData.manifestUrl}
+            currentRoute={symbolRoute}
+            activeScope={activeScope}
+          />
+        </nav>
+      ) : namespaces.length > 0 && (
+        <nav class="api-nav" aria-label="C++ Reference namespaces">
           <details class="api-namespaces" open>
             <summary>Namespaces ({namespaces.length})</summary>
             <ul class="api-ns-list">
@@ -96,8 +126,8 @@ const pluginAbiHref = '/docs/cpp/plugin-abi/';
               ))}
             </ul>
           </details>
-        )}
-      </nav>
+        </nav>
+      )}
     </aside>
     <div class="docs-content">
       <nav class="docs-breadcrumb" aria-label="Breadcrumb">

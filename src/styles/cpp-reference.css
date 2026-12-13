@@ -3,7 +3,7 @@
 
 .api-layout {
   display: grid;
-  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 316px) minmax(0, 1fr);
   gap: clamp(20px, 2.8vw, 44px);
   align-items: start;
 }

@@ -91,21 +91,38 @@ const PLUGIN_HEADER_ORDER = [
 ];
 
 const PLUGIN_HEADER_DESCRIPTIONS = {
-  'plugin_api.h': 'Entry-point contract, ABI version, host API root table, and plugin descriptor.',
-  'plugin_core_api.h': 'Allocator, logging, workspace paths, trust state, and deferred callbacks.',
-  'plugin_buf_api.h': 'Buffer handles, text edits, virtual buffers, and AnchorStore extmarks.',
-  'plugin_keymap_api.h': 'Command registry, modal/chord keymap trie bindings, and dispatch hooks.',
-  'plugin_autocmd_api.h': 'Lifecycle, buffer, and debugger autocmd subscriptions and event payloads.',
-  'plugin_dbg_api.h': 'Async GDB/MI queries, memory/register reads, event points, and type visualizers.',
-  'plugin_ui_api.h': 'Declarative plugin panels, custom canvases, colormaps, and status badges.',
-  'plugin_editor_extras_api.h': 'Diagnostics, squiggles, marks, registers, and auxiliary editor surfaces.',
+  'include/gridlock/plugin_api.h': 'Entry-point contract, ABI version, host API root table, and plugin descriptor.',
+  'include/gridlock/plugin_core_api.h': 'Allocator, logging, workspace paths, trust state, and deferred callbacks.',
+  'include/gridlock/plugin_buf_api.h': 'Buffer handles, text edits, virtual buffers, and AnchorStore extmarks.',
+  'include/gridlock/plugin_keymap_api.h': 'Command registry, modal/chord keymap trie bindings, and dispatch hooks.',
+  'include/gridlock/plugin_autocmd_api.h': 'Lifecycle, buffer, and debugger autocmd subscriptions and event payloads.',
+  'include/gridlock/plugin_dbg_api.h': 'Async GDB/MI queries, memory/register reads, event points, and type visualizers.',
+  'include/gridlock/plugin_ui_api.h': 'Declarative plugin panels, custom canvases, colormaps, and status badges.',
+  'include/gridlock/plugin_editor_extras_api.h': 'Diagnostics, squiggles, marks, registers, and auxiliary editor surfaces.',
 };
 
+/** Extracts the repo-relative source file path from a MrDocs HTML fragment. */
+export function extractSourceFilePath(html) {
+  if (typeof html !== 'string' || !html) {
+    return '';
+  }
+  const match = html.match(/\/blob\/[0-9a-f]{40}\/([^"#?]+)/i);
+  if (!match) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
 /**
- * Groups MrDocs-extracted C99 Plugin ABI symbols declared under
- * include/gridlock/*.h so plugin authors have a dedicated reference view.
+ * Groups all MrDocs-extracted public header symbols declared anywhere under
+ * ./include/ from the repository root (C, C++, structs, callbacks, enums,
+ * aliases, functions) by header file path.
  */
-export function loadPluginAbiGroups(versionId = 'latest') {
+export function loadPluginHeaderGroups(versionId = 'latest') {
   const manifest = loadApiManifest(versionId);
   if (!manifest || manifest.status !== 'generated') {
     return {manifest: null, groups: [], totalSymbols: 0};
@@ -116,28 +133,31 @@ export function loadPluginAbiGroups(versionId = 'latest') {
   let totalSymbols = 0;
 
   for (const entry of manifest.routes || []) {
-    if (!entry.route || entry.route.includes('/') ||
-        !/^gridlock_/i.test(entry.title || '')) {
+    if (!entry.route || entry.kind === 'namespace') {
       continue;
     }
+    // Only top-level declarations (skip struct/class member sub-pages).
     const pageFile = path.join(API_ROOT, versionId, 'pages', entry.file);
     if (!fs.existsSync(pageFile)) {
       continue;
     }
     const raw = fs.readFileSync(pageFile, 'utf8');
-    const headerMatch = raw.match(/include\/gridlock\/([A-Za-z0-9_.-]+\.h)/);
-    if (!headerMatch) {
+    const sourcePath = extractSourceFilePath(raw);
+    if (!sourcePath.startsWith('include/')) {
       continue;
     }
-    const header = headerMatch[1];
+    // Skip struct/class member pages (e.g. gridlock_host_api_t/core)
+    if (entry.route.includes('/') && !entry.route.startsWith('gridlock/')) {
+      continue;
+    }
     const briefMatch = raw.match(/<div class="brief">\s*<p>([\s\S]*?)<\/p>/i);
     const brief = briefMatch ?
       briefMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
 
-    if (!byHeader.has(header)) {
-      byHeader.set(header, []);
+    if (!byHeader.has(sourcePath)) {
+      byHeader.set(sourcePath, []);
     }
-    byHeader.get(header).push({
+    byHeader.get(sourcePath).push({
       title: entry.title,
       route: entry.route,
       href: `${baseHref}${entry.route}/`,
@@ -146,22 +166,84 @@ export function loadPluginAbiGroups(versionId = 'latest') {
     totalSymbols++;
   }
 
-  const orderedHeaders = [
-    ...PLUGIN_HEADER_ORDER.filter((h) => byHeader.has(h)),
-    ...[...byHeader.keys()].filter((h) => !PLUGIN_HEADER_ORDER.includes(h)).sort(),
+  const orderedPaths = [
+    ...PLUGIN_HEADER_ORDER
+        .map((h) => `include/gridlock/${h}`)
+        .filter((p) => byHeader.has(p)),
+    ...[...byHeader.keys()]
+        .filter((p) => !PLUGIN_HEADER_ORDER.includes(path.posix.basename(p)))
+        .sort(),
   ];
 
-  const groups = orderedHeaders.map((header) => {
-    const symbols = byHeader.get(header).sort((a, b) =>
+  const groups = orderedPaths.map((headerPath) => {
+    const symbols = byHeader.get(headerPath).sort((a, b) =>
       a.title.localeCompare(b.title));
     return {
-      header,
-      path: `include/gridlock/${header}`,
-      description: PLUGIN_HEADER_DESCRIPTIONS[header] ||
-        `Public C99 plugin interface declarations from include/gridlock/${header}.`,
+      header: path.posix.basename(headerPath),
+      path: headerPath,
+      description: PLUGIN_HEADER_DESCRIPTIONS[headerPath] ||
+        `Public header declarations from ${headerPath}.`,
       symbols,
     };
   });
+
+  return {manifest, groups, totalSymbols};
+}
+
+/** Backwards-compatible alias for loadPluginHeaderGroups. */
+export const loadPluginAbiGroups = loadPluginHeaderGroups;
+
+/**
+ * Groups MrDocs-extracted testing framework and harness symbols declared under
+ * ./tests/ or ./testing/ by directory/file path.
+ */
+export function loadTestingGroups(versionId = 'latest') {
+  const manifest = loadApiManifest(versionId);
+  if (!manifest || manifest.status !== 'generated') {
+    return {manifest: null, groups: [], totalSymbols: 0};
+  }
+  const baseHref = versionId === 'latest' ?
+    '/docs/cpp/' : `/docs/${encodeURIComponent(versionId)}/cpp/`;
+  const byFile = new Map();
+  let totalSymbols = 0;
+
+  for (const entry of manifest.routes || []) {
+    if (!entry.route || entry.kind === 'namespace') {
+      continue;
+    }
+    const pageFile = path.join(API_ROOT, versionId, 'pages', entry.file);
+    if (!fs.existsSync(pageFile)) {
+      continue;
+    }
+    const raw = fs.readFileSync(pageFile, 'utf8');
+    const sourcePath = extractSourceFilePath(raw);
+    if (!sourcePath.startsWith('tests/') && !sourcePath.startsWith('testing/')) {
+      continue;
+    }
+    if (entry.route.split('/').length > 2) {
+      continue;
+    }
+    const briefMatch = raw.match(/<div class="brief">\s*<p>([\s\S]*?)<\/p>/i);
+    const brief = briefMatch ?
+      briefMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+
+    if (!byFile.has(sourcePath)) {
+      byFile.set(sourcePath, []);
+    }
+    byFile.get(sourcePath).push({
+      title: entry.title,
+      route: entry.route,
+      href: `${baseHref}${entry.route}/`,
+      brief,
+    });
+    totalSymbols++;
+  }
+
+  const groups = [...byFile.keys()].sort().map((filePath) => ({
+    file: path.posix.basename(filePath),
+    path: filePath,
+    symbols: byFile.get(filePath).sort((a, b) => a.title.localeCompare(b.title)),
+  }));
 
   return {manifest, groups, totalSymbols};
 }

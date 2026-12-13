@@ -22,13 +22,20 @@ const commitSha = manifest?.commitSha ?? latestRelease?.commitSha ?? null;
 const treeUrl = commitSha ? `${repositoryUrl}/tree/${commitSha}` : null;
 const featured = [
   {
-    title: 'Plugin C99 ABI (include/gridlock/)',
-    description: 'Dedicated reference for pure-C99 plugin headers, host API tables, and callbacks.',
-    href: '/docs/cpp/plugin-abi/',
+    title: 'Plugin ABI & Headers (./include)',
+    description: 'Dedicated reference for all public headers under ./include, host API tables, and callbacks.',
+    href: '/docs/cpp/plugin/',
     icon: 'plug',
-    badge: 'Plugin Dev',
+    badge: 'plugin',
   },
-  ...buildCppFeatured(namespaces, '/docs/cpp/').slice(0, 3),
+  {
+    title: 'Testing Reference (testing)',
+    description: 'Isolated reference for test suites, harnesses, and fixtures separate from src/ namespaces.',
+    href: '/docs/cpp/testing/',
+    icon: 'wrench',
+    badge: 'testing',
+  },
+  ...buildCppFeatured(namespaces, '/docs/cpp/').slice(0, 2),
 ];
 const statItems = isGenerated ? [
   {label: 'Namespaces', value: (stats.namespaces ?? 0).toLocaleString()},
