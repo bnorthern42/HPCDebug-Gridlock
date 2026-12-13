@@ -1,0 +1,213 @@
+---
+import {ArrowUpRight} from 'lucide-react';
+
+import {repositoryUrl} from '../content/gridlock.js';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const licenseUrl = `${repositoryUrl}/blob/main/LICENSE`;
+const githubPrivacyUrl =
+  'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
+const lastUpdated = 'December 13, 2026';
+---
+<SiteLayout
+  title="Privacy & Legal — HPCDebug.com"
+  description="Open-source MIT license terms, debugging software disclaimer, zero-tracking privacy policy, and third-party trademark notices for GridLock and HPCDebug.com."
+>
+  <article class="legal-page">
+    <header class="legal-header">
+      <p class="legal-kicker">Legal &amp; Privacy</p>
+      <h1>Privacy &amp; Legal</h1>
+      <p class="legal-lead">
+        Licensing, software disclaimer, zero-tracking privacy commitments, and
+        trademark notices for GridLock and HPCDebug.com.
+      </p>
+      <p class="legal-updated">Last updated {lastUpdated}</p>
+    </header>
+
+    <section class="legal-section" aria-labelledby="legal-license">
+      <h2 id="legal-license">1. Open-Source License &amp; Documentation Reuse</h2>
+      <p>
+        GridLock source code and documentation code snippets are released under
+        the <strong>MIT License</strong> (Copyright &copy; 2026{' '}
+        <code>bnorthern42</code>). You may copy, modify, and redistribute the
+        software and documentation examples in accordance with the terms of the{' '}
+        <a href={licenseUrl} target="_blank" rel="noopener noreferrer">
+          LICENSE file on GitHub <ArrowUpRight size={13} aria-hidden="true" />
+        </a>.
+      </p>
+      <p>
+        The <code>GridLock</code> and <code>HPCDebug.com</code> names, icons,
+        logos, and visual branding remain reserved and may not be used to imply
+        official endorsement of modified distributions or third-party services.
+      </p>
+    </section>
+
+    <section class="legal-section" aria-labelledby="legal-disclaimer">
+      <h2 id="legal-disclaimer">2. Debugging &amp; Diagnostic Software Disclaimer (&ldquo;As-Is&rdquo;)</h2>
+      <p>
+        GridLock attaches to live local and remote processes as well as
+        distributed MPI and HPC jobs using system-level interfaces including{' '}
+        <code>ptrace</code>, GDB/LLDB, and PMPI. Because low-level process
+        inspection and instrumentation can alter timing, halt ranks, or interact
+        with system state, GridLock and its accompanying documentation are
+        provided <strong>&ldquo;as is&rdquo;</strong>, without warranty of any
+        kind, express or implied.
+      </p>
+      <p>
+        In no event shall the authors or copyright holders be liable for crashed
+        processes, corrupted state, data loss, job termination, or cluster
+        downtime. Users are responsible for validating debugging workflows in
+        non-production environments before attaching to critical workloads.
+      </p>
+    </section>
+
+    <section class="legal-section" aria-labelledby="legal-privacy">
+      <h2 id="legal-privacy">3. Zero-Tracking Privacy Policy</h2>
+      <p>
+        HPCDebug.com is a static technical website designed for privacy by
+        default:
+      </p>
+      <ul class="legal-list">
+        <li>Zero cookies are set by HPCDebug.com.</li>
+        <li>Zero third-party analytics, advertising, or behavioral trackers are loaded.</li>
+        <li>No personal data is collected, stored, or sold.</li>
+        <li>
+          Documentation and C++ reference search runs 100% locally in your
+          browser against static Pagefind indexes; search queries never leave
+          your device.
+        </li>
+      </ul>
+      <p>
+        Static site hosting is provided by <strong>GitHub Pages</strong>, which
+        may process standard HTTP access logs (such as IP addresses and request
+        timestamps) for infrastructure security and reliability under the{' '}
+        <a href={githubPrivacyUrl} target="_blank" rel="noopener noreferrer">
+          GitHub General Privacy Statement <ArrowUpRight size={13} aria-hidden="true" />
+        </a>.
+      </p>
+    </section>
+
+    <section class="legal-section" aria-labelledby="legal-trademarks">
+      <h2 id="legal-trademarks">4. Third-Party Trademarks</h2>
+      <p>
+        Third-party project, tool, architecture, and vendor names referenced
+        across HPCDebug.com and GridLock documentation&mdash;including LLVM,
+        LLDB, GDB, OpenMPI, MPICH, CUDA, ROCm, Intel, Qt, and Linux&mdash;are
+        trademarks or registered trademarks of their respective owners. Mention
+        of these names is strictly descriptive and does not imply affiliation or
+        endorsement.
+      </p>
+    </section>
+  </article>
+</SiteLayout>
+
+<style>
+  .legal-page {
+    width: min(68ch, calc(100% - 2 * var(--gutter)));
+    margin: 0 auto;
+    padding: clamp(44px, 6vw, 80px) 0 clamp(64px, 8vw, 104px);
+  }
+
+  .legal-header {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legal-kicker {
+    margin: 0 0 10px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .legal-header h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .legal-lead {
+    margin: 0 0 14px;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .legal-updated {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--subtle);
+  }
+
+  .legal-section {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .legal-section:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .legal-section h2 {
+    margin: 0 0 12px;
+    font-size: 1.16rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .legal-section p {
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    line-height: 1.68;
+    color: var(--muted);
+  }
+
+  .legal-section p:last-child {
+    margin-bottom: 0;
+  }
+
+  .legal-section strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .legal-section code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    color: var(--ink);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .legal-section a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .legal-section a:hover {
+    text-decoration: underline;
+  }
+
+  .legal-list {
+    margin: 0 0 14px;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+</style>
