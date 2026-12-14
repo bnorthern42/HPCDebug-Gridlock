@@ -15,6 +15,7 @@ import {
   versionIndexPath,
 } from '../lib/docs/generated.js';
 import {ingestDocumentation} from '../lib/docs/ingest.js';
+import {optimizeDocsPngAssets} from '../lib/docs/optimize-assets.js';
 import {exportStarlightDocs} from '../lib/docs/starlight-export.js';
 import {ingestTestingReference} from '../lib/docs/testing-ingest.js';
 import {
@@ -294,12 +295,13 @@ export function generateDocumentation(config, options = {}) {
   return result;
 }
 
-function main(args) {
+async function main(args) {
   const command = args[0];
   const force = args.includes('--force');
   const config = docsConfig();
   if (command === 'generate' || command === 'generate-all') {
     const report = generateDocumentation(config, {force});
+    const opt = await optimizeDocsPngAssets(config);
     console.log(
         `Imported ${report.documents} latest stable (${report.releaseTag}) ` +
         `documents and ${report.versionsGenerated} historical versions ` +
@@ -307,6 +309,10 @@ function main(args) {
     console.log(`Assets: ${report.totalUniqueAssets} unique from ` +
         `${report.totalAssetReferences} references ` +
         `(saved ${report.deduplicationSavedBytes} bytes).`);
+    if (opt.converted > 0) {
+      console.log(`Lossless WebP optimization: converted ${opt.converted} PNGs ` +
+          `(saved ${(opt.savedBytes / (1024 * 1024)).toFixed(1)} MB).`);
+    }
   } else if (command === 'validate') {
     const manifest = manifestFor(config);
     const {bundle, size} = validateGenerated(config, manifest);
@@ -320,7 +326,7 @@ function main(args) {
 if (process.argv[1] && path.resolve(process.argv[1]) ===
     fileURLToPath(import.meta.url)) {
   try {
-    main(process.argv.slice(2));
+    await main(process.argv.slice(2));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

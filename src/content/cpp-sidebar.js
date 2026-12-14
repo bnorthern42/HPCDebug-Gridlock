@@ -11,7 +11,7 @@ const DOMAIN_DEFS = [
   {
     id: 'core',
     label: 'Core & Execution',
-    roots: ['gridlock::core'],
+    roots: ['gridlock::core', 'gridlock::cli', 'gridlock::models'],
   },
   {
     id: 'backends',
@@ -44,6 +44,7 @@ const PLUGIN_HEADER_ORDER = [
   'include/gridlock/plugin_dbg_api.h',
   'include/gridlock/plugin_ui_api.h',
   'include/gridlock/plugin_editor_extras_api.h',
+  'include/gridlock/plugin_mcp_api.h',
 ];
 
 const manifestCache = new Map();

@@ -50,6 +50,7 @@
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
     "saxen": "11.2.0",
+    "sharp": "^0.35.6",
     "unified": "11.0.5",
     "vitest": "5.1.2"
   },

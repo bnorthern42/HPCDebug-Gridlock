@@ -9,7 +9,29 @@ import {documentation} from '../../content/documentation.js';
  */
 export function getStaticPaths() {
   const paths = [];
-  const emitted = new Set(documentation.documents.map((d) => d.route));
+  const emitted = new Set();
+
+  for (const document of documentation.documents) {
+    // Starlight renders docs/reference/* natively at /docs/reference/<slug>/.
+    // Redirect /docs/user/reference/* to Starlight's canonical /docs/reference/* route
+    // and never emit a legacy redirect that collides with /docs/reference/*.
+    if (document.sourcePath?.startsWith('docs/reference/')) {
+      const slug = document.legacyRoute.replace(/^reference\/?/, '');
+      const canonical = slug === 'readme' || slug === '' ?
+        '/docs/reference/' : `/docs/reference/${slug}/`;
+      emitted.add(document.legacyRoute);
+      emitted.add('reference');
+      if (document.route && !emitted.has(document.route)) {
+        emitted.add(document.route);
+        paths.push({
+          params: {document: document.route},
+          props: {to: canonical, title: document.title},
+        });
+      }
+      continue;
+    }
+    emitted.add(document.route);
+  }
 
   for (const document of documentation.documents) {
     if (document.legacyRoute && !emitted.has(document.legacyRoute)) {

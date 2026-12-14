@@ -9,11 +9,14 @@ import ParallelTrace from '../components/ParallelTrace.astro';
 import {ChapterProgress} from '../components/ProductMotion.jsx';
 import ProductShowcase from '../components/ProductShowcase.jsx';
 import Screenshot from '../components/Screenshot.astro';
+import {versionIndex} from '../content/documentation.js';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import TourChapter from '../components/TourChapter.astro';
 
 import '../styles/landing.css';
 import '../styles/tour.css';
+
+const latestTag = versionIndex.latest;
 
 const diagnostics = [
   {
@@ -223,8 +226,14 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
 
   <section class="editorial-shell editorial-cta" id="get-gridlock">
     <div>
-      <p class="editorial-index"><span>16</span> / Get GridLock</p>
+      <p class="editorial-index">
+        <span>16</span> / Get GridLock{latestTag ? ` · ${latestTag}` : ''}
+      </p>
       <h2>Ready to debug?</h2>
+      <p>
+        Verified Linux x86-64 and ARM64 (<code>aarch64</code>) AppImages,
+        Debian/Ubuntu <code>.deb</code> packages, and source archives.
+      </p>
     </div>
     <div class="editorial-actions">
       <a class="button primary" href="/download/">

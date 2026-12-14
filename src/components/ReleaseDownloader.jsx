@@ -117,6 +117,24 @@ function summarizePlatforms(packages) {
   return parts;
 }
 
+function groupPackagesByArch(packages) {
+  const byArch = new Map();
+  for (const pkg of packages) {
+    const key = pkg.arch || 'Other';
+    if (!byArch.has(key)) {
+      byArch.set(key, {
+        key,
+        label: key === 'ARM64' ? 'ARM64 (aarch64)' :
+          key === 'x86-64' ? 'x86-64 (amd64)' : key,
+        priority: pkg.archPriority ?? 99,
+        packages: [],
+      });
+    }
+    byArch.get(key).packages.push(pkg);
+  }
+  return Array.from(byArch.values()).sort((a, b) => a.priority - b.priority);
+}
+
 export default function ReleaseDownloader({
   releases = [],
   latestStableTag = null,
@@ -125,6 +143,7 @@ export default function ReleaseDownloader({
 }) {
   const [selectedTag, setSelectedTag] = React.useState(
       latestStableTag || releases[0]?.tagName || '');
+  const [selectedArch, setSelectedArch] = React.useState('all');
   const [hydrated, setHydrated] = React.useState(false);
 
   React.useEffect(() => {
@@ -148,6 +167,12 @@ export default function ReleaseDownloader({
   const displayPackages = classified.packages.length > 0 ?
     classified.packages :
     classified.unclassified;
+  const archGroups = groupPackagesByArch(displayPackages);
+  const activeArch = archGroups.some((g) => g.key === selectedArch) ?
+    selectedArch : 'all';
+  const visibleGroups = activeArch === 'all' ?
+    archGroups :
+    archGroups.filter((g) => g.key === activeArch);
   const platformSummary = summarizePlatforms(displayPackages);
   const statusLabel = selected.prerelease ? 'Prerelease' : 'Stable';
 
@@ -187,7 +212,10 @@ export default function ReleaseDownloader({
                 className={styles.select}
                 value={selected.tagName}
                 data-hydrated={hydrated ? 'true' : undefined}
-                onChange={(event) => setSelectedTag(event.target.value)}
+                onChange={(event) => {
+                  setSelectedTag(event.target.value);
+                  setSelectedArch('all');
+                }}
                 aria-label="Select release"
               >
                 {releases.map((release) => {
@@ -233,70 +261,134 @@ export default function ReleaseDownloader({
             transition={{duration: 0.18, ease: [0.22, 1, 0.36, 1]}}
           >
             {displayPackages.length > 0 ? (
-              <div className={styles.packageGrid}>
-                {displayPackages.map((pkg) => {
-                  const specs = [
-                    pkg.os,
-                    pkg.arch,
-                    formatBytes(pkg.asset.size),
-                  ].filter(Boolean);
-
-                  return (
-                    <article key={pkg.asset.name} className={styles.packageCard}>
-                      <div className={styles.cardTop}>
-                        <span className={styles.packageIcon}>
-                          <PackageIcon pkg={pkg} />
-                        </span>
-                        {pkg.variant && (
-                          <span className={styles.variantTag}>
-                            {pkg.variant}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className={styles.packageTitle}>{pkg.title}</h3>
-                      <p className={styles.packageDesc}>{pkg.description}</p>
-
-                      <p className={styles.packageSpecs}>
-                        {specs.join(' · ')}
-                      </p>
-
-                      <div className={styles.cardActions}>
-                        <a
-                          className={`button primary ${styles.downloadBtn}`}
-                          href={pkg.asset.browserDownloadUrl}
+              <div className={styles.packagesBody}>
+                {archGroups.length > 1 && (
+                  <div
+                    className={styles.archBar}
+                    role="group"
+                    aria-label="Filter downloads by CPU architecture"
+                  >
+                    <span className={styles.archBarLabel}>
+                      <Icons.Cpu size={14} aria-hidden="true" />
+                      Architecture
+                    </span>
+                    <div className={styles.archButtons}>
+                      <button
+                        type="button"
+                        className={styles.archBtn}
+                        aria-pressed={activeArch === 'all'}
+                        data-active={activeArch === 'all' ? 'true' : undefined}
+                        onClick={() => setSelectedArch('all')}
+                      >
+                        All ({displayPackages.length})
+                      </button>
+                      {archGroups.map((group) => (
+                        <button
+                          key={group.key}
+                          type="button"
+                          className={styles.archBtn}
+                          aria-pressed={activeArch === group.key}
+                          data-active={activeArch === group.key ? 'true' : undefined}
+                          onClick={() => setSelectedArch(group.key)}
                         >
-                          <Icons.Download size={15} aria-hidden="true" />
-                          {pkg.ctaLabel}
-                        </a>
+                          {group.label} ({group.packages.length})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-                        {pkg.verifications.length > 0 && (
-                          <div className={styles.verificationList}>
-                            {pkg.verifications.map((ver) => (
-                              <a
-                                key={ver.asset.name}
-                                className={styles.verificationLink}
-                                href={ver.asset.browserDownloadUrl}
-                                title={ver.asset.name}
-                              >
-                                <Icons.ShieldCheck size={13} aria-hidden="true" />
-                                {ver.label}
-                              </a>
-                            ))}
-                          </div>
-                        )}
+                {visibleGroups.map((group) => (
+                  <section
+                    key={group.key}
+                    className={styles.archSection}
+                    aria-label={archGroups.length > 1 ?
+                      `Linux ${group.label} packages` : undefined}
+                  >
+                    {archGroups.length > 1 && (
+                      <div className={styles.archSectionHeader}>
+                        <h3 className={styles.archSectionTitle}>
+                          Linux · {group.label}
+                        </h3>
+                        <span className={styles.archSectionCount}>
+                          {group.packages.length} package{group.packages.length === 1 ? '' : 's'}
+                        </span>
                       </div>
+                    )}
+                    <div className={styles.packageGrid}>
+                      {group.packages.map((pkg) => {
+                        const specs = [
+                          pkg.os,
+                          pkg.arch,
+                          formatBytes(pkg.asset.size),
+                        ].filter(Boolean);
 
-                      {pkg.installCommand && (
-                        <InstallCommand command={pkg.installCommand} />
-                      )}
+                        return (
+                          <article key={pkg.asset.name} className={styles.packageCard}>
+                            <div className={styles.cardTop}>
+                              <span className={styles.packageIcon}>
+                                <PackageIcon pkg={pkg} />
+                              </span>
+                              <div className={styles.cardBadges}>
+                                {pkg.arch && (
+                                  <span className={styles.archTag}>
+                                    {pkg.arch}
+                                  </span>
+                                )}
+                                {pkg.variant && (
+                                  <span className={styles.variantTag}>
+                                    {pkg.variant}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
 
-                      <span className={styles.rawFilename}>
-                        {pkg.asset.name}
-                      </span>
-                    </article>
-                  );
-                })}
+                            <h3 className={styles.packageTitle}>{pkg.title}</h3>
+                            <p className={styles.packageDesc}>{pkg.description}</p>
+
+                            <p className={styles.packageSpecs}>
+                              {specs.join(' · ')}
+                            </p>
+
+                            <div className={styles.cardActions}>
+                              <a
+                                className={`button primary ${styles.downloadBtn}`}
+                                href={pkg.asset.browserDownloadUrl}
+                              >
+                                <Icons.Download size={15} aria-hidden="true" />
+                                {pkg.ctaLabel}
+                              </a>
+
+                              {pkg.verifications.length > 0 && (
+                                <div className={styles.verificationList}>
+                                  {pkg.verifications.map((ver) => (
+                                    <a
+                                      key={ver.asset.name}
+                                      className={styles.verificationLink}
+                                      href={ver.asset.browserDownloadUrl}
+                                      title={ver.asset.name}
+                                    >
+                                      <Icons.ShieldCheck size={13} aria-hidden="true" />
+                                      {ver.label}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            {pkg.installCommand && (
+                              <InstallCommand command={pkg.installCommand} />
+                            )}
+
+                            <span className={styles.rawFilename}>
+                              {pkg.asset.name}
+                            </span>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
               </div>
             ) : (
               <div className={styles.emptyAssets}>

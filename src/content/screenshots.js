@@ -184,10 +184,10 @@ export const screenshots = {
     originalFormat: 'webp',
     variants: {
       dark: {
-        width: 1802, height: 1302, widths: [480, 960, 1600],
+        width: 1802, height: 1416, widths: [480, 960, 1600],
       },
       light: {
-        width: 1802, height: 1302, widths: [480, 960, 1600],
+        width: 1802, height: 1416, widths: [480, 960, 1600],
       },
     },
   },

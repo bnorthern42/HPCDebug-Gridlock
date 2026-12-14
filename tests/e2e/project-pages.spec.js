@@ -14,11 +14,20 @@ test.describe('Downloads and project pages', () => {
 
     const select = page.getByLabel('Select release');
     await expect(select).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByRole('heading', {name: 'AppImage', exact: true})).toBeVisible();
-    await expect(page.getByRole('heading', {name: 'AppImage + Tutorials', exact: true})).toBeVisible();
-    await expect(page.getByRole('heading', {name: 'Debian / Ubuntu', exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'AppImage', exact: true}).first()).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'AppImage + Tutorials', exact: true}).first()).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Debian / Ubuntu', exact: true}).first()).toBeVisible();
     await expect(page.getByText(`GridLock-${latestTag.slice(1)}-x86_64.AppImage`, {exact: true}).first()).toBeVisible();
+    await expect(page.getByText(`GridLock-${latestTag.slice(1)}-aarch64.AppImage`, {exact: true}).first()).toBeVisible();
+    await expect(page.getByText(`GridLock-${latestTag.slice(1)}-Tutorials-aarch64.AppImage`, {exact: true}).first()).toBeVisible();
+    await expect(page.getByText(`gridlock_${latestTag.slice(1)}_arm64.deb`, {exact: true}).first()).toBeVisible();
     await expect(page.getByRole('link', {name: /SHA-256 checksum/}).first()).toBeVisible();
+
+    const armFilter = page.getByRole('button', {name: /ARM64 \(aarch64\)/});
+    await armFilter.click();
+    await expect(armFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(`gridlock_${latestTag.slice(1)}_arm64.deb`, {exact: true}).first()).toBeVisible();
+    await expect(page.locator('article', {hasText: `GridLock-${latestTag.slice(1)}-x86_64.AppImage`})).toHaveCount(0);
 
     await select.selectOption('v0.14.1');
     await expect(page.getByText('GridLock-0.14.1-x86_64.AppImage', {exact: true}).first()).toBeVisible();

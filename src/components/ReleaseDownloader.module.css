@@ -113,11 +113,114 @@
   border-color: var(--accent-border);
 }
 
+.packagesBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.archBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px clamp(1.25rem, 2.5vw, 1.85rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.archBarLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: var(--type-meta);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.archButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.archBtn {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--small-radius);
+  border: 1px solid var(--border-control, var(--border-strong));
+  background: var(--muted-surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--type-meta);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.archBtn:hover {
+  border-color: var(--accent-border);
+}
+
+.archBtn[data-active='true'] {
+  border-color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--accent);
+}
+
+.archSection + .archSection {
+  border-top: 1px solid var(--border);
+}
+
+.archSectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(1rem, 2vw, 1.35rem) clamp(1.25rem, 2.5vw, 1.85rem) 0;
+}
+
+.archSectionTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: var(--mono);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.archSectionCount {
+  font-family: var(--mono);
+  font-size: var(--type-meta);
+  color: var(--muted);
+}
+
 .packageGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 16px;
-  padding: clamp(1.25rem, 2.5vw, 1.85rem);
+  padding: clamp(1.1rem, 2.2vw, 1.6rem) clamp(1.25rem, 2.5vw, 1.85rem);
+}
+
+.cardBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.archTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
 .packageCard {
