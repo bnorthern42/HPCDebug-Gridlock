@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GridLock IDE & Debugger Issues
+    url: https://github.com/bnorthern42/GridLock/issues/new/choose
+    about: Report crashes, MPI/OpenMP debugging bugs, or IDE feature requests in the GridLock application repo
+  - name: Report a Security Vulnerability
+    url: https://github.com/bnorthern42/HPCDebug-Gridlock/security/advisories/new
+    about: Please report security vulnerabilities privately rather than opening a public issue
+  - name: GitHub Discussions (Q&A & Ideas)
+    url: https://github.com/bnorthern42/GridLock/discussions
+    about: Ask questions, share workflows, or discuss ideas with the community

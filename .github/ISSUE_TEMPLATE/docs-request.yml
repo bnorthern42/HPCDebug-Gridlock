@@ -1,0 +1,32 @@
+name: New Guide, Tutorial, or Reference Request
+description: Propose a new documentation guide, HPC debugging tutorial, or runtime/ISA reference manual
+title: "[Docs Request]: "
+labels: ["documentation", "enhancement"]
+body:
+  - type: dropdown
+    id: target_section
+    attributes:
+      label: Target Documentation Section
+      options:
+        - User Documentation (/docs/user/)
+        - Runtimes, Assembly & Language References (/docs/reference/)
+        - Developer Documentation (/docs/developer/)
+        - C++ / Plugin / Testing Reference (/docs/cpp/)
+    validations:
+      required: true
+
+  - type: input
+    id: topic
+    attributes:
+      label: Topic / Runtime / ISA
+      placeholder: e.g., CUDA/ROCm GPU Kernel Debugging, Slurm Batch Attach, Fortran Coarrays
+    validations:
+      required: true
+
+  - type: textarea
+    id: outline
+    attributes:
+      label: Proposed Outline & Motivation
+      description: Summarize the workflow, target audience, and key sections or code examples to cover.
+    validations:
+      required: true

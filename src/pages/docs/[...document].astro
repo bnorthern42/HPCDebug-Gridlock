@@ -9,7 +9,14 @@ import {documentation} from '../../content/documentation.js';
  */
 export function getStaticPaths() {
   const paths = [];
-  const emitted = new Set();
+  // Reserve /docs/project/* for website-owned governance pages under src/content/docs/project/.
+  const emitted = new Set([
+    'project/accessibility',
+    'project/code-of-conduct',
+    'project/contributing',
+    'project/license',
+    'project/security',
+  ]);
 
   for (const document of documentation.documents) {
     // Starlight renders docs/reference/* natively at /docs/reference/<slug>/.

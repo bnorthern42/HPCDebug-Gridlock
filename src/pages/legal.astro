@@ -4,10 +4,12 @@ import {ArrowUpRight} from 'lucide-react';
 import {repositoryUrl} from '../content/gridlock.js';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
-const licenseUrl = `${repositoryUrl}/blob/main/LICENSE`;
+const websiteRepoUrl = 'https://github.com/bnorthern42/HPCDebug-Gridlock';
+const websiteLicenseUrl = `${websiteRepoUrl}/blob/master/LICENSE`;
+const ideLicenseUrl = `${repositoryUrl}/blob/master/LICENSE`;
 const githubPrivacyUrl =
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
-const lastUpdated = 'December 13, 2026';
+const lastUpdated = 'December 15, 2026';
 ---
 <SiteLayout
   title="Privacy & Legal — HPCDebug.com"
@@ -27,18 +29,37 @@ const lastUpdated = 'December 13, 2026';
     <section class="legal-section" aria-labelledby="legal-license">
       <h2 id="legal-license">1. Open-Source License &amp; Documentation Reuse</h2>
       <p>
-        GridLock source code and documentation code snippets are released under
-        the <strong>MIT License</strong> (Copyright &copy; 2026{' '}
-        <code>bnorthern42</code>). You may copy, modify, and redistribute the
-        software and documentation examples in accordance with the terms of the{' '}
-        <a href={licenseUrl} target="_blank" rel="noopener noreferrer">
-          LICENSE file on GitHub <ArrowUpRight size={13} aria-hidden="true" />
+        <strong>Website, Documentation &amp; Examples (HPCDebug.com):</strong>{' '}
+        The Astro/Starlight site source, tutorials, reference guides, and code
+        examples in <code>bnorthern42/HPCDebug-Gridlock</code> are released
+        under the <strong>MIT License</strong> (Copyright &copy; 2026 Bradley
+        Alan Northern (<code>bnorthern42</code>)). See our{' '}
+        <a href="/docs/project/license/">License page</a> or the{' '}
+        <a href={websiteLicenseUrl} target="_blank" rel="noopener noreferrer">
+          website LICENSE file <ArrowUpRight size={13} aria-hidden="true" />
         </a>.
       </p>
       <p>
-        The <code>GridLock</code> and <code>HPCDebug.com</code> names, icons,
-        logos, and visual branding remain reserved and may not be used to imply
-        official endorsement of modified distributions or third-party services.
+        <strong>GridLock IDE &amp; Debugger:</strong> The native C++23 / Qt6
+        GridLock IDE and debugger in <code>bnorthern42/GridLock</code> are also
+        licensed under the <strong>MIT License</strong> (Copyright &copy; 2026{' '}
+        <code>bnorthern42</code>) per the{' '}
+        <a href={ideLicenseUrl} target="_blank" rel="noopener noreferrer">
+          GridLock LICENSE file <ArrowUpRight size={13} aria-hidden="true" />
+        </a>.
+      </p>
+      <p>
+        <strong>Trademarks &amp; Branding:</strong> The <code>GridLock</code>{' '}
+        and <code>HPCDebug.com</code> names, icons, logos, and visual identity
+        remain reserved and may not be used to imply official endorsement of
+        modified distributions or third-party services.
+      </p>
+      <p>
+        Related governance:{' '}
+        <a href="/docs/project/security/">Security Policy</a> &middot;{' '}
+        <a href="/docs/project/accessibility/">Accessibility Statement</a> &middot;{' '}
+        <a href="/docs/project/contributing/">Contributing</a> &middot;{' '}
+        <a href="/docs/project/code-of-conduct/">Code of Conduct</a>.
       </p>
     </section>
 

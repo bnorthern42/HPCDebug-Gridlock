@@ -88,6 +88,17 @@ export default defineConfig({
           label: 'Developer Documentation',
           items: [{autogenerate: {directory: 'docs/developer'}}],
         },
+        {
+          label: 'Project & Governance',
+          items: [
+            {label: 'Contributing', link: '/docs/project/contributing/'},
+            {label: 'Security Policy', link: '/docs/project/security/'},
+            {label: 'Accessibility Statement', link: '/docs/project/accessibility/'},
+            {label: 'Code of Conduct', link: '/docs/project/code-of-conduct/'},
+            {label: 'License', link: '/docs/project/license/'},
+            {label: 'Privacy & Legal', link: '/legal/'},
+          ],
+        },
       ],
     }),
     react(),

@@ -461,8 +461,13 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
   const starlightRoot = isDefaultWorkspace ?
     path.resolve(config.projectRoot, 'src/content/docs/docs') :
     path.resolve(config.workRoot, 'starlight-docs/docs');
-  fs.rmSync(starlightRoot, {recursive: true, force: true});
   fs.mkdirSync(starlightRoot, {recursive: true});
+  for (const generatedDir of ['user', 'developer', 'reference']) {
+    fs.rmSync(path.join(starlightRoot, generatedDir), {
+      recursive: true,
+      force: true,
+    });
+  }
 
   const assetBySource = new Map();
   for (const asset of bundle.assets || []) {

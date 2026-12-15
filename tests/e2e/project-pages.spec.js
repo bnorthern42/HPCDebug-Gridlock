@@ -109,4 +109,26 @@ test.describe('Downloads and project pages', () => {
       await expect(page.locator('.docs-article h1').first()).toContainText(expectedHeading);
     }
   });
+
+  test('renders governance pages, legal page, and footer governance links', async ({page}) => {
+    for (const [route, expectedHeading, expectedText] of [
+      ['/docs/project/contributing/', 'Contributing to HPCDebug.com', 'pnpm test:e2e'],
+      ['/docs/project/security/', 'Security Policy', 'v0.16.x'],
+      ['/docs/project/accessibility/', 'Accessibility Statement', 'WCAG 2.2 Level AA'],
+      ['/docs/project/code-of-conduct/', 'Code of Conduct', 'Contributor Covenant'],
+      ['/docs/project/license/', 'License', 'Bradley Alan Northern'],
+      ['/legal/', 'Privacy & Legal', 'bnorthern42/HPCDebug-Gridlock'],
+    ]) {
+      await page.goto(route);
+      await expect(page.getByRole('heading', {level: 1, name: expectedHeading})).toBeVisible();
+      await expect(page.locator('main')).toContainText(expectedText);
+    }
+
+    await page.goto('/');
+    const footerNav = page.getByRole('navigation', {name: 'Footer navigation'});
+    await expect(footerNav.getByRole('link', {name: 'Security'})).toHaveAttribute('href', '/docs/project/security/');
+    await expect(footerNav.getByRole('link', {name: 'Accessibility'})).toHaveAttribute('href', '/docs/project/accessibility/');
+    await expect(footerNav.getByRole('link', {name: 'License'})).toHaveAttribute('href', '/docs/project/license/');
+    await expect(footerNav.getByRole('link', {name: 'Privacy & Legal'})).toHaveAttribute('href', '/legal/');
+  });
 });

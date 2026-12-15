@@ -1,0 +1,47 @@
+name: Accessibility Issue (WCAG 2.2 AA)
+description: Report a keyboard, focus, contrast, screen-reader, or layout barrier on HPCDebug.com
+title: "[Accessibility]: "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        HPCDebug.com targets **WCAG 2.2 Level AA** conformance across both Dark and Light themes. Thank you for reporting any barrier you encounter.
+
+  - type: input
+    id: page_url
+    attributes:
+      label: Page URL
+      placeholder: https://hpcdebug.com/docs/...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Active Theme
+      options:
+        - Dark
+        - Light
+        - Both Dark & Light
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser, OS & Assistive Technology
+      placeholder: |
+        - OS / Browser: (e.g., Linux / Firefox 135)
+        - Assistive Tech: (e.g., Orca, NVDA, VoiceOver, Keyboard-only)
+        - Zoom / Viewport: (e.g., 200%, 375px mobile, 3440x1440)
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Barrier & Steps to Reproduce
+      description: Describe the focus trap, contrast failure, missing label, or WCAG 2.2 AA criterion affected.
+    validations:
+      required: true

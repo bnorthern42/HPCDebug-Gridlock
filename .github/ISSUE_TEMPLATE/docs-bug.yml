@@ -1,0 +1,46 @@
+name: Documentation / API Reference Bug
+description: Report a broken link, rendering glitch, or MrDocs C++/Plugin/Testing reference issue on HPCDebug.com
+title: "[Docs Bug]: "
+labels: ["documentation", "bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep HPCDebug.com accurate! If this is a bug in the GridLock IDE itself, please open it on [bnorthern42/GridLock](https://github.com/bnorthern42/GridLock/issues/new/choose).
+
+  - type: input
+    id: page_url
+    attributes:
+      label: Affected Page URL or Route
+      description: Full URL or path (e.g., https://hpcdebug.com/docs/user/quickstart-and-workflows/ or /docs/cpp/gridlock/core/...)
+      placeholder: https://hpcdebug.com/docs/...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: docs_version
+    attributes:
+      label: Documentation Version
+      options:
+        - Latest stable (v0.16.0)
+        - Historical version archive (/docs/v0.x/)
+        - C++ / Plugin / Testing Reference (/docs/cpp/)
+        - Downloads / Project pages
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the broken link, rendering issue, missing MrDocs symbol, or formatting defect.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should appear or happen instead?
+    validations:
+      required: false
