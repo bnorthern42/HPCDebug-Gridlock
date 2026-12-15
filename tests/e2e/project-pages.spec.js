@@ -116,7 +116,7 @@ test.describe('Downloads and project pages', () => {
       ['/docs/project/security/', 'Security Policy', 'v0.16.x'],
       ['/docs/project/accessibility/', 'Accessibility Statement', 'WCAG 2.2 Level AA'],
       ['/docs/project/code-of-conduct/', 'Code of Conduct', 'Contributor Covenant'],
-      ['/docs/project/license/', 'License', 'Bradley Alan Northern'],
+      ['/docs/project/license/', 'License', 'Brad Northern'],
       ['/legal/', 'Privacy & Legal', 'bnorthern42/HPCDebug-Gridlock'],
     ]) {
       await page.goto(route);

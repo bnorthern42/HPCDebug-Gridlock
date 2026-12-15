@@ -16,7 +16,7 @@ HPCDebug.com and GridLock are open-source software licensed under the **MIT Lice
 
 ## 1. Website, Documentation & Examples (`HPCDebug.com`)
 
-The Astro/Starlight website source code, documentation portals, tutorials, and code examples in [`bnorthern42/HPCDebug-Gridlock`](https://github.com/bnorthern42/HPCDebug-Gridlock/blob/master/LICENSE) are licensed under the **MIT License** (Copyright &copy; 2026 Bradley Alan Northern (`bnorthern42`)).
+The Astro/Starlight website source code, documentation portals, tutorials, and code examples in [`bnorthern42/HPCDebug-Gridlock`](https://github.com/bnorthern42/HPCDebug-Gridlock/blob/master/LICENSE) are licensed under the **MIT License** (Copyright &copy; 2026 Brad Northern (`bnorthern42`)).
 
 ## 2. GridLock IDE & Debugger (`bnorthern42/GridLock`)
 
@@ -31,7 +31,7 @@ The `GridLock` and `HPCDebug.com` names, application icons, logos, and visual id
 ```text
 MIT License
 
-Copyright (c) 2026 Bradley Alan Northern (bnorthern42)
+Copyright (c) 2026 Brad Northern (bnorthern42)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
