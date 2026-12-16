@@ -4,8 +4,8 @@
 
 | Release / Surface | Supported | Notes |
 | :--- | :---: | :--- |
-| GridLock `v0.16.x` (`>= 0.16.0`) | Yes | Current `0.x` release line |
-| GridLock `< 0.16.0` | No | Unsupported |
+| GridLock `v0.17.x` (`>= 0.17`) | Yes | Current `0.x` release line |
+| GridLock `< 0.17` | No | Unsupported |
 | HPCDebug.com (`master`) | Yes | Continuously deployed static site |
 
 ## Reporting a Vulnerability

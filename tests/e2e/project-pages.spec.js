@@ -113,7 +113,7 @@ test.describe('Downloads and project pages', () => {
   test('renders governance pages, legal page, and footer governance links', async ({page}) => {
     for (const [route, expectedHeading, expectedText] of [
       ['/docs/project/contributing/', 'Contributing to HPCDebug.com', 'pnpm test:e2e'],
-      ['/docs/project/security/', 'Security Policy', 'v0.16.x'],
+      ['/docs/project/security/', 'Security Policy', 'v0.17.x'],
       ['/docs/project/accessibility/', 'Accessibility Statement', 'WCAG 2.2 Level AA'],
       ['/docs/project/code-of-conduct/', 'Code of Conduct', 'Contributor Covenant'],
       ['/docs/project/license/', 'License', 'Brad Northern'],

@@ -44,6 +44,7 @@ const EXPLICIT_CLASSIFICATION = new Map([
   ['docs/View-Modes-and-Layout.md', {section: 'user', category: 'IDE and Editor'}],
   ['docs/Vim-Modal-Editing.md', {section: 'user', category: 'IDE and Editor'}],
   ['docs/Keyboard-Shortcuts-and-Reference.md', {section: 'user', category: 'IDE and Editor'}],
+  ['docs/snippets.md', {section: 'user', category: 'IDE and Editor'}],
   ['ACCESSIBILITY.md', {section: 'user', category: 'IDE and Editor'}],
   ['docs/Build-and-Find-in-Files.md', {section: 'user', category: 'Project and Build Workflows'}],
   ['docs/CLI-and-Automation.md', {section: 'user', category: 'Project and Build Workflows'}],
@@ -78,6 +79,7 @@ const EXPLICIT_CLASSIFICATION = new Map([
   ['docs/Cpp23-and-Qt6-Developer-Reference.md', {section: 'developer', category: 'Architecture'}],
   ['ROADMAP.md', {section: 'developer', category: 'Architecture'}],
   ['docs/ROADMAP.md', {section: 'developer', category: 'Architecture'}],
+  ['docs/Roadmap.md', {section: 'developer', category: 'Architecture'}],
   ['docs/Plugin-API-Hub.md', {section: 'developer', category: 'Plugin Development'}],
   ['docs/Plugin-Architecture-and-Lifecycle.md', {section: 'developer', category: 'Plugin Development'}],
   ['docs/Plugin-Authoring.md', {section: 'developer', category: 'Plugin Development'}],
@@ -122,6 +124,7 @@ export const COMPATIBILITY_REDIRECT_MAP = new Map([
 /** Concise sidebar/navigation labels that preserve full article headings. */
 export const SIDEBAR_LABELS = new Map([
   ['docs/Lua-API.md', 'Lua API Reference'],
+  ['docs/snippets.md', 'Snippets & Live Templates'],
   ['ROADMAP.md', 'Project Roadmap (Root)'],
   ['docs/CLI-and-Automation.md', 'CLI Batch Mode & MCP Server'],
   ['docs/Hybrid-MPI-OpenMP-Debugging.md', 'Hybrid MPI + OpenMP Debugging'],

@@ -14,12 +14,12 @@ sidebar:
 
 ## Supported Versions
 
-Security updates target the latest `0.16.x` release line on `master`. Pre-`1.0.0` releases do not backport patches to earlier `0.15.x` or older snapshots.
+Security updates target the latest `0.17.x` release line on `master`. Pre-`1.0.0` releases do not backport patches to earlier `0.16.x` or older snapshots.
 
 | Release / Surface | Supported | Notes |
 | :--- | :---: | :--- |
-| GridLock `v0.16.x` (`>= 0.16.0`) | Supported | Current `0.x` release line (`v0.16.0` latest stable) |
-| GridLock `< 0.16.0` | Unsupported | Upgrade to `v0.16.0` or newer |
+| GridLock `v0.17.x` (`>= 0.17`) | Supported | Current `0.x` release line (`v0.17` latest stable) |
+| GridLock `< 0.17` | Unsupported | Upgrade to `v0.17` or newer |
 | HPCDebug.com (`master`) | Supported | Continuously deployed static site on GitHub Pages |
 
 ## Reporting a Vulnerability

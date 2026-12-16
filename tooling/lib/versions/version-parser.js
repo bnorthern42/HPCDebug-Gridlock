@@ -6,16 +6,20 @@ export function parseVersionTag(tag) {
     return {tag, channel: 'invalid-version'};
   }
   const candidate = tag.startsWith('v') ? tag.slice(1) : tag;
-  const parsed = /^\d/u.test(candidate) ? semver.parse(candidate) : null;
+  const twoPartMatch =
+      /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*))((?:[-+].*)?)$/u.exec(candidate);
+  const normalized = twoPartMatch ?
+    `${twoPartMatch[1]}.0${twoPartMatch[2]}` : candidate;
+  const parsed = /^\d/u.test(normalized) ? semver.parse(normalized) : null;
   if (parsed) {
     const build = parsed.build.length ? `+${parsed.build.join('.')}` : '';
     const version = parsed.version + build;
-    if (version === candidate) {
+    if (version === normalized) {
       return {
         tag,
         version,
         channel: parsed.prerelease.length ? 'prerelease' : 'stable',
-        routeId: `v${parsed.version}`,
+        routeId: `v${candidate.split('+')[0]}`,
       };
     }
   }
