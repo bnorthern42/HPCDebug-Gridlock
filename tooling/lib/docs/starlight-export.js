@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import {repositoryUrl} from '../../../src/content/gridlock.js';
 import {CURATED_YOUTUBE_MAPPINGS} from './rich-markdown.js';
+import {refactorInstallationPage} from './install-page-refactor.js';
 import {CANONICAL_ORDER} from './sections.js';
 
 const GITHUB_ALERT_MAP = {
@@ -510,7 +511,9 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
     const withVideos = convertCuratedYouTubeLists(withMermaid);
     const withLangs = normalizeFenceLanguages(withVideos);
     const withLinks = rewriteMarkdownReferences(withLangs, doc.sourcePath, lookup);
-    const body = convertThemePictures(withLinks);
+    const convertedBody = convertThemePictures(withLinks);
+    const body = doc.sourcePath === 'docs/Installation-and-Building.md' ?
+      refactorInstallationPage(convertedBody) : convertedBody;
     const description = extractDescription(withoutH1, doc.title);
     const order = CANONICAL_ORDER.get(doc.sourcePath);
     const label = doc.navTitle || doc.title;

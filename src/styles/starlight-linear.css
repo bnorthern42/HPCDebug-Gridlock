@@ -131,3 +131,75 @@ header.header .site-header {
   color: inherit;
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
+
+/* Collapsible reference sections inside Starlight docs */
+.sl-markdown-content details {
+  margin-block: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface, var(--sl-color-bg-nav));
+  overflow: hidden;
+  transition: border-color 140ms ease;
+}
+
+.sl-markdown-content details[open] {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.sl-markdown-content details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-elevated, var(--sl-color-bg-sidebar));
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sl-markdown-content details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sl-markdown-content details > summary::after {
+  content: '+';
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--muted);
+  transition: transform 160ms ease, color 140ms ease;
+}
+
+.sl-markdown-content details[open] > summary::after {
+  content: '-';
+  color: var(--accent);
+}
+
+.sl-markdown-content details > summary:hover {
+  background: var(--surface-hover, color-mix(in srgb, var(--accent) 8%, var(--surface)));
+}
+
+.sl-markdown-content details > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sl-markdown-content details[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.sl-markdown-content details > :not(summary) {
+  margin-inline: 1.05rem;
+}
+
+.sl-markdown-content details > :nth-child(2) {
+  margin-top: 0.9rem;
+}
+
+.sl-markdown-content details > :last-child {
+  margin-bottom: 0.95rem;
+}
