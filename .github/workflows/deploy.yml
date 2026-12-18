@@ -129,7 +129,7 @@ jobs:
         if: steps.content.outputs.publish == 'true'
         id: docs-cache
         run: |
-          tags=$(git -C .gridlock-source for-each-ref refs/tags | sha256sum | cut -d ' ' -f 1)
+          tags=$(git -C .gridlock-source for-each-ref refs/tags refs/heads/master | sha256sum | cut -d ' ' -f 1)
           latest=$(node -p 'require("./.work/generated/versions.json").latest')
           echo "tags=$tags" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"

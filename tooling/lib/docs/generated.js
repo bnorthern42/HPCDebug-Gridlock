@@ -137,13 +137,25 @@ export function validateGenerated(config, manifest) {
     throw new Error('Manifest latest release does not match a known version.');
   }
 
+  const indexFilename = boundary.resolveOutput(versionIndexPath(config));
+  const indexBytes = fs.readFileSync(indexFilename);
+  const index = JSON.parse(indexBytes.toString('utf8'));
+  if (index.schemaVersion !== 2 || index.latest !== manifest.latest ||
+      !index.latestRelease ||
+      index.latestRelease.id !== latestEntry.routeId ||
+      (index.latestRelease.sourceRef !== 'refs/heads/master' &&
+        index.latestRelease.commitSha !== latestEntry.commitSha) ||
+      !Array.isArray(index.versions) || !Array.isArray(index.assets)) {
+    throw new Error('Generated documentation version index is invalid.');
+  }
+
   const filename = boundary.resolveOutput(bundlePath(config));
   const bytes = fs.readFileSync(filename);
   const bundle = JSON.parse(bytes.toString('utf8'));
-  validateBundle(bundle, latestEntry.commitSha,
-      latestEntry.documentation.markdownFileCount, '/docs/');
+  validateBundle(bundle, index.latestRelease.commitSha,
+      index.latestRelease.markdownFileCount, '/docs/');
 
-  let totalSize = bytes.length;
+  let totalSize = bytes.length + indexBytes.length;
   const assets = new Map();
   for (const asset of bundle.assets) {
     if (assets.has(asset.name)) {
@@ -152,17 +164,6 @@ export function validateGenerated(config, manifest) {
     assets.set(asset.name, asset);
     readGeneratedAsset(config, asset);
   }
-
-  const indexFilename = boundary.resolveOutput(versionIndexPath(config));
-  const indexBytes = fs.readFileSync(indexFilename);
-  const index = JSON.parse(indexBytes.toString('utf8'));
-  if (index.schemaVersion !== 2 || index.latest !== manifest.latest ||
-      !index.latestRelease ||
-      index.latestRelease.commitSha !== latestEntry.commitSha ||
-      !Array.isArray(index.versions) || !Array.isArray(index.assets)) {
-    throw new Error('Generated documentation version index is invalid.');
-  }
-  totalSize += indexBytes.length;
 
   for (const version of manifest.versions) {
     if (!version.documentation.available) {

@@ -133,11 +133,18 @@ export function generateDocumentation(config, options = {}) {
     }
   }
 
-  // Canonical latest stable documentation at /docs/
+  let docsRevision;
+  try {
+    docsRevision = reader.resolveBranch('master');
+  } catch {
+    docsRevision = reader.resolveCommit(latestEntry.commitSha);
+  }
+
+  // Canonical latest documentation at /docs/ and /gallery/ (from master)
   let bundle;
   let report;
   const cachedLatest = !force ?
-    tryLoadCachedBundle(config, bundlePath(config), latestEntry.commitSha) :
+    tryLoadCachedBundle(config, bundlePath(config), docsRevision.commitSha) :
     null;
   if (cachedLatest) {
     bundle = cachedLatest;
@@ -148,7 +155,9 @@ export function generateDocumentation(config, options = {}) {
       commitSha: bundle.commitSha,
       documents: bundle.documents.length,
       docsDirectoryDocuments: bundle.documents.filter(
-          (d) => d.sourcePath.startsWith('docs/')).length,
+          (d) => d.sourcePath.startsWith('docs/')).length +
+          (bundle.redirects ?? []).filter(
+              (r) => r.sourcePath.startsWith('docs/')).length,
       extensionlessLinks: 0,
       referencedAssetPaths: bundle.assets.reduce(
           (c, a) => c + (a.sourcePaths?.length ?? 0), 0),
@@ -158,8 +167,7 @@ export function generateDocumentation(config, options = {}) {
     };
   } else {
     cacheMisses++;
-    const revision = reader.resolveCommit(latestEntry.commitSha);
-    const ingested = ingestDocumentation(reader, revision,
+    const ingested = ingestDocumentation(reader, docsRevision,
         {basePath: '/docs/'});
     bundle = {
       ...ingested.bundle,
@@ -172,32 +180,9 @@ export function generateDocumentation(config, options = {}) {
     totalBytes += Buffer.byteLength(latestJson);
     writer.writeText(bundlePath(config), latestJson);
   }
-  const latestRevision = reader.resolveCommit(latestEntry.commitSha);
-  let starlightRevision = latestRevision;
-  let starlightBundle = bundle;
-  const isDefaultWorkspace =
-    path.resolve(config.workRoot || path.resolve(config.projectRoot, '.work')) ===
-    path.resolve(config.projectRoot, '.work');
-  if (isDefaultWorkspace) {
-    try {
-      const masterRev = reader.resolveBranch('master');
-      if (masterRev && masterRev.commitSha !== latestRevision.commitSha) {
-        const masterIngested = ingestDocumentation(
-            reader, masterRev, {basePath: '/docs/'});
-        recordFiles(masterIngested.files, masterIngested.bundle.assets);
-        starlightRevision = masterRev;
-        starlightBundle = {
-          ...masterIngested.bundle,
-          releaseTag: latestEntry.tag,
-        };
-      }
-    } catch {
-      // Fallback to latest verified release if master branch is unavailable.
-    }
-  }
-  exportStarlightDocs(config, reader, starlightRevision, starlightBundle);
+  exportStarlightDocs(config, reader, docsRevision, bundle);
   const testingManifest = ingestTestingReference(
-      reader, latestRevision, latestEntry.tag);
+      reader, docsRevision, latestEntry.tag);
   writer.writeText(
       path.join(config.generatedRoot, 'testing.json'),
       JSON.stringify(testingManifest, null, 2) + '\n',
@@ -257,10 +242,10 @@ export function generateDocumentation(config, options = {}) {
       tag: latestEntry.tag,
       version: latestEntry.version,
       channel: latestEntry.channel,
-      commitSha: latestEntry.commitSha,
-      sourceRef: latestEntry.sourceRef,
+      commitSha: docsRevision.commitSha,
+      sourceRef: docsRevision.sourceRef,
       available: latestEntry.documentation.available,
-      markdownFileCount: latestEntry.documentation.markdownFileCount,
+      markdownFileCount: report.docsDirectoryDocuments,
       rootReadmeAvailable: latestEntry.documentation.rootReadmeAvailable,
       releaseVerification: latestEntry.releaseVerification.status,
       publication: latestEntry.publication.status,
