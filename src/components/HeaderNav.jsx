@@ -52,6 +52,7 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
   const docsOpen = openMenuId === 'docs';
   const onDocs = currentPath.startsWith('/docs');
   const onDownload = currentPath.startsWith('/download');
+  const onGallery = currentPath.startsWith('/gallery');
   const onIssues = currentPath.startsWith('/issues');
   const onBlog = currentPath.startsWith('/blog');
   const onRoadmap = currentPath.startsWith('/roadmap');
@@ -282,6 +283,13 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
         </a>
         <a
           className={styles.navLink}
+          href="/gallery/"
+          aria-current={onGallery ? 'page' : undefined}
+        >
+          Gallery
+        </a>
+        <a
+          className={styles.navLink}
           href="/issues/"
           aria-current={onIssues ? 'page' : undefined}
         >
@@ -364,6 +372,13 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
                   onClick={() => setMobileOpen(false)}
                 >
                   Downloads
+                </a>
+                <a
+                  href="/gallery/"
+                  aria-current={onGallery ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Gallery
                 </a>
                 <a
                   href="/issues/"
