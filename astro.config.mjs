@@ -68,6 +68,7 @@ export default defineConfig({
           label: 'Overview',
           items: [
             {label: 'Documentation Hub', link: '/docs/'},
+            {label: 'Why GridLock & Scope', link: '/docs/project/why-gridlock/'},
             {label: 'User Guide Portal', link: '/docs/user/'},
             {label: 'Developer Guide Portal', link: '/docs/developer/'},
             {label: 'Reference Manuals Index', link: '/docs/reference/'},

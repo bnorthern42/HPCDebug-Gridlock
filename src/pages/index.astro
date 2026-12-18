@@ -123,11 +123,11 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   />
 
   <TourChapter
-    id="arrays" number="07" label="Scientific array visualization" layout="panorama"
+    id="arrays" number="07" label="Array &amp; Timing Plotter and Caliper" layout="panorama"
     title="See the shape of a numerical buffer."
-    description="Overlay one-dimensional arrays across MPI ranks as line plots or inspect two-dimensional buffers as heatmaps. Spot divergence across paused ranks before exporting to CSV, PNG, or Gnuplot."
-    guide="Array Plotter and memory guide"
-    href="/docs/user/memory-reverse-engineering-and-profiling/"
+    description="Overlay 1D arrays across MPI ranks, inspect 2D heatmaps, or plot Timepoints and optional LLNL Caliper region timings in the pure-QPainter Array & Timing Plotter with PNG, SVG, and CSV export."
+    guide="LLNL Caliper &amp; profiling guide"
+    href="/docs/user/caliper-integration/"
     shots={['array-plotter']}
   />
 
@@ -150,7 +150,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   <TourChapter
     id="editor" number="10" label="Native editor" layout="layered"
     title="Keep the code in reach."
-    description="Search across the workspace, edit in split panes with TOML snippets, Git gutter/blame, and What-Key chords, and use clangd/fortls LSP completions, inlay hints, and quick fixes."
+    description="Edit in split panes with relative line numbers (:set rnu), a mouse-resizable dynamic gutter, editable layout profiles, TOML snippets, Git gutter/blame, What-Key chords, native QTextBrowser docset and man viewers, and calm clangd/fortls LSP defaults."
     guide="Workspace workflows" href="/docs/user/quickstart-and-workflows/"
     shots={['workspace-search', 'editor-completion']}
   />

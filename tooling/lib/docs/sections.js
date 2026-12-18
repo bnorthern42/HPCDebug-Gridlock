@@ -70,6 +70,8 @@ const EXPLICIT_CLASSIFICATION = new Map([
   ['docs/Memory-Reverse-Engineering-and-Profiling.md', {section: 'user', category: 'Profiling and Binary Analysis'}],
   ['docs/Registers-and-SIMD-Inspection.md', {section: 'user', category: 'Profiling and Binary Analysis'}],
   ['docs/Struct-Layout-and-Cache-Line-Inspector.md', {section: 'user', category: 'Profiling and Binary Analysis'}],
+  ['docs/caliper-integration.md', {section: 'user', category: 'Profiling and Binary Analysis'}],
+  ['docs/caliper-matmul-example.md', {section: 'user', category: 'Profiling and Binary Analysis'}],
   ['docs/Configuration-and-Customization.md', {section: 'user', category: 'Configuration'}],
   ['docs/Plugins.md', {section: 'user', category: 'Configuration'}],
   ['CHANGELOG.md', {section: 'user', category: 'Configuration'}],
@@ -125,6 +127,8 @@ export const COMPATIBILITY_REDIRECT_MAP = new Map([
 export const SIDEBAR_LABELS = new Map([
   ['docs/Lua-API.md', 'Lua API Reference'],
   ['docs/snippets.md', 'Snippets & Live Templates'],
+  ['docs/caliper-integration.md', 'LLNL Caliper Integration'],
+  ['docs/caliper-matmul-example.md', 'Caliper Example: Matrix Multiplication'],
   ['ROADMAP.md', 'Project Roadmap (Root)'],
   ['docs/CLI-and-Automation.md', 'CLI Batch Mode & MCP Server'],
   ['docs/Hybrid-MPI-OpenMP-Debugging.md', 'Hybrid MPI + OpenMP Debugging'],

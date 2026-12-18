@@ -18,7 +18,7 @@ Security updates target the latest `0.17.x` release line on `master`. Pre-`1.0.0
 
 | Release / Surface | Supported | Notes |
 | :--- | :---: | :--- |
-| GridLock `v0.17.x` (`>= 0.17`) | Supported | Current `0.x` release line (`v0.17` latest stable) |
+| GridLock `v0.17.x` (`>= 0.17`) | Supported | Current `0.x` release line (`v0.17.5` latest stable) |
 | GridLock `< 0.17` | Unsupported | Upgrade to `v0.17` or newer |
 | HPCDebug.com (`master`) | Supported | Continuously deployed static site on GitHub Pages |
 

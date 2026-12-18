@@ -9,7 +9,7 @@ const websiteLicenseUrl = `${websiteRepoUrl}/blob/master/LICENSE`;
 const ideLicenseUrl = `${repositoryUrl}/blob/master/LICENSE`;
 const githubPrivacyUrl =
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
-const lastUpdated = 'December 15, 2026';
+const lastUpdated = 'December 17, 2026';
 ---
 <SiteLayout
   title="Privacy & Legal — HPCDebug.com"
@@ -109,14 +109,50 @@ const lastUpdated = 'December 15, 2026';
     </section>
 
     <section class="legal-section" aria-labelledby="legal-trademarks">
-      <h2 id="legal-trademarks">4. Third-Party Trademarks</h2>
+      <h2 id="legal-trademarks">4. Third-Party Trademarks &amp; Attributions</h2>
       <p>
         Third-party project, tool, architecture, and vendor names referenced
-        across HPCDebug.com and GridLock documentation&mdash;including LLVM,
-        LLDB, GDB, OpenMPI, MPICH, CUDA, ROCm, Intel, Qt, and Linux&mdash;are
-        trademarks or registered trademarks of their respective owners. Mention
-        of these names is strictly descriptive and does not imply affiliation or
+        across HPCDebug.com and GridLock documentation (including LLVM, LLDB,
+        GDB, OpenMPI, MPICH, CUDA, ROCm, Intel, Qt, and Linux) are trademarks
+        or registered trademarks of their respective owners. Mention of these
+        names is strictly descriptive and does not imply affiliation or
         endorsement.
+      </p>
+      <p>
+        <strong>LLNL Caliper (Optional External Runtime Integration):</strong>{' '}
+        GridLock optionally launches instrumented targets with{' '}
+        <code>CALI_CONFIG</code> / <code>CALI_USE_OMPT</code> / optional{' '}
+        <code>LD_PRELOAD</code> and reads <code>.cali</code> files via{' '}
+        <code>cali-query</code> at runtime without bundling or requiring{' '}
+        <code>libcaliper</code> at build time.{' '}
+        <a
+          href="https://github.com/LLNL/Caliper"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          LLNL Caliper <ArrowUpRight size={13} aria-hidden="true" />
+        </a>{' '}
+        is licensed under the <strong>BSD 3-Clause License</strong>,{' '}
+        <code>
+          Copyright (c) 2015-2024, Lawrence Livermore National Security, LLC.
+          All rights reserved.
+        </code>{' '}
+        (release ID <code>LLNL-CODE-678900</code>). Lawrence Livermore National
+        Laboratory (LLNL) and Lawrence Livermore National Security, LLC (LLNS)
+        do not endorse or sponsor GridLock.
+      </p>
+      <p>
+        <strong>kitpp (v0.1.0):</strong> C++ utility and structured terminal
+        logging library (
+        <a
+          href="https://github.com/bnorthern42/Kitpp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          bnorthern42/Kitpp <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+        ), <code>Copyright (c) 2025 Brad Northern</code>, licensed under the{' '}
+        <strong>MIT License</strong> (vendored in <code>third_party/kitpp/</code>).
       </p>
     </section>
   </article>

@@ -26,6 +26,11 @@ The native C++23 / Qt6 GridLock IDE, parallel MPI/OpenMP debugger, PMPI sidecar,
 
 The `GridLock` and `HPCDebug.com` names, application icons, logos, and visual identity remain reserved and are not granted under the MIT License. Modified forks or third-party redistributions must not use these marks in a way that implies official endorsement.
 
+## 4. Third-Party & Optional Runtime Attributions
+
+- **LLNL Caliper (Optional External Runtime Integration):** GridLock optionally launches instrumented targets with `CALI_CONFIG` / `CALI_USE_OMPT` / optional `LD_PRELOAD` and reads `.cali` files via `cali-query` at runtime without bundling or requiring `libcaliper` at build time. Caliper ([`LLNL/Caliper`](https://github.com/LLNL/Caliper)) is licensed under the **BSD 3-Clause License**, `Copyright (c) 2015-2024, Lawrence Livermore National Security, LLC. All rights reserved.` (release ID `LLNL-CODE-678900`). LLNL / Lawrence Livermore National Security, LLC does not endorse or sponsor GridLock.
+- **kitpp (`v0.1.0`):** C++ utility and structured terminal logging library ([`bnorthern42/Kitpp`](https://github.com/bnorthern42/Kitpp)), `Copyright (c) 2025 Brad Northern`, **MIT License**, vendored in `third_party/kitpp/`.
+
 ## Full MIT License Text
 
 ```text
