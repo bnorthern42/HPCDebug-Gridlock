@@ -11,13 +11,9 @@ sidebar:
 <span hidden data-pagefind-filter="kind:project"></span>
 <span hidden data-pagefind-meta="title:Why GridLock: Scope, Features & FAQ"></span>
 
-## Positioning & Intended Scale
+## Overview & Scope
 
-GridLock is an MIT-licensed, zero-license parallel debugger and native Linux IDE built in pure **C++23** and **Qt 6 Widgets** (with no QML, no `QtWebEngine`, and no GPU rendering or `QRhiWidget` dependency).
-
-It is designed for **HPC education, small research labs, and small-scale MPI/OpenMP development runs**, typically **2 to 16 ranks** on developer workstations or small departmental clusters.
-
-GridLock is **not** intended to replace TotalView or Linaro Forge DDT for leadership-scale production runs or full GPU warp debugging.
+GridLock is an open-source, MIT-licensed native Linux IDE and parallel debugger built in **C++23** and **Qt 6 Widgets** (with no QML, no `QtWebEngine`, and no GPU rendering or `QRhiWidget` dependency). Today it is focused on HPC education, small research labs, and small-scale MPI and OpenMP development runs rather than acting as a full replacement for commercial enterprise debuggers, though its scope may expand in the future as the project matures.
 
 ## Optional LLNL Caliper Integration (`v0.17.5`)
 
@@ -50,9 +46,5 @@ Yes. The UI is built exclusively with Qt 6 Widgets and pure `QPainter` canvases 
 ### Do I need `libcaliper` installed to build or run GridLock?
 
 No. `libcaliper` is only needed by target binaries you choose to instrument, and `cali-query` is only invoked at runtime when you use the optional Caliper Profiler or open `.cali` files.
-
-### Should I use GridLock instead of TotalView or Linaro Forge DDT?
-
-For coursework, workstation prototyping, and 2-to-16-rank MPI/OpenMP debugging, yes. For multi-thousand-rank leadership-scale production jobs or full GPU warp debugging, use TotalView or Linaro Forge DDT.
 
 </div>
