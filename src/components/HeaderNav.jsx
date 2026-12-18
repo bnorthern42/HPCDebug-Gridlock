@@ -8,13 +8,23 @@ const CLOSE_DELAY_MS = 200;
 
 const DOCS_DROPDOWN_ITEMS = [
   {
-    title: 'Documentation Overview',
-    description: 'Browse User Guide, Developer Guide, and C++ Source Reference.',
-    href: '/docs/',
+    title: 'Installation & Building',
+    description: 'Prebuilt AppImage/.deb releases, Meson source build, and dependencies.',
+    href: '/docs/user/installation-and-building/',
+  },
+  {
+    title: 'Quickstart & Workflows',
+    description: 'Launch local MPI jobs, attach to processes, and step ranks.',
+    href: '/docs/user/quickstart-and-workflows/',
+  },
+  {
+    title: 'Runtimes & Language References',
+    description: 'GDB, MPI, OpenMP, Pthreads, assembly, C/C++, and Fortran manuals.',
+    href: '/docs/reference/',
   },
   {
     title: 'User Documentation',
-    description: 'Installation, quickstart, MPI/OpenMP debugging, and profiling.',
+    description: 'UI manual, MPI/OpenMP debugging, memory inspection, and profiling.',
     href: '/docs/user/',
   },
   {
@@ -28,14 +38,9 @@ const DOCS_DROPDOWN_ITEMS = [
     href: '/docs/cpp/',
   },
   {
-    title: 'Quickstart & Workflows',
-    description: 'Launch local MPI jobs, attach to processes, and step ranks.',
-    href: '/docs/user/quickstart-and-workflows/',
-  },
-  {
-    title: 'MPI Diagnostics & Deadlocks',
-    description: 'Inspect Server Rack, message queues, and rank divergence.',
-    href: '/docs/user/mpi-diagnostics-and-hpc-analysis/',
+    title: 'Documentation Overview',
+    description: 'Browse User Guide, Developer Guide, and C++ Source Reference.',
+    href: '/docs/',
   },
 ];
 
@@ -347,6 +352,12 @@ export default function HeaderNav({currentPath, repositoryUrl}) {
                   onClick={() => setMobileOpen(false)}
                 >
                   Docs
+                </a>
+                <a
+                  href="/docs/user/installation-and-building/"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Installation &amp; Building
                 </a>
                 <a
                   href="/docs/user/"
