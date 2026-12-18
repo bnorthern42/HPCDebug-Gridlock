@@ -245,7 +245,10 @@ export function generateDocumentation(config, options = {}) {
       commitSha: docsRevision.commitSha,
       sourceRef: docsRevision.sourceRef,
       available: latestEntry.documentation.available,
-      markdownFileCount: report.docsDirectoryDocuments,
+      markdownFileCount: bundle.documents.filter(
+          (d) => d.sourcePath.startsWith('docs/')).length +
+          (bundle.redirects ?? []).filter(
+              (r) => r.sourcePath.startsWith('docs/')).length,
       rootReadmeAvailable: latestEntry.documentation.rootReadmeAvailable,
       releaseVerification: latestEntry.releaseVerification.status,
       publication: latestEntry.publication.status,
