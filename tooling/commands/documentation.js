@@ -168,7 +168,7 @@ export function generateDocumentation(config, options = {}) {
   } else {
     cacheMisses++;
     const ingested = ingestDocumentation(reader, docsRevision,
-        {basePath: '/docs/'});
+        {basePath: '/docs/', includeScreenshots: true});
     bundle = {
       ...ingested.bundle,
       releaseTag: latestEntry.tag,
@@ -262,6 +262,17 @@ export function generateDocumentation(config, options = {}) {
   const indexJson = JSON.stringify(indexData) + '\n';
   totalBytes += Buffer.byteLength(indexJson);
   writer.writeText(versionIndexPath(config), indexJson);
+
+  const searchVersions = indexData.versions
+      .filter((v) => v.available)
+      .map((v) => ({
+        id: v.id,
+        label: v.id === indexData.latest ? `${v.tag} (Latest)` : v.tag,
+      }));
+  writer.writeText(
+      path.join(config.generatedRoot, 'search-versions.json'),
+      JSON.stringify(searchVersions) + '\n',
+  );
 
   const deduplicatedAssetBytes = [...allAssets.values()]
       .reduce((sum, a) => sum + (a.size ?? 0), 0);

@@ -293,6 +293,16 @@ export function ingestDocumentation(reader, revision, options = {}) {
     });
   }
 
+  if (options.includeScreenshots) {
+    for (const entry of tree) {
+      if (entry.kind === 'file' &&
+          entry.path.startsWith('docs/screenshots/') &&
+          /\.(png|jpe?g|gif|webp)$/i.test(entry.path)) {
+        assetFor(entry);
+      }
+    }
+  }
+
   const files = [...assets.values()].sort((left, right) =>
     left.name < right.name ? -1 : Number(left.name > right.name));
   const metadata = files.map(({bytes, sourcePaths, ...file}) =>

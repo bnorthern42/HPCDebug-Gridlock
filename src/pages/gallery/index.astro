@@ -62,13 +62,22 @@ function categorize(baseName) {
   if (lower.startsWith('theme_') && !lower.startsWith('theme_customizer')) {
     return {id: 'themes', label: 'Themes'};
   }
+  if (/(^|_|-)(caliper|timing_plotter|timing-plotter)(_|-|$)/.test(lower)) {
+    return {id: 'caliper', label: 'Caliper'};
+  }
+  if (/(^|_|-)(git|vcs)(_|-|$)/.test(lower)) {
+    return {id: 'git', label: 'Git'};
+  }
+  if (/(^|_|-)(refactor|extract)(_|-|$)/.test(lower)) {
+    return {id: 'refactor', label: 'Refactor'};
+  }
   if (/(^|_|-)(mpi|openmp|ompd|server_rack|deadlock|differential_grid|parallel_stack|collective|message_queue|rma)(_|-|$)/.test(lower)) {
     return {id: 'mpi-openmp', label: 'MPI & OpenMP'};
   }
-  if (/(^|_|-)(memory|memview|struct|dwarf|pointer_graph|asm|register|cfg_decompiler|disassembly|caliper|timing_plotter|array_plotter|perf_hud|arm64)(_|-|$)/.test(lower)) {
-    return {id: 'memory-profiling', label: 'Memory & Profiling'};
+  if (/(^|_|-)(memory|memview|struct|dwarf|pointer_graph|asm|register|cfg_decompiler|disassembly|array_plotter|perf_hud|arm64)(_|-|$)/.test(lower)) {
+    return {id: 'memory-profiling', label: 'Memory & Binary'};
   }
-  if (/(^|_|-)(workspace|editor|find_in_files|diagnostics|terminal|snippet|what_key|git_blame|layout_profiles|prefs|preferences|zen-mode|welcome|new_project|build|lsp|search_everywhere|ui_controls|tool_rail|package_manager|interactive_tutorials|reference_manual|docset|man_page|install|doctor|command_palette|execution_control|breakpoint|watchpoint|catchpoint|cow_checkpoints|calculator|attach|theme_customizer|source_editor)(_|-|$)/.test(lower)) {
+  if (/(^|_|-)(workspace|editor|find_in_files|diagnostics|terminal|snippet|what_key|layout_profiles|layout-profiles|detachable|prefs|preferences|zen-mode|welcome|new_project|build|lsp|search_everywhere|ui_controls|tool_rail|package_manager|interactive_tutorials|reference_manual|docset|man_page|install|installer|cluster|light-install|doctor|command_palette|execution_control|breakpoint|watchpoint|catchpoint|cow_checkpoints|calculator|attach|remote|theme_customizer|source_editor)(_|-|$)/.test(lower)) {
     return {id: 'workspace', label: 'Workspace'};
   }
   return {id: 'other', label: 'Other Views'};
@@ -120,8 +129,11 @@ const rawAssets = (documentation.assets ?? [])
 const categories = [
   {id: 'all', label: 'All'},
   {id: 'workspace', label: 'Workspace'},
+  {id: 'git', label: 'Git'},
+  {id: 'refactor', label: 'Refactor'},
+  {id: 'caliper', label: 'Caliper'},
   {id: 'mpi-openmp', label: 'MPI & OpenMP'},
-  {id: 'memory-profiling', label: 'Memory & Profiling'},
+  {id: 'memory-profiling', label: 'Memory & Binary'},
   {id: 'themes', label: 'Themes'},
 ];
 if (rawAssets.some((a) => a.categoryId === 'other')) {

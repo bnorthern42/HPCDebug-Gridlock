@@ -149,10 +149,30 @@ function extractJsTestDetails(text) {
 
 function extractPythonTestDetails(text) {
   const cases = [];
+  const cliFlags = [];
+  const seenCases = new Set();
+  const seenFlags = new Set();
   for (const m of text.matchAll(/^\s*def\s+(test_[A-Za-z0-9_]+)\s*\(/gm)) {
-    cases.push({name: m[1], kind: 'case'});
+    if (!seenCases.has(m[1])) {
+      seenCases.add(m[1]);
+      cases.push({name: m[1], kind: 'case'});
+    }
   }
-  return {cases};
+  if (cases.length === 0) {
+    for (const m of text.matchAll(/^\s*def\s+([a-z][A-Za-z0-9_]+)\s*\(/gm)) {
+      if (m[1] !== 'main' && !m[1].startsWith('_') && !seenCases.has(m[1])) {
+        seenCases.add(m[1]);
+        cases.push({name: m[1], kind: 'helper'});
+      }
+    }
+  }
+  for (const m of text.matchAll(/(?:['"`])(--[a-z][a-z0-9-]{1,30})(?:['"`])/g)) {
+    if (!seenFlags.has(m[1])) {
+      seenFlags.add(m[1]);
+      cliFlags.push(m[1]);
+    }
+  }
+  return {cases, cliFlags: cliFlags.slice(0, 16)};
 }
 
 function slugForTestFile(filePath) {
@@ -191,6 +211,7 @@ function classifyTestFile(filePath) {
   }
   if (SCRIPT_TESTING_ALLOWLIST.has(filePath) ||
       filePath.startsWith('tests/stress/') ||
+      filePath.startsWith('tests/e2e/') ||
       filePath.includes('/fixtures/') ||
       filePath.startsWith('tests/scripts/')) {
     return {
@@ -200,7 +221,8 @@ function classifyTestFile(filePath) {
         ext === '.sh' ? 'bash' :
         ext === '.supp' ? 'suppression' :
         ext === '.mi' ? 'gdb-mi' : 'cpp',
-      embedSource: ['.sh', '.supp', '.py', '.mi'].includes(ext),
+      embedSource: ['.sh', '.supp', '.py', '.mi'].includes(ext) ||
+        filePath.startsWith('tests/e2e/'),
     };
   }
   if ((filePath.startsWith('tests/') || filePath.startsWith('testing/')) &&

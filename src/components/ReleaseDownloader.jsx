@@ -408,7 +408,7 @@ export default function ReleaseDownloader({
               <Icons.Code2 size={17} aria-hidden="true" />
               <strong>Build from source</strong>
               <span className={styles.sourceSub}>
-                Meson/Ninja and CMake source archives
+                CMake (first-class), Meson, Bazel &amp; Nix source archives
               </span>
             </div>
             <div className={styles.sourceLinks}>

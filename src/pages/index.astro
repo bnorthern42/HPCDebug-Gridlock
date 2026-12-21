@@ -44,7 +44,51 @@ const diagnostics = [
   },
 ];
 
+const releaseHighlights = [
+  {
+    kicker: 'Refactoring & Codegen',
+    title: 'Multi-Language Refactoring & Code Generation Suite',
+    summary:
+      'C, C++, Fortran, and dialect-aware Assembly providers plus an async LspRefactorAdapter. Includes Extract Function/Method, Constructor Generator, Special Members (Rule of 5), Comparison Operator Generator (==, !=, C++20+ <=>), Header/Source Mover, themed dialogs (ExtractDialog, FieldMethodPickerDialog, RefactorPreviewDialog), a new Refactor menu, right-click submenu, Command Palette actions, and atomic undo via WorkspaceEditTransaction.',
+    href: '/docs/cpp/gridlock/core/refactor/',
+    linkLabel: 'Explore refactor C++ API',
+  },
+  {
+    kicker: 'Window & Pane Architecture',
+    title: 'Unified Detachable Panes & Window Menu',
+    summary:
+      '35 tool and dock panes migrated onto DetachablePaneHost, IDetachablePane, and PaneLayoutController with a single left-side Pop Out / Redock header control, right-click Move To context menu, resizable floating windows, a new top-level Window menu, and Lua gl.layout.* scripting bindings.',
+    href: '/docs/developer/lua-layout-api/',
+    linkLabel: 'Lua gl.layout.* guide',
+  },
+  {
+    kicker: 'Git, Templates & Preferences',
+    title: 'Preferences, Git Workbench & Project Templates',
+    summary:
+      'New Git preferences page with .git/info/exclude local ignore management and unified GitRepoLocator detection, dedicated Refactor preferences, asynchronous Git workbench and VCS menu, plus built-in x86-64/ARM64 Assembly and global TOML/Lua custom project templates.',
+    href: '/docs/user/preferences/',
+    linkLabel: 'Preferences reference',
+  },
+  {
+    kicker: 'LSP, Editor & UI Fixes',
+    title: 'LSP, Call Stack, UI Gating & Performance Fixes',
+    summary:
+      'Wayland completion popup anchoring and premature-dismissal fixes, formatted Doxygen previews (Always vs Hover Only), narrow-width Call Stack layout fix, clean optional-library UI gating for minimal/cluster/lite builds, lag-free Project Explorer file tree, and offline ref:gdb link resolution.',
+    href: '/docs/reference/gdb/',
+    linkLabel: 'GDB reference manual',
+  },
+  {
+    kicker: 'Build, Packaging & Docs',
+    title: 'Bazel CI, CMake, Cluster/Light Profiles & Split Lua Guides',
+    summary:
+      'Bazel powers canonical builds, CI, and 49 headless test targets while CMake is first-class and Meson remains supported. Ships Cluster and Light install profiles, fixed ARM64 AppImage metadata builds, updated Nix packaging and SECURITY.md for 0.18.x, and focused split Lua documentation guides.',
+    href: '/docs/user/installation-and-building/',
+    linkLabel: 'Build & install guide',
+  },
+];
+
 const chapters = [
+  ['What’s new', '#whats-new'],
   ['Workspace', '#workspace'],
   ['Parallel execution', '#mpi'],
   ['Execution control', '#execution'],
@@ -65,6 +109,37 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   <ChapterNav label="Homepage chapters" chapters={chapters}>
     <ChapterProgress client:idle />
   </ChapterNav>
+
+  <section id="whats-new" class="editorial-section release-highlights-section" aria-labelledby="whats-new-title">
+    <div class="editorial-shell">
+      <div class="release-highlights-header">
+        <div>
+          <p class="editorial-index"><span>NEW</span> / Release Highlights · {latestTag ?? 'v0.18.0'}</p>
+          <h2 id="whats-new-title">What&rsquo;s new in GridLock {latestTag ?? 'v0.18.0'}.</h2>
+        </div>
+        <div class="release-highlights-actions">
+          <a class="button primary" href="/download/">
+            <Download size={16} aria-hidden="true" /> Download {latestTag ?? 'v0.18.0'} (x86_64 &amp; ARM64)
+          </a>
+          <a class="product-link" href={`/changelog/#release-${encodeURIComponent(latestTag ?? 'v0.18.0')}`}>
+            Full release notes <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div class="release-highlights-grid">
+        {releaseHighlights.map((item) => (
+          <article class="release-highlight-card">
+            <p class="release-highlight-kicker">{item.kicker}</p>
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+            <a class="product-link" href={item.href}>
+              {item.linkLabel} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <TourChapter
     id="workspace" number="02" label="Native Linux IDE" layout="panorama"
@@ -148,9 +223,9 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   />
 
   <TourChapter
-    id="editor" number="10" label="Native editor" layout="layered"
+    id="editor" number="10" label="Native editor & refactoring" layout="layered"
     title="Keep the code in reach."
-    description="Edit in split panes with relative line numbers (:set rnu), a mouse-resizable dynamic gutter, editable layout profiles, TOML snippets, Git gutter/blame, What-Key chords, native QTextBrowser docset and man viewers, and calm clangd/fortls LSP defaults."
+    description="Edit and refactor in split panes with C/C++/Fortran/Assembly providers, Extract Function/Method, Rule of 5 and comparison operator generation, Wayland-anchored LSP Doxygen previews, Emacs and Vim modal editing, relative line numbers (:set rnu), TOML snippets, and the asynchronous Git workbench."
     guide="Workspace workflows" href="/docs/user/quickstart-and-workflows/"
     shots={['workspace-search', 'editor-completion']}
   />
@@ -158,7 +233,7 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
   <TourChapter
     id="build" number="11" label="Build and package tools" layout="gallery"
     title="Build, inspect, repeat."
-    description="GridLock detects CMake, Meson, and Make projects. Read compiler diagnostics beside build output and search for packages through the configured package backend."
+    description="GridLock supports CMake (first-class), Bazel (CI and fast developer test runner), Meson, and Make projects. Read compiler diagnostics beside build output and search for packages through the configured package backend."
     guide="Build systems and diagnostics" href="/docs/user/build-and-find-in-files/"
     shots={['build-diagnostics', 'package-search']}
   />
@@ -181,14 +256,14 @@ const figureSizes = '(max-width: 860px) 92vw, (min-width: 2000px) 1280px, 62vw';
       </header>
       <dl class="tour-notes tour-plugin-list">
         <div>
-          <dt>Native / C99 ABI v2.0 and C++23</dt>
-          <dd>Use the stable 64-byte-aligned C-facing plugin boundary or the C++23 authoring API.</dd>
+          <dt>Native / C99 ABI v2.1 and C++23</dt>
+          <dd>Use the binary-compatible 64-byte-aligned C-facing plugin boundary or the C++23 authoring API.</dd>
           <dd><a class="product-link" href="/docs/developer/plugin-cpp23-api/">C++23 plugin API <ArrowUpRight size={16} aria-hidden="true" /></a></dd>
         </div>
         <div>
-          <dt>Scripting / Lua and LuaJIT</dt>
-          <dd>Register Lua commands and contribute UI surfaces through the optional scripting host.</dd>
-          <dd><a class="product-link" href="/docs/developer/plugin-lua-api/">Lua plugin API <ArrowUpRight size={16} aria-hidden="true" /></a></dd>
+          <dt>Scripting / Lua, LuaJIT &amp; gl.layout.*</dt>
+          <dd>Register Lua commands, script detachable pane layouts, and contribute UI surfaces through the optional scripting host.</dd>
+          <dd><a class="product-link" href="/docs/developer/lua-api/">Lua API Hub <ArrowUpRight size={16} aria-hidden="true" /></a></dd>
         </div>
       </dl>
     </div>

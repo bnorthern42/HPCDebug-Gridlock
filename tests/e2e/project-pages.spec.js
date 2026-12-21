@@ -113,7 +113,7 @@ test.describe('Downloads and project pages', () => {
   test('renders governance pages, legal page, and footer governance links', async ({page}) => {
     for (const [route, expectedHeading, expectedText] of [
       ['/docs/project/contributing/', 'Contributing to HPCDebug.com', 'pnpm test:e2e'],
-      ['/docs/project/security/', 'Security Policy', 'v0.17.x'],
+      ['/docs/project/security/', 'Security Policy', 'v0.18.x'],
       ['/docs/project/accessibility/', 'Accessibility Statement', 'WCAG 2.2 Level AA'],
       ['/docs/project/code-of-conduct/', 'Code of Conduct', 'Contributor Covenant'],
       ['/docs/project/license/', 'License', 'Brad Northern'],
@@ -130,5 +130,27 @@ test.describe('Downloads and project pages', () => {
     await expect(footerNav.getByRole('link', {name: 'Accessibility'})).toHaveAttribute('href', '/docs/project/accessibility/');
     await expect(footerNav.getByRole('link', {name: 'License'})).toHaveAttribute('href', '/docs/project/license/');
     await expect(footerNav.getByRole('link', {name: 'Privacy & Legal'})).toHaveAttribute('href', '/legal/');
+  });
+
+  test('renders Git, Refactor, and Caliper gallery categories with valid assets', async ({page, request}) => {
+    await page.goto('/gallery/');
+    await expect(page.getByRole('heading', {name: 'GridLock Screenshot Gallery'})).toBeVisible();
+
+    for (const [catId, label] of [
+      ['git', 'Git'],
+      ['refactor', 'Refactor'],
+      ['caliper', 'Caliper'],
+    ]) {
+      const btn = page.locator(`[data-category-filter="${catId}"]`);
+      await expect(btn).toHaveText(label);
+      await btn.click();
+      await expect(btn).toHaveAttribute('aria-pressed', 'true');
+      const cards = page.locator(`.gallery-card[data-category="${catId}"]:not([hidden])`);
+      expect(await cards.count(), `${label} gallery cards`).toBeGreaterThan(0);
+      const firstSrc = await cards.first().locator('img').getAttribute('src');
+      expect(firstSrc).toMatch(/^\/docs\/assets\/.+\.(webp|png|jpe?g)$/);
+      const res = await request.get(firstSrc);
+      expect(res.ok(), `${label} asset ${firstSrc}`).toBe(true);
+    }
   });
 });

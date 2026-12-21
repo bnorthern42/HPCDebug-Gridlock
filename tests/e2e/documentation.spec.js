@@ -31,6 +31,13 @@ test.describe('Documentation IA, section switcher, and contextual navigation', (
     await expect(sidebar.getByRole('link', {name: 'C++ Reference (src)'})).toHaveAttribute('href', '/docs/cpp/');
     await expect(sidebar.getByRole('link', {name: 'Testing Reference'})).toHaveAttribute('href', '/docs/cpp/testing/');
     await expect(sidebar.getByRole('link', {name: 'Plugin ABI & Headers'})).toHaveAttribute('href', '/docs/cpp/plugin/');
+    await expect(sidebar.getByRole('link', {name: 'Lua API Hub'})).toHaveAttribute('href', '/docs/developer/lua-api/');
+    await expect(sidebar.getByRole('link', {name: 'Lua Layout API'})).toHaveAttribute('href', '/docs/developer/lua-layout-api/');
+
+    // Old single-page Lua alias redirects cleanly to the Lua API Hub.
+    await page.goto('/docs/developer/plugin-lua-api/');
+    await expect(page).toHaveURL(/\/docs\/developer\/lua-api\/$/);
+    await expect(page.getByRole('main').getByRole('link', {name: 'Lua Layout API'})).toBeVisible();
   });
 
   test('supports Starlight sidebar navigation and previous/next pagination', async ({page}) => {
@@ -260,6 +267,7 @@ test.describe('MrDocs C++ Source Reference integration', () => {
     await expect(testingTree).toContainText('Test Harnesses & Fixtures');
     await expect(testingTree).toContainText('E2E JS Test Scripts');
     await expect(testingTree.locator('[data-namespace="scripts/e2e_cli_suite.mjs"]')).toBeVisible();
+    await expect(testingTree.locator('[data-namespace="tests/e2e/phase0_probe.py"]')).toBeVisible();
 
     // Verify sidebar scroll persists across same-scope navigation and resets on section switch.
     const testingAside = page.getByRole('complementary', {name: 'C++ Source Reference navigation'});

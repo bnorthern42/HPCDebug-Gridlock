@@ -1,6 +1,18 @@
 // Optional website summaries. The GitHub release bodies remain authoritative.
 // v0.14.2 also draws from CHANGELOG.md at its verified release commit.
 export const changelogEditorial = {
+  'v0.18.0': {
+    headline: 'Multi-language refactoring, unified detachable panes, templates, and Git workbench',
+    introduction:
+      'GridLock v0.18.0 adds a multi-language refactoring and code generation suite across C, C++, Fortran, and dialect-aware Assembly, migrates 35 tool and dock panes onto a unified detachable pane host with a top-level Window menu (with Zen Mode) and Lua gl.layout.* bindings, introduces Assembly and global TOML/Lua project templates, unifies Git repository detection across Preferences and menus, and adopts Bazel as the canonical CI/dev runner alongside first-class CMake and supported Meson builds.',
+    highlights: [
+      'Multi-language Refactoring & Code Generation Suite (Extract Function/Method, Constructor, Rule of 5 Special Members, Comparison Operators ==/!=/C++20 <=>, Header/Source Mover, themed dialogs, Refactor menu, and atomic WorkspaceEditTransaction undo).',
+      'Unified Detachable Panes (DetachablePaneHost / IDetachablePane / PaneLayoutController) across 35 panes with a single left-side Pop Out / Redock control, right-click Move To menu, resizable floating windows, top-level Window menu with last-focused pane tracking and Zen Mode, Help -> Documentation link, and Lua gl.layout.* scripting.',
+      'Assembly & Global TOML/Lua Project Templates (x86-64 and ARM64 starter templates plus custom templates loaded from <config-dir>/templates/) and Preferences & Git Workbench with unified GitRepoLocator detection and .git/info/exclude local ignore management.',
+      'Wayland LSP completion anchoring and dismissal fixes, formatted Doxygen previews (Always vs Hover Only), Call Stack narrow-width clipping fix, clean optional-library UI gating in minimal/cluster/lite builds, lag-free Project Explorer file tree, and ref:gdb link resolution.',
+      'Bazel canonical build/CI/dev test runner (49 headless test targets) with CMake first-class and Meson supported, Cluster & Light install profiles, fixed ARM64 AppImage metadata builds, updated Nix packaging and SECURITY.md for 0.18.x, and split Lua documentation guides.',
+    ],
+  },
   'v0.14.2': {
     headline: 'Timepoints survive a restart',
     introduction: 'After v0.14.0 brought event-point management into the Execution Control Center, this maintenance release makes timepoints reusable across runs. Their definitions are saved with the workspace and both endpoints are re-armed on launch or attach.',

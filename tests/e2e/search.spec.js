@@ -63,6 +63,17 @@ test.describe('Pagefind documentation and C++ Source Reference search', () => {
       await input.press('ArrowDown');
       await input.press('Enter');
       await expect(page).toHaveURL(/\/docs\/cpp\//);
+
+      // Verify v0.18.0 symbols and split Lua guides are indexed by Pagefind.
+      await page.goto('/docs/');
+      const trigger2 = page.getByRole('button', {name: 'Search documentation and API'});
+      await expect(trigger2).toHaveAttribute('data-hydrated', 'true');
+      await trigger2.click();
+      const dialog2 = page.getByRole('dialog', {name: 'Search documentation and C++ Source Reference'});
+      await dialog2.getByRole('button', {name: 'C++ Reference', exact: true}).click();
+      await dialog2.getByLabel('Filter by version').selectOption(latestTag);
+      await dialog2.getByLabel('Search query').fill('DetachablePaneHost');
+      await expect(dialog2.getByRole('listbox').locator('a[href*="/docs/cpp/"]').first()).toBeVisible();
     } else {
       const input = dialog.getByLabel('Search query');
       await input.fill('Quickstart');

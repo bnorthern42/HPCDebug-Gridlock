@@ -41,26 +41,7 @@ const ogImage = new URL(image, Astro.site);
     <title>{title}</title>
     {viewTransitions && <ClientRouter />}
     <script is:inline>
-      (function () {
-        function applyTheme() {
-          try {
-            const theme = localStorage.getItem('hpcdebug-theme') ||
-              localStorage.getItem('starlight-theme');
-            if (theme === 'light' || theme === 'dark') {
-              document.documentElement.dataset.theme = theme;
-              localStorage.setItem('hpcdebug-theme', theme);
-              localStorage.setItem('starlight-theme', theme);
-            }
-          } catch {
-            // Storage can be unavailable in restricted browsing environments.
-          }
-        }
-        applyTheme();
-        if (!window.__hpcdebugThemeHooked) {
-          window.__hpcdebugThemeHooked = true;
-          document.addEventListener('astro:after-swap', applyTheme);
-        }
-      })();
+      (()=>{const f=()=>{try{const t=localStorage.getItem('hpcdebug-theme')||localStorage.getItem('starlight-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;localStorage.setItem('hpcdebug-theme',t);localStorage.setItem('starlight-theme',t);}}catch{}};f();if(!window.__hpcdebugThemeHooked){window.__hpcdebugThemeHooked=1;document.addEventListener('astro:after-swap',f);}})();
     </script>
   </head>
   <body>

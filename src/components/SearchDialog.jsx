@@ -2,6 +2,7 @@ import * as React from 'react';
 import * as Icons from 'lucide-react';
 import {AnimatePresence, motion, MotionConfig} from 'motion/react';
 
+import defaultSearchVersions from '../../.work/generated/search-versions.json';
 import styles from './SearchDialog.module.css';
 
 const KIND_FILTERS = [
@@ -20,7 +21,7 @@ const KIND_LABELS = {
 };
 
 export default function SearchDialog({
-  versions = [],
+  versions = defaultSearchVersions,
   defaultVersion = 'all',
 }) {
   const [open, setOpen] = React.useState(false);

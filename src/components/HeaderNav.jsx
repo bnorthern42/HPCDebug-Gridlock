@@ -9,7 +9,7 @@ const CLOSE_DELAY_MS = 200;
 const DOCS_DROPDOWN_ITEMS = [
   {
     title: 'Installation & Building',
-    description: 'Prebuilt AppImage/.deb releases, Meson source build, and dependencies.',
+    description: 'Prebuilt v0.18.0 AppImage/.deb releases, CMake/Bazel/Meson builds, and Nix.',
     href: '/docs/user/installation-and-building/',
   },
   {

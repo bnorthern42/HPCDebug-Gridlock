@@ -1,25 +1,41 @@
 ---
-import {ArrowDown, ArrowUpRight, Download} from 'lucide-react';
+import {ArrowDown, ArrowUpRight, Download, Sparkles} from 'lucide-react';
 
+import {versionIndex} from '../content/documentation.js';
 import {HeroFigure} from './ProductMotion.jsx';
 import ParallelTrace from './ParallelTrace.astro';
 import Screenshot from './Screenshot.astro';
+
+const latestTag = versionIndex.latest ?? 'v0.18.0';
 ---
 <section class="instrument-hero" aria-labelledby="hero-title">
   <div class="editorial-shell">
+    <div class="hero-release-banner" role="region" aria-label="Latest release announcement">
+      <a class="release-pill" href={`/changelog/#release-${encodeURIComponent(latestTag)}`}>
+        <Sparkles size={14} aria-hidden="true" />
+        <span class="release-pill-tag">Latest ({latestTag})</span>
+        <span class="release-pill-text">
+          Multi-language Refactoring Suite, Unified Detachable Panes, Window Menu &amp; Git Workbench
+        </span>
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </a>
+    </div>
     <div class="hero-heading">
       <div>
-        <p class="editorial-index">01 / GridLock / Parallel debugger &amp; IDE</p>
+        <p class="editorial-index">01 / GridLock · {latestTag} / Parallel debugger &amp; IDE</p>
         <h1 id="hero-title">
           <span><b>Develop in</b></span>{' '}
           <span><b>parallel.</b></span>
         </h1>
       </div>
       <div class="hero-intro">
-        <p>GridLock is a native Linux development environment for C, C++, Fortran, x86_64 Assembly, and ARMv8 Assembly. Edit and build projects, step MPI ranks together, inspect OpenMP threads, and analyze memory and numerical data from one workspace.</p>
+        <p>GridLock is a native Linux development environment for C, C++, Fortran, x86_64 Assembly, and ARMv8 Assembly. Edit, refactor, and build projects, detach panes across monitors, step MPI ranks together, inspect OpenMP threads, and analyze memory and numerical data from one workspace.</p>
         <div class="editorial-actions">
           <a class="button primary" href="/download/">
-            <Download size={17} aria-hidden="true" /> Download GridLock
+            <Download size={17} aria-hidden="true" /> Download {latestTag}
+          </a>
+          <a class="product-link" href="#whats-new">
+            What&rsquo;s new in {latestTag} <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <a class="product-link" href="/docs/project/why-gridlock/">
             Scope &amp; FAQ <ArrowUpRight size={16} aria-hidden="true" />
