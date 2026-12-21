@@ -513,7 +513,7 @@ export function exportStarlightDocs(config, reader, revision, bundle) {
     const withLinks = rewriteMarkdownReferences(withLangs, doc.sourcePath, lookup);
     const convertedBody = convertThemePictures(withLinks);
     const body = doc.sourcePath === 'docs/Installation-and-Building.md' ?
-      refactorInstallationPage(convertedBody) : convertedBody;
+      refactorInstallationPage(convertedBody, bundle.releaseTag) : convertedBody;
     const description = extractDescription(withoutH1, doc.title);
     const order = CANONICAL_ORDER.get(doc.sourcePath);
     const label = doc.navTitle || doc.title;
