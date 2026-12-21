@@ -1,13 +1,13 @@
 ---
 import {Code2, FlaskConical, Plug, Wrench} from 'lucide-react';
 
-import CodeCopyEnhancer from '../components/CodeCopyEnhancer.jsx';
 import CppReferenceSidebar from '../components/CppReferenceSidebar.jsx';
 import DocImageViewer from '../components/DocImageViewer.jsx';
 import DocsSectionSwitcher from '../components/DocsSectionSwitcher.astro';
 import VersionSelector from '../components/VersionSelector.jsx';
 import {loadCppSidebarManifest} from '../content/cpp-sidebar.js';
 import {versionIndex} from '../content/documentation.js';
+import {isRetainedApiVersion} from '../../tooling/lib/api/retention.js';
 import SiteLayout from './SiteLayout.astro';
 import '../styles/docs.css';
 import '../styles/cpp-reference.css';
@@ -34,7 +34,8 @@ const cppVersions = [
   }] : []),
   ...versionIndex.versions
       .filter((v) => v.id !== versionIndex.latest &&
-        v.apiReference === 'generated')
+        v.apiReference === 'generated' &&
+        isRetainedApiVersion(v.id, versionIndex.versions, versionIndex.latest))
       .map((v) => ({
         id: v.id,
         label: v.tag,
@@ -229,8 +230,45 @@ const sidebarData = loadCppSidebarManifest(versionId);
         </div>
       )}
       <slot />
-      <CodeCopyEnhancer client:idle />
       {screenshot && <DocImageViewer client:load />}
     </div>
   </div>
+  <script>
+    import {copyText} from '../lib/copy-text.js';
+    function enhanceCodeCopy() {
+      for (const pre of document.querySelectorAll('.docs-article pre')) {
+        if (pre.querySelector('.docs-copy-button') ||
+            pre.classList.contains('mermaid-source-pre')) {
+          continue;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'docs-copy-button';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy code block');
+        let timer = null;
+        button.addEventListener('click', () => {
+          const code = pre.querySelector('code');
+          const text = (code ? code.textContent : pre.textContent) ?? '';
+          copyText(text).then(() => {
+            button.textContent = 'Copied';
+            button.dataset.copied = 'true';
+            if (timer) window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              button.textContent = 'Copy';
+              delete button.dataset.copied;
+            }, 1800);
+          }).catch(() => {
+            button.textContent = 'Failed';
+          });
+        });
+        pre.appendChild(button);
+      }
+    }
+    enhanceCodeCopy();
+    if (!window.__hpcdebugCodeCopyHooked) {
+      window.__hpcdebugCodeCopyHooked = true;
+      document.addEventListener('astro:page-load', enhanceCodeCopy);
+    }
+  </script>
 </SiteLayout>

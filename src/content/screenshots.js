@@ -355,9 +355,9 @@ export const screenshots = {
   },
 };
 
-/** Returns the original capture, or a lossless WebP preview at the given width. */
+/** Returns the original WebP capture, or a resized WebP preview at the given width. */
 export function screenshotPath(id, theme, width) {
-  const format = screenshots[id].originalFormat ?? 'png';
+  const format = screenshots[id].originalFormat ?? 'webp';
   const file = width ? `${id}-${theme}-${width}.webp` :
     `${id}-${theme}.${format}`;
   return `/images/gridlock/${file}`;

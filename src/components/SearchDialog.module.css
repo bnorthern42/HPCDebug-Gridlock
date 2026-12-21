@@ -21,6 +21,15 @@
   color: var(--ink);
 }
 
+.trigger:focus-visible,
+.closeButton:focus-visible,
+.pill:focus-visible,
+.versionSelect:focus-visible,
+.resultLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .shortcut {
   padding: 2px 5px;
   border: 1px solid var(--border);
@@ -119,7 +128,7 @@
 
 .pill {
   padding: 5px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--surface);
   color: var(--muted);
@@ -135,7 +144,7 @@
 
 .versionSelect {
   padding: 5px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
@@ -153,6 +162,40 @@
   margin: 4px 0 10px;
   color: var(--muted);
   font-size: var(--type-secondary);
+}
+
+.resultsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 2px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font: 600 0.74rem/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sectionCount {
+  padding: 1px 6px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font: 600 0.7rem/1.2 var(--mono);
 }
 
 .results {
@@ -191,6 +234,11 @@
   font-size: .95rem;
 }
 
+.symbolName {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
 .badges {
   display: inline-flex;
   gap: 6px;
@@ -198,11 +246,30 @@
 
 .badge {
   padding: 2px 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 4px;
   background: var(--surface);
-  color: var(--muted);
+  color: var(--ink);
   font: 600 .72rem/1.2 var(--mono);
+}
+
+.kindBadge {
+  background: var(--accent-surface);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.scopeBadge {
+  background: var(--surface-elevated);
+  border-color: var(--border-control);
+  color: var(--muted);
+}
+
+.symbolPath {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: 500 0.76rem/1.35 var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .excerpt {

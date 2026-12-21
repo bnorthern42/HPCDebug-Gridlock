@@ -39,50 +39,45 @@ test.describe('Pagefind documentation and C++ Source Reference search', () => {
     await expect(results.locator('a[href^="/docs/latest/"]')).toHaveCount(0);
   });
 
-  test('searches C++ symbols with C++ Reference filter and navigates via keyboard', async ({page}) => {
-    await page.goto('/docs/cpp/');
-    const hasCpp = await page.locator('.api-stats').count() > 0;
+  test('searches C++ symbols via lazy cpp-symbols.json and navigates via keyboard', async ({page}) => {
+    let symbolRequests = 0;
+    page.on('request', (req) => {
+      if (new URL(req.url()).pathname === '/cpp-symbols.json') {
+        symbolRequests++;
+      }
+    });
 
     await page.goto('/docs/');
     const trigger = page.getByRole('button', {name: 'Search documentation and API'});
     await expect(trigger).toHaveAttribute('data-hydrated', 'true');
+    // Must not fetch /cpp-symbols.json on initial page load.
+    expect(symbolRequests).toBe(0);
+
     await trigger.click();
-
     const dialog = page.getByRole('dialog', {name: 'Search documentation and C++ Source Reference'});
-    if (hasCpp) {
-      await dialog.getByRole('button', {name: 'C++ Reference', exact: true}).click();
-      await dialog.getByLabel('Filter by version').selectOption(latestTag);
+    await expect(dialog).toBeVisible();
 
-      const input = dialog.getByLabel('Search query');
-      await input.fill('ClangdLspClient');
+    await dialog.getByRole('button', {name: 'C++ Reference', exact: true}).click();
+    const input = dialog.getByLabel('Search query');
+    await input.fill('DetachablePaneHost');
 
-      const results = dialog.getByRole('listbox');
-      await expect(results).toBeVisible();
-      await expect(results.locator('a[href^="/docs/cpp/"]').first()).toBeVisible();
+    const symbolsGroup = dialog.getByRole('group', {name: /C\+\+ & Plugin Symbols/});
+    await expect(symbolsGroup).toBeVisible();
+    const detachLink = symbolsGroup.locator('a[href="/docs/cpp/gridlock/ui/DetachablePaneHost/"]');
+    await expect(detachLink).toBeVisible();
+    expect(symbolRequests).toBe(1);
 
-      await input.press('ArrowDown');
-      await input.press('Enter');
-      await expect(page).toHaveURL(/\/docs\/cpp\//);
+    // Search a C99 plugin header symbol and verify plugin scope badge + direct URL.
+    await input.fill('gridlock_plugin_init');
+    const pluginLink = symbolsGroup.locator('a[href="/docs/cpp/gridlock_plugin_init/"]');
+    await expect(pluginLink).toBeVisible();
+    await expect(pluginLink).toContainText('plugin');
 
-      // Verify v0.18.0 symbols and split Lua guides are indexed by Pagefind.
-      await page.goto('/docs/');
-      const trigger2 = page.getByRole('button', {name: 'Search documentation and API'});
-      await expect(trigger2).toHaveAttribute('data-hydrated', 'true');
-      await trigger2.click();
-      const dialog2 = page.getByRole('dialog', {name: 'Search documentation and C++ Source Reference'});
-      await dialog2.getByRole('button', {name: 'C++ Reference', exact: true}).click();
-      await dialog2.getByLabel('Filter by version').selectOption(latestTag);
-      await dialog2.getByLabel('Search query').fill('DetachablePaneHost');
-      await expect(dialog2.getByRole('listbox').locator('a[href*="/docs/cpp/"]').first()).toBeVisible();
-    } else {
-      const input = dialog.getByLabel('Search query');
-      await input.fill('Quickstart');
-      const results = dialog.getByRole('listbox');
-      await expect(results).toBeVisible();
-      await input.press('ArrowDown');
-      await input.press('Enter');
-      await expect(page).toHaveURL(/\/docs\//);
-    }
+    // Keyboard Enter navigates directly to the active symbol result.
+    await input.fill('ClangdLspClient');
+    await expect(symbolsGroup.locator('a[href="/docs/cpp/gridlock/core/ClangdLspClient/"]')).toBeVisible();
+    await input.press('Enter');
+    await expect(page).toHaveURL(/\/docs\/cpp\/gridlock\/core\/ClangdLspClient\/$/);
   });
 
   test('works on mobile viewports', async ({page}) => {

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const API_ROOT = import.meta.env.DOCS_API_ROOT ||
+const API_ROOT = import.meta.env?.DOCS_API_ROOT ||
   path.resolve(process.cwd(), '.work/generated/api');
 
 /** Reads the generated API index without failing when API docs are absent. */

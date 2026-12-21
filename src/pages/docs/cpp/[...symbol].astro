@@ -30,7 +30,6 @@ export function getStaticPaths() {
 const {entry, namespaces, commitSha} = Astro.props;
 const latestRelease = versionIndex.latestRelease;
 const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
-const versionFilter = latestRelease?.id ?? 'latest';
 const html = loadApiPageHtml('latest', entry.file);
 const screenshot = commitSha === screenshotRelease ?
   cppScreenshots[entry.route] : undefined;
@@ -47,10 +46,7 @@ const activeScope = getSymbolScope('latest', entry.route);
   commitSha={commitSha}
   screenshot={screenshot}
 >
-  <article class="docs-article api-article" data-pagefind-body>
-    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
-    <span hidden data-pagefind-filter="kind:cpp"></span>
-    <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
+  <article class="docs-article api-article" data-pagefind-ignore="all">
     <h1 class="cpp-symbol-heading">
       {symbolParts.namespaces.map((ns) => (
         <>

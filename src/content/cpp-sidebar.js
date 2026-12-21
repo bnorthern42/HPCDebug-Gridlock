@@ -4,7 +4,7 @@ import path from 'node:path';
 import {extractSourceFilePath, loadApiManifest} from './api.js';
 import {loadTestingManifest} from './testing.js';
 
-const API_ROOT = import.meta.env.DOCS_API_ROOT ||
+const API_ROOT = import.meta.env?.DOCS_API_ROOT ||
   path.resolve(process.cwd(), '.work/generated/api');
 
 const DOMAIN_DEFS = [

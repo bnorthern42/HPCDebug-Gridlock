@@ -58,7 +58,7 @@ function manifestFor(config) {
 
 const GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-docs-generator-v6-picture-srcset')
+    .update('gridlock-docs-generator-v7-nearlossless-webp')
     .digest('hex')
     .slice(0, 16);
 
@@ -309,7 +309,7 @@ async function main(args) {
         `${report.totalAssetReferences} references ` +
         `(saved ${report.deduplicationSavedBytes} bytes).`);
     if (opt.converted > 0) {
-      console.log(`Lossless WebP optimization: converted ${opt.converted} PNGs ` +
+      console.log(`Near-lossless WebP optimization: converted ${opt.converted} images ` +
           `(saved ${(opt.savedBytes / (1024 * 1024)).toFixed(1)} MB).`);
     }
   } else if (command === 'validate') {

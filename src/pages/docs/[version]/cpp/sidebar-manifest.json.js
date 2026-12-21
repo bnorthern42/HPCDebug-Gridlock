@@ -1,9 +1,11 @@
 import {loadCppSidebarManifest} from '../../../../content/cpp-sidebar.js';
 import {versionIndex} from '../../../../content/documentation.js';
+import {isRetainedApiVersion} from '../../../../../tooling/lib/api/retention.js';
 
 export function getStaticPaths() {
   return (versionIndex.versions || [])
-      .filter((v) => v.apiReference === 'generated')
+      .filter((v) => v.apiReference === 'generated' &&
+        isRetainedApiVersion(v.id, versionIndex.versions, versionIndex.latest))
       .map((v) => ({params: {version: v.id}}));
 }
 

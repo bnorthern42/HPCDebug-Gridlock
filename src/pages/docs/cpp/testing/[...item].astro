@@ -23,7 +23,6 @@ export function getStaticPaths() {
 const {item, commitSha} = Astro.props;
 const latestRelease = versionIndex.latestRelease;
 const versionLabel = latestRelease ? `Latest (${latestRelease.tag})` : 'Latest';
-const versionFilter = latestRelease?.id ?? 'latest';
 const sourceUrl = commitSha ?
   `${repositoryUrl}/blob/${commitSha}/${item.path}` : null;
 ---
@@ -35,10 +34,7 @@ const sourceUrl = commitSha ?
   versionLabel={versionLabel}
   commitSha={commitSha}
 >
-  <article class="docs-article api-article" data-pagefind-body>
-    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
-    <span hidden data-pagefind-filter="kind:cpp"></span>
-    <span hidden data-pagefind-meta={`title:${item.path}`}></span>
+  <article class="docs-article api-article">
 
     <h1 class="cpp-symbol-heading">
       <span class="cpp-ns-part">{item.dir}/</span><wbr />

@@ -10,7 +10,6 @@ import ApiLayout from '../../../../layouts/ApiLayout.astro';
 const latestRelease = versionIndex.latestRelease;
 const latestTag = latestRelease?.tag ?? 'Latest';
 const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
-const versionFilter = latestRelease?.id ?? 'latest';
 const testingManifest = loadTestingManifest();
 const commitSha = testingManifest?.commitSha ?? latestRelease?.commitSha ?? null;
 const treeUrl = commitSha ?
@@ -101,10 +100,7 @@ const statItems = [
     }}
   />
 
-  <article class="docs-article api-article testing-ref-tables" data-pagefind-body>
-    <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
-    <span hidden data-pagefind-filter="kind:cpp"></span>
-    <span hidden data-pagefind-meta="title:Testing Reference (testing)"></span>
+  <article class="docs-article api-article testing-ref-tables" data-pagefind-ignore="all">
     {sections.map((section) => (
       <section class="testing-ref-section">
         <div class="testing-ref-head">

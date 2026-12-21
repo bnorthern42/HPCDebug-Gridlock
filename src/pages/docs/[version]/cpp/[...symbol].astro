@@ -8,12 +8,16 @@ import {
 import {getSymbolScope} from '../../../../content/cpp-sidebar.js';
 import {versionIndex} from '../../../../content/documentation.js';
 import {cppScreenshots, screenshotRelease} from '../../../../content/screenshots.js';
+import {isRetainedApiVersion} from '../../../../../tooling/lib/api/retention.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
   const paths = [];
 
   for (const v of versionIndex.versions) {
+    if (!isRetainedApiVersion(v.id, versionIndex.versions, versionIndex.latest)) {
+      continue;
+    }
     const manifest = loadApiManifest(v.id);
     if (!manifest || manifest.status !== 'generated') {
       continue;
@@ -44,7 +48,6 @@ const screenshot = commitSha === screenshotRelease ?
   cppScreenshots[entry.route] : undefined;
 const symbolParts = splitQualifiedSymbol(entry.title);
 const activeScope = getSymbolScope(versionId, entry.route);
-const indexable = versionId !== versionIndex.latest;
 ---
 <ApiLayout
   title={entry.title}
@@ -56,17 +59,7 @@ const indexable = versionId !== versionIndex.latest;
   commitSha={commitSha}
   screenshot={screenshot}
 >
-  <article
-    class="docs-article api-article"
-    data-pagefind-body={indexable ? '' : undefined}
-  >
-    {indexable && (
-      <>
-        <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-        <span hidden data-pagefind-filter="kind:cpp"></span>
-        <span hidden data-pagefind-meta={`title:${entry.title}`}></span>
-      </>
-    )}
+  <article class="docs-article api-article" data-pagefind-ignore="all">
     <h1 class="cpp-symbol-heading">
       {symbolParts.namespaces.map((ns) => (
         <>

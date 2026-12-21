@@ -33,7 +33,7 @@ function replaceAssetUrls(text, renameMap) {
     return text;
   }
   return text.replace(
-      /\/docs\/assets\/([a-f0-9]{64}\.png)/g,
+      /\/docs\/assets\/([a-f0-9]{64}\.(?:png|jpe?g))/gi,
       (match, filename) => {
         const mapped = renameMap.get(filename);
         return mapped ? `/docs/assets/${mapped.name}` : match;
@@ -115,10 +115,10 @@ function rewriteMarkdownTree(rootDir, renameMap) {
 }
 
 /**
- * Losslessly re-encodes generated documentation PNG screenshots to lossless
- * WebP (bit-exact pixels, ~90% smaller) and updates all generated manifests
- * and Starlight Markdown references so the published site stays well below
- * GitHub Pages artifact limits.
+ * Re-encodes generated documentation PNG/JPEG screenshots to near-lossless
+ * WebP (RGB pixel-crisp for dark-mode IDE text, ~43% smaller than lossless
+ * WebP) and updates all generated manifests and Starlight Markdown references
+ * so the published site stays safely below GitHub Pages artifact limits.
  */
 export async function optimizeDocsPngAssets(config) {
   const boundary = createPathBoundary(config);
@@ -142,8 +142,9 @@ export async function optimizeDocsPngAssets(config) {
     }
   };
 
-  const pngAssets = (index.assets || []).filter((a) => a.name.endsWith('.png'));
-  if (pngAssets.length === 0) {
+  const rasterAssets = (index.assets || []).filter(
+      (a) => /\.(png|jpe?g)$/i.test(a.name));
+  if (rasterAssets.length === 0) {
     pruneOrphans();
     return {converted: 0, savedBytes: 0};
   }
@@ -151,17 +152,20 @@ export async function optimizeDocsPngAssets(config) {
   const renameMap = new Map();
   let savedBytes = 0;
 
-  await mapLimit(pngAssets, CONCURRENCY, async (asset) => {
-    const pngFile = boundary.resolveOutput(assetPath(config, asset.name));
-    if (!fs.existsSync(pngFile)) {
+  await mapLimit(rasterAssets, CONCURRENCY, async (asset) => {
+    const srcFile = boundary.resolveOutput(assetPath(config, asset.name));
+    if (!fs.existsSync(srcFile)) {
       return;
     }
-    const pngBytes = fs.readFileSync(pngFile);
+    const srcBytes = fs.readFileSync(srcFile);
+    const isPng = asset.name.toLowerCase().endsWith('.png');
     try {
-      const webpBytes = await sharp(pngBytes)
-          .webp({lossless: true, effort: 4})
+      const webpBytes = await sharp(srcBytes)
+          .webp(isPng ?
+            {nearLossless: true, quality: 60, effort: 5} :
+            {quality: 88, effort: 5})
           .toBuffer();
-      if (webpBytes.length >= pngBytes.length) {
+      if (webpBytes.length >= srcBytes.length) {
         return;
       }
       const webpName = `${contentHash(webpBytes)}.webp`;
@@ -174,9 +178,9 @@ export async function optimizeDocsPngAssets(config) {
         mediaType: 'image/webp',
         size: webpBytes.length,
       });
-      savedBytes += pngBytes.length - webpBytes.length;
+      savedBytes += srcBytes.length - webpBytes.length;
     } catch {
-      // Keep original PNG if an asset cannot be transcoded.
+      // Keep original image if an asset cannot be transcoded.
     }
   });
 

@@ -2,8 +2,8 @@ import {expect, test} from '@playwright/test';
 
 test('switches product captures and inspects the uncropped original', async ({page}) => {
   await page.goto('/');
-  const dark = page.locator('a[href$="/mpi-deadlock-dark.png"]');
-  const light = page.locator('a[href$="/mpi-deadlock-light.png"]');
+  const dark = page.locator('a[href$="/mpi-deadlock-dark.webp"]');
+  const light = page.locator('a[href$="/mpi-deadlock-light.webp"]');
   await expect(dark).toBeVisible();
   await expect(light).toBeHidden();
 
@@ -19,7 +19,7 @@ test('switches product captures and inspects the uncropped original', async ({pa
   await light.click();
   const viewer = page.getByRole('dialog', {name: /Image viewer/});
   await expect(viewer).toBeVisible();
-  await expect(viewer.getByRole('img')).toHaveAttribute('src', /mpi-deadlock-light\.png$/);
+  await expect(viewer.getByRole('img')).toHaveAttribute('src', /mpi-deadlock-light\.webp$/);
   await viewer.getByRole('button', {name: 'Zoom in'}).click();
   await expect(viewer).toContainText('135%');
   await page.keyboard.press('Escape');

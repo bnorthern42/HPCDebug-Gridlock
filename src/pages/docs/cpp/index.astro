@@ -12,7 +12,6 @@ import ApiLayout from '../../../layouts/ApiLayout.astro';
 const latestRelease = versionIndex.latestRelease;
 const latestTag = latestRelease?.tag ?? 'Latest';
 const versionLabel = latestRelease ? `Latest (${latestTag})` : 'Latest';
-const versionFilter = latestRelease?.id ?? 'latest';
 const manifest = loadApiManifest('latest');
 const isGenerated = manifest?.status === 'generated';
 const indexHtml = isGenerated ? loadApiPageHtml('latest', 'index.html') : '';
@@ -74,10 +73,7 @@ const statItems = isGenerated ? [
           }}
         />
       </div>
-      <article class="docs-article api-article cpp-index-body" data-pagefind-body>
-        <span hidden data-pagefind-filter={`version:${versionFilter}`}></span>
-        <span hidden data-pagefind-filter="kind:cpp"></span>
-        <span hidden data-pagefind-meta="title:GridLock C++ Source Reference"></span>
+      <article class="docs-article api-article cpp-index-body" data-pagefind-ignore="all">
         <Fragment set:html={indexHtml} />
       </article>
     </>

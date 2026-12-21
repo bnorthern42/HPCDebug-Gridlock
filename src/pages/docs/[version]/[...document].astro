@@ -69,7 +69,6 @@ const sourcePath = document ?
   document.sourcePath.split('/').map(encodeURIComponent).join('/') : '';
 const source = document ?
   `${repositoryUrl}/blob/${commitSha}/${sourcePath}` : '';
-const indexable = versionId !== versionIndex.latest;
 ---
 {isRedirect ? (
   <StaticRedirect to={to} title={`Redirecting to ${title}`} />
@@ -92,17 +91,7 @@ const indexable = versionId !== versionIndex.latest;
         View source <ExternalLink size={14} aria-hidden="true" />
       </a>
     </div>
-    <article
-      class="docs-article"
-      data-pagefind-body={indexable ? '' : undefined}
-    >
-      {indexable && (
-        <>
-          <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-          <span hidden data-pagefind-filter={`kind:${section}`}></span>
-          <span hidden data-pagefind-meta={`title:${document.title}`}></span>
-        </>
-      )}
+    <article class="docs-article" data-pagefind-ignore="all">
       {document.showTitle && <h1>{document.title}</h1>}
       <DocumentationBody document={document} commitSha={commitSha} />
     </article>

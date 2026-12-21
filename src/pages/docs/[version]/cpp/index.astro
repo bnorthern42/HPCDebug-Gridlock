@@ -1,9 +1,8 @@
 ---
-import {
-  loadApiManifest,
-  loadApiPageHtml,
-} from '../../../../content/api.js';
+import {loadApiManifest, loadApiPageHtml} from '../../../../content/api.js';
 import {versionIndex} from '../../../../content/documentation.js';
+import {repositoryUrl} from '../../../../content/gridlock.js';
+import {isRetainedApiVersion} from '../../../../../tooling/lib/api/retention.js';
 import ApiLayout from '../../../../layouts/ApiLayout.astro';
 
 export function getStaticPaths() {
@@ -18,11 +17,13 @@ export function getStaticPaths() {
 }
 
 const {versionId, versionLabel, commitSha} = Astro.props;
-const manifest = loadApiManifest(versionId);
-const isGenerated = manifest?.status === 'generated';
+const retained = isRetainedApiVersion(
+    versionId, versionIndex.versions, versionIndex.latest);
+const manifest = retained ? loadApiManifest(versionId) : null;
+const isGenerated = retained && manifest?.status === 'generated';
 const indexHtml = isGenerated ? loadApiPageHtml(versionId, 'index.html') : '';
 const stats = manifest?.stats ?? {};
-const indexable = isGenerated && versionId !== versionIndex.latest;
+const releaseUrl = `${repositoryUrl}/releases/tag/${encodeURIComponent(versionLabel)}`;
 ---
 <ApiLayout
   title={`${versionLabel} C++ Source Reference`}
@@ -51,20 +52,7 @@ const indexable = isGenerated && versionId !== versionIndex.latest;
           <strong>{stats.pagesWritten ?? 0}</strong>
         </div>
       </div>
-      <article
-        class="docs-article api-article"
-        data-pagefind-body={indexable ? '' : undefined}
-      >
-        {indexable && (
-          <>
-            <span hidden data-pagefind-filter={`version:${versionId}`}></span>
-            <span hidden data-pagefind-filter="kind:cpp"></span>
-            <span
-              hidden
-              data-pagefind-meta={`title:${versionLabel} C++ Source Reference`}
-            ></span>
-          </>
-        )}
+      <article class="docs-article api-article" data-pagefind-ignore="all">
         <h1>{versionLabel} C++ Source Reference</h1>
         <Fragment set:html={indexHtml} />
       </article>
@@ -79,7 +67,8 @@ const indexable = isGenerated && versionId !== versionIndex.latest;
       </p>
       {manifest?.error && <p>Recorded error: <code>{manifest.error}</code></p>}
       <p>
-        Browse the <a href="/docs/cpp/">latest stable C++ Source Reference</a>{' '}
+        Browse the <a href="/docs/cpp/">latest stable C++ Source Reference</a>,
+        view the <a href={releaseUrl}>{versionLabel} GitHub release</a>,
         or return to{' '}
         <a href={`/docs/${encodeURIComponent(versionId)}/developer/`}>
           {versionLabel} Developer Guide

@@ -19,6 +19,8 @@ import {
   ensureQtAdvancedStylesheets,
   exportCommittedSnapshot,
 } from '../lib/api/snapshot.js';
+import {pruneRetainedApiVersions} from '../lib/api/retention.js';
+import {writeCppSymbolsIndex} from '../lib/api/symbols-index.js';
 import {
   apiIndexPath,
   apiVersionDir,
@@ -31,7 +33,7 @@ import {
 
 const API_GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-mrdocs-generator-v4-include-defines')
+    .update('gridlock-mrdocs-generator-v5-public-protected')
     .digest('hex')
     .slice(0, 16);
 
@@ -113,6 +115,10 @@ export function generateApiForVersion(
         generatedAt: cached.generatedAt,
       };
       writeApiIndex(config, versionId, summary);
+      pruneRetainedApiVersions(config, manifest);
+      if (versionId === 'latest') {
+        writeCppSymbolsIndex(config);
+      }
       return summary;
     }
   }
@@ -218,6 +224,10 @@ export function generateApiForVersion(
     generatedAt: apiManifest.generatedAt,
   };
   writeApiIndex(config, versionId, summary);
+  pruneRetainedApiVersions(config, manifest);
+  if (versionId === 'latest') {
+    writeCppSymbolsIndex(config);
+  }
   return summary;
 }
 
