@@ -21,8 +21,9 @@ function buildQuickPicker(releaseTag) {
 }
 
 /**
- * Prepends the Quick Picker to the rewritten Installation-and-Building body
- * and links the website Downloads page alongside GitHub Releases.
+ * Links the website Downloads page alongside GitHub Releases and omits the
+ * duplicate Quick Picker when upstream Installation-and-Building.md already
+ * provides its own single picker/navigation bar.
  */
 export function refactorInstallationPage(body, releaseTag = '') {
   const text = String(body || '').trim();
@@ -34,8 +35,12 @@ export function refactorInstallationPage(body, releaseTag = '') {
       /from \[GitHub Releases\]\(https:\/\/github\.com\/bnorthern42\/GridLock\/releases\)([:.])/,
       `from the [HPCDebug Downloads page](/download/) or [GitHub Releases](${releasesUrl}) (with paired \`.sha256\` checksums and embedded ARM64 AppImage metadata)$1`,
   );
-  const quickPicker = buildQuickPicker(tag);
 
+  if (/^\[Install from source\]\(#install-from-source\)/m.test(withDownloadsLink)) {
+    return withDownloadsLink;
+  }
+
+  const quickPicker = buildQuickPicker(tag);
   const firstRule = withDownloadsLink.indexOf('\n---\n');
   if (firstRule >= 0) {
     const intro = withDownloadsLink.slice(0, firstRule).trim();
