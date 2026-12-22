@@ -46,36 +46,36 @@ const diagnostics = [
 
 const releaseHighlights = [
   {
-    kicker: 'Architecture Refactor',
-    title: 'Phased MainWindow.hpp Split (932 to 707 Lines)',
+    kicker: 'Bazel Release Packaging',
+    title: 'Bazel x86_64 & ARM64 Packaging Pipeline',
     summary:
-      'Preserves public API and MOC compatibility across three phases: Phase A extracts MainWindowTypes.hpp and forward declarations, Phase B moves 233 private fields into MainWindowState.hpp behind std::unique_ptr<MainWindowState> (dropping 9 headers), and Phase C extracts MainWindowLazyRegistry, MainWindowZenController, and MainWindowBuildLauncher across Bazel, CMake, and Meson.',
+      'Migrates .github/workflows/release.yml from Meson to Bazel for both x86_64 and aarch64 Linux .deb and AppImage builds, restoring clang and clangd in the Debian 13 (trixie) container so all 112 headless Bazel test targets run during release verification.',
+    href: '/download/',
+    linkLabel: 'Download v0.18.1 packages',
+  },
+  {
+    kicker: 'Architecture Refactor',
+    title: 'Three-Phase MainWindow.hpp Split (932 to 707 Lines)',
+    summary:
+      'Splits window types, state (MainWindowState.hpp behind std::unique_ptr), and collaborators (MainWindowLazyRegistry, MainWindowZenController, MainWindowBuildLauncher), keeping source compatibility for Q_OBJECT, signals, slots, and Q_INVOKABLE methods.',
     href: '/docs/cpp/gridlock/ui/MainWindow/',
     linkLabel: 'Inspect MainWindow C++ API',
   },
   {
-    kicker: 'Stability & Teardown',
-    title: 'Targeted UI, Theme & Diagnostic Parser Bug Fixes',
+    kicker: 'Debian 13 / Qt 6.8.2 Fixes',
+    title: 'Theme Contrast, MPI Launch & LSP Capture Fixes',
     summary:
-      'Hardens ~MainWindow() teardown with signal disconnect, hide() while m_state is alive, QPointer<MainWindow> in MenuBarDragFilter, and null-guards; re-syncs ACSS SVGs and clears QPixmapCache in ThemeManager::ensureIconSearchPath(); places -- before the man section in ManPageViewerWidget; and hardens CompilerDiagnosticParser ANSI stripping, flush(), linker matching, and O(1) deduplication.',
-    href: '/docs/cpp/gridlock/core/CompilerDiagnosticParser/',
-    linkLabel: 'CompilerDiagnosticParser API',
-  },
-  {
-    kicker: 'Build & Test Parity',
-    title: 'Modular bazel/*.bzl Macros & 400-Target Verification',
-    summary:
-      'Refactors root BUILD.bazel into modular bazel/*.bzl macros with full cross-build parity: 112 Bazel test targets and 120 default CMake/Meson test targets (121 with opt-in plugin_playground_tests), CMake ui_tests_part1..4 4/4 passing, Meson full compile with 0 errors, and Bazel //... (400 targets) + 5/5 MainWindow UI suites passing.',
-    href: '/docs/user/installation-and-building/',
-    linkLabel: 'Build & install guide',
-  },
-  {
-    kicker: '0.18.x Platform',
-    title: 'Multi-Language Refactoring, Detachable Panes & Git Workbench',
-    summary:
-      'Builds on the 0.18.x release line with C/C++/Fortran/Assembly refactoring providers, atomic WorkspaceEditTransaction undo, 35 unified detachable panes with a top-level Window menu and Lua gl.layout.* bindings, Assembly and TOML/Lua project templates, and unified Git workbench preferences.',
+      'Restores solarized_light WCAG 4.5:1 contrast in FindInFilesDockWidget under Qt 6.8.2, removes automatic ::geteuid() == 0 OMPI/PRTE root-bypass injection in GdbRankLaunch and MainWindowLaunch, enables offline ClangdLspClient::syncDocument() capture, and clears stale rankSpin / --bind-to core launch state.',
     href: '/changelog/#release-v0.18.1',
     linkLabel: 'Read v0.18.1 release notes',
+  },
+  {
+    kicker: 'CI & Test Hardening',
+    title: 'Layout-Invariant UI Tests & Persistent Bazel Cache',
+    summary:
+      'Replaces 85 hardcoded pixel caps across 24 UI test files with font-metric and layout invariants, gates the 20 ms 2,100-cursor batch-edit budget on __OPTIMIZE__, splits actions/cache@v6 restore/save, and verifies 112/112 Bazel targets plus CMake ui_tests_part1..4 on Debian 13.',
+    href: '/docs/user/installation-and-building/',
+    linkLabel: 'Build & install guide',
   },
 ];
 
