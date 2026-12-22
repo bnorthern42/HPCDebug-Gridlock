@@ -33,7 +33,7 @@ import {
 
 const API_GENERATOR_CONFIG_HASH = crypto
     .createHash('sha256')
-    .update('gridlock-mrdocs-generator-v5-public-protected')
+    .update('gridlock-mrdocs-generator-v6-safe-filters')
     .digest('hex')
     .slice(0, 16);
 

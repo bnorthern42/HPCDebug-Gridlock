@@ -47,10 +47,20 @@ test('builds MrDocs configuration with commit-pinned source URL and exclusions',
   });
   expect(yml).toContain('generator: html');
   expect(yml).toContain('embedded: true');
+  expect(yml).toContain('file-patterns:');
+  expect(yml).toContain("  - '*.hpp'");
+  expect(yml).toContain('extract-static: false');
+  expect(yml).toContain('extract-anonymous-namespaces: false');
   expect(yml).toContain('inherit-base-members: never');
+  expect(yml).toContain('inherit-hidden-friends: never');
   expect(yml).toContain(`base-url: https://github.com/bnorthern42/GridLock/blob/${'a'.repeat(40)}/`);
   expect(yml).toContain("  - 'Q*'");
+  expect(yml).toContain("  - '::qt_*'");
   expect(yml).toContain("  - '**::qt_*'");
+  expect(yml).toContain("  - 'gridlock::**::qt_*'");
+  expect(yml).toContain("  - 'gridlock::**::detail::**'");
+  expect(yml).toContain("  - 'ompd_*'");
+  expect(yml).toContain("  - 'mqs_*'");
 });
 
 test('parses MrDocs extraction counts and fatal errors from log output', () => {
