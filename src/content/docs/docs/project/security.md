@@ -18,11 +18,11 @@ Security updates target the latest `0.18.x` release line on `master`. Pre-`1.0.0
 
 | Release / Surface | Supported | Notes |
 | :--- | :---: | :--- |
-| GridLock `v0.18.x` (`>= 0.18.0`) | Supported | Current `0.x` release line (`v0.18.0` latest stable, best-effort pre-`1.0.0` security fixes) |
-| GridLock `< 0.18.0` | Unsupported | Upgrade to `v0.18.0` or newer |
+| GridLock `v0.18.x` (`>= 0.18.0`) | Supported | Current `0.x` release line (`v0.18.1` latest stable, best-effort pre-`1.0.0` security fixes) |
+| GridLock `< 0.18.0` | Unsupported | Upgrade to `v0.18.1` or newer |
 | HPCDebug.com (`master`) | Supported | Continuously deployed static site on GitHub Pages |
 
-## Plugin & Lua Sandbox Security Model (`v0.18.0`)
+## Plugin & Lua Sandbox Security Model (`v0.18.1`)
 
 GridLock's **C99 Plugin ABI v2.1** (`0x00020001u`, binary-compatible with `v2.0`) and optional Tier-2 **Lua / LuaJIT** host (`plugins/gridlock_lua/libgridlock_lua.so`) enforce defense-in-depth boundaries so opening an untrusted project directory never executes arbitrary native or scripted code:
 

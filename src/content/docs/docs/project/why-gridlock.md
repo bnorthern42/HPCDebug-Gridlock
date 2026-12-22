@@ -1,6 +1,6 @@
 ---
 title: "Why GridLock: Scope, Features & FAQ"
-description: "Positioning, supported scale, v0.18.0 refactoring and detachable pane highlights, and optional LLNL Caliper profiling for GridLock."
+description: "Positioning, supported scale, v0.18.1 refactor and bug-fix highlights, v0.18.0 workspace features, and optional LLNL Caliper profiling for GridLock."
 sidebar:
   label: "Why GridLock & Scope"
   order: 0
@@ -14,6 +14,12 @@ sidebar:
 ## Overview & Scope
 
 GridLock is an open-source, MIT-licensed native Linux IDE and parallel debugger built in **C++23** and **Qt 6 Widgets** (with no QML, no `QtWebEngine`, and no GPU rendering or `QRhiWidget` dependency). Today it is focused on HPC education, small research labs, and small-scale MPI and OpenMP development runs rather than acting as a full replacement for commercial enterprise debuggers, though its scope may expand in the future as the project matures.
+
+## What's New in `v0.18.1`
+
+- **Phased `MainWindow.hpp` Split (932 to 707 lines, public API and MOC preserved):** Phase A (`6db0cd5c`) introduces `MainWindowTypes.hpp`, drops the `SearchEverywhereEngine.hpp` include via forward declarations and a 2-arg `openFindInFilesWithQuery` overload, and deduplicates `MainWindowFwd.hpp` / `MainWindowInternal.hpp`; Phase B (`5924ba2c`) moves 233 private member fields into `MainWindowState.hpp` (`ZenLayoutState`, `ChromeControls`, `DebugSessionState`, `DialogRegistry`) behind `std::unique_ptr<MainWindowState> m_state`, dropping 5 domain includes and 4 Qt headers (`<QDockWidget>`, `<QEventLoop>`, `<QMenu>`, `<QProcess>`); Phase C (`56ed27dd`) extracts non-`Q_OBJECT` collaborators `MainWindowLazyRegistry`, `MainWindowZenController`, and `MainWindowBuildLauncher` across `bazel/libs_ui.bzl`, `CMakeLists.txt`, and `meson.build`.
+- **Targeted Bug Fixes & Teardown Safety:** Fixed `ManPageViewerWidget` argument ordering (`--` before the man section, `b9cb1ffb`); re-synced ACSS SVGs (`sizegrip.svg`, `branch-open.svg`, `splitter-horizontal.svg`, `splitter-vertical.svg`), refreshed `"icon:"` search paths, and cleared `QPixmapCache` in `ThemeManager::ensureIconSearchPath()` (`a8a6a7d7`); hardened `~MainWindow()` teardown, `MenuBarDragFilter` (`QPointer<MainWindow>`), and `m_state` null-guards (`5924ba2c`); hardened `CompilerDiagnosticParser` ANSI stripping, `flush()`, linker matching, and O(1) deduplication; and added an offscreen-only 3-string `qInstallMessageHandler` allow-list in `TestMainWindowUI` (`a8a6a7d7`).
+- **Bazel Modularization, Hygiene & Cross-Build Verification:** Modularized root `BUILD.bazel` into `bazel/*.bzl` macros (`936c9ebd`), synced `mkdocs.yml` and `CHANGELOG.md`, and verified 4/4 CMake `ui_tests_part1..4`, 0-error Meson full compile, Bazel `//...` (400 targets) + 5/5 MainWindow UI suites, and test parity across 112 Bazel targets and 120 default CMake/Meson targets (121 with opt-in `plugin_playground_tests`).
 
 ## What's New in `v0.18.0`
 

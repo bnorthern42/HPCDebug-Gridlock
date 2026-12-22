@@ -1,6 +1,17 @@
 // Optional website summaries. The GitHub release bodies remain authoritative.
 // v0.14.2 also draws from CHANGELOG.md at its verified release commit.
 export const changelogEditorial = {
+  'v0.18.1': {
+    headline: 'GridLock v0.18.1 - Refactor Run & Targeted Bug Fixes',
+    introduction:
+      'GridLock v0.18.1 is a refactor-focused maintenance release paired with targeted stability and teardown fixes. It splits MainWindow.hpp across three phases (932 to 707 lines while preserving public API and MOC compatibility), modularizes the root Bazel build into bazel/*.bzl macros, hardens CompilerDiagnosticParser and ThemeManager icon recovery, and verifies full parity across Bazel, CMake, and Meson.',
+    highlights: [
+      'Bug Fixes: ManPageViewerWidget places -- before the man section argument (b9cb1ffb); ThemeManager::ensureIconSearchPath() re-syncs ACSS SVGs (sizegrip.svg, branch-open.svg, splitter-horizontal.svg, splitter-vertical.svg), updates the "icon:" search path, and clears QPixmapCache / refreshes QSS when isolated temp dirs are torn down (a8a6a7d7); MainWindow teardown disconnects child QObject signals targeting this, calls hide() while m_state is alive in ~MainWindow(), tightens MenuBarDragFilter with QPointer<MainWindow>, and null-guards m_state in isShuttingDown() and areMenuBarWindowControlsVisible() (5924ba2c); CompilerDiagnosticParser hardens ANSI stripping, flush(), linker matching, and O(1) deduplication; TestMainWindowUI adds an offscreen-only 3-string qInstallMessageHandler allow-list for CI reliability (a8a6a7d7).',
+      'MainWindow.hpp Phased Split (932 to 707 lines, public API and MOC preserved): Phase A (6db0cd5c) introduces MainWindowTypes.hpp, drops the SearchEverywhereEngine.hpp include via forward declarations and a 2-arg openFindInFilesWithQuery overload, and deduplicates MainWindowFwd.hpp / MainWindowInternal.hpp; Phase B (5924ba2c) moves 233 private member fields into MainWindowState.hpp (ZenLayoutState, ChromeControls, DebugSessionState, DialogRegistry) behind std::unique_ptr<MainWindowState> m_state, dropping 5 domain includes and 4 Qt headers (<QDockWidget>, <QEventLoop>, <QMenu>, <QProcess>); Phase C (56ed27dd) extracts non-Q_OBJECT collaborators MainWindowLazyRegistry, MainWindowZenController, and MainWindowBuildLauncher registered across bazel/libs_ui.bzl, CMakeLists.txt, and meson.build.',
+      'Bazel Build Modularization & Release Hygiene: Refactored root BUILD.bazel into modular bazel/*.bzl macros (936c9ebd), updated mkdocs.yml, synced CHANGELOG.md, and recorded exact release version file locations in the agent checklist.',
+      'Verification & Test Parity: CMake ui_tests_part1..4 4/4 passed, Meson full compile 0 errors, Bazel //... (400 targets) and 5/5 MainWindow UI suites passed; test parity across 112 Bazel targets and 120 default CMake/Meson targets (121 with opt-in plugin_playground_tests).',
+    ],
+  },
   'v0.18.0': {
     headline: 'Multi-language refactoring, unified detachable panes, templates, and Git workbench',
     introduction:
