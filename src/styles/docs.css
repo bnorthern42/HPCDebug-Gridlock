@@ -79,6 +79,28 @@
   padding-right: 14px;
 }
 
+.api-layout > .docs-sidebar {
+  view-transition-name: docs-sidebar;
+}
+
+@layer astro {
+  ::view-transition-old(docs-sidebar),
+  [data-astro-transition='back']::view-transition-old(docs-sidebar) {
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+    animation-fill-mode: both;
+    animation-name: astroFadeOut;
+  }
+
+  ::view-transition-new(docs-sidebar),
+  [data-astro-transition='back']::view-transition-new(docs-sidebar) {
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+    animation-fill-mode: both;
+    animation-name: astroFadeIn;
+  }
+}
+
 .docs-content {
   min-width: 0;
   width: 100%;

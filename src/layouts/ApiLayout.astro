@@ -69,7 +69,6 @@ const sidebarData = loadCppSidebarManifest(versionId);
     <aside
       class="docs-sidebar"
       aria-label="C++ Source Reference navigation"
-      transition:name="docs-sidebar"
       transition:persist={`cpp-sidebar-${versionId}-${activeScope}`}
       data-sidebar-scroll-key={`cpp:${versionId}:${activeScope}`}
     >
@@ -141,68 +140,6 @@ const sidebarData = loadCppSidebarManifest(versionId);
         </nav>
       )}
     </aside>
-    <script>
-      const PREFIX = 'hpcdebug:sidebar-scroll:';
-      function restoreScroll() {
-        const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
-        if (!el) return;
-        const key = PREFIX + el.getAttribute('data-sidebar-scroll-key');
-        try {
-          const saved = sessionStorage.getItem(key);
-          if (saved !== null) {
-            const top = Number(saved);
-            if (Number.isFinite(top) && top > 0 && el.scrollTop === 0) {
-              el.scrollTop = top;
-            }
-          }
-        } catch {}
-      }
-      function saveScroll() {
-        const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
-        if (!el) return;
-        const key = PREFIX + el.getAttribute('data-sidebar-scroll-key');
-        try {
-          sessionStorage.setItem(key, String(el.scrollTop));
-        } catch {}
-      }
-      function attachScrollListener() {
-        const el = document.querySelector('aside.docs-sidebar[data-sidebar-scroll-key]');
-        if (el && !el.dataset.scrollTracked) {
-          el.dataset.scrollTracked = 'true';
-          el.addEventListener('scroll', saveScroll, {passive: true});
-        }
-        restoreScroll();
-      }
-      attachScrollListener();
-      if (!window.__hpcdebugSidebarScrollHooked) {
-        window.__hpcdebugSidebarScrollHooked = true;
-        document.addEventListener('astro:before-preparation', saveScroll);
-        window.addEventListener('beforeunload', saveScroll);
-        document.addEventListener('astro:page-load', attachScrollListener);
-        document.addEventListener('click', (e) => {
-          const link = e.target instanceof Element ?
-            e.target.closest('[data-reset-sidebar-scroll="true"]') : null;
-          if (!link) return;
-          try {
-            for (let i = sessionStorage.length - 1; i >= 0; i--) {
-              const k = sessionStorage.key(i);
-              if (k && k.startsWith(PREFIX)) sessionStorage.removeItem(k);
-            }
-          } catch {}
-        });
-        document.addEventListener('change', (e) => {
-          if (e.target instanceof HTMLSelectElement &&
-              e.target.closest('aside.docs-sidebar')) {
-            try {
-              for (let i = sessionStorage.length - 1; i >= 0; i--) {
-                const k = sessionStorage.key(i);
-                if (k && k.startsWith(PREFIX)) sessionStorage.removeItem(k);
-              }
-            } catch {}
-          }
-        });
-      }
-    </script>
     <div class="docs-content">
       <nav class="docs-breadcrumb" aria-label="Breadcrumb">
         <a href="/docs/">Docs</a>
@@ -235,6 +172,9 @@ const sidebarData = loadCppSidebarManifest(versionId);
   </div>
   <script>
     import {copyText} from '../lib/copy-text.js';
+    import {initApiSidebarScroll} from '../scripts/api-sidebar-scroll.js';
+
+    initApiSidebarScroll();
     function enhanceCodeCopy() {
       for (const pre of document.querySelectorAll('.docs-article pre')) {
         if (pre.querySelector('.docs-copy-button') ||
