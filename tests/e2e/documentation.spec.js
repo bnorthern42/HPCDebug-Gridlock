@@ -205,12 +205,13 @@ test.describe('MrDocs C++ Source Reference integration', () => {
     await expect(activeSym).toBeVisible();
     await expect(activeSym).toContainText('TriggerScope');
 
-    // detail namespaces are hidden by default and appear when unchecked.
+    // detail namespaces are excluded from latest MrDocs output; checkbox still persists preference.
     await expect(treeRoot.locator('[data-namespace="gridlock::core::detail"]')).toHaveCount(0);
     const hideDetail = treeRoot.getByRole('checkbox');
     await expect(hideDetail).toBeChecked();
     await hideDetail.uncheck();
-    await expect(treeRoot.locator('[data-namespace="gridlock::core::detail"]')).toBeVisible();
+    await expect(hideDetail).not.toBeChecked();
+    await expect(treeRoot.locator('[data-namespace="gridlock::core::detail"]')).toHaveCount(0);
 
     // Live filter narrows tree, highlights matches, and Esc resets it.
     const filterInput = treeRoot.getByLabel('Filter symbols');
